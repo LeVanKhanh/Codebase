@@ -24,13 +24,13 @@
 
 ## Target (Dev input)
 - **API:** `GET /api/v1/users/me` → 200. Policy: any authenticated user (fallback policy).
-- **Handler:** `GetCurrentUser.Handler`, *to be created*
+- **Handler:** `GetCurrentUser.Handler`
 
 ## Code Files (Dev input Context)
-- **Handler:** `src/TpdTemplate.Application/Features/Users/Queries/GetCurrentUser.cs`, *to be created*
-- **Controller:** `src/TpdTemplate.Api/Controllers/UsersController.cs`, *to be created*
+- **Handler:** `src/TpdTemplate.Application/Features/Users/Queries/GetCurrentUser.cs`
+- **Controller:** `src/TpdTemplate.Api/Controllers/UsersController.cs`
 - **Identity:** `src/TpdTemplate.Application/Abstractions/Identity/ICurrentUser.cs`
-- **Tests:** `GetCurrentUser.feature` and `GetCurrentUserSteps.cs`, *to be created*
+- **Tests:** `tests/TpdTemplate.Application.Tests/Features/Users/GetCurrentUser.feature` · `tests/TpdTemplate.Application.Tests/Steps/Users/GetCurrentUserSteps.cs`
 
 ## Domain Dependencies
 None: the answer comes from the sign-in, not from stored data.
@@ -71,7 +71,7 @@ Then they are not an administrator
 
 | Rule | What is missing |
 |---|---|
-| BR2 | A scenario signs in without a token. An API test must show, for one token, that the answer agrees with what an administrator endpoint allows. |
+| BR2 | A scenario signs in without a token. `AuthenticationTests` (`tests/TpdTemplate.Api.Tests`) proves that the answer agrees with the policy of an administrator endpoint. |
 
 ## Edge Cases
 - A person who becomes or stops being an administrator while signed in may see the wrong actions until the web client asks again. The API refuses what they may not do.

@@ -78,6 +78,6 @@ quantity), `ValidateStockAvailability` (diagnostic), `GetMyCustomer`; `RegisterC
 
 **Open points**
 
-- Not run: Storybook with the new story, and a screen reader.
+- Not run: a screen reader. Storybook builds with the new story; nobody has looked at it there.
 - An adjustment that is under way when the user leaves the page is still sent. The list is refreshed, but no message says how it ended.
-- The specs still say *to be created* next to the files of this feature. For `manage-specs-agent`, at Done.
+- `npm run build:storybook` rewrites `components.d.ts` with fewer components. Restore the file afterwards. Older than this feature.

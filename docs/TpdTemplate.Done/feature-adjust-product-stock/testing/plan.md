@@ -40,7 +40,7 @@ The ids below exist in this plan only. They are not scenario ids and never becom
 | W4 | A refusal is shown: the message for `Quantity` on its field, the one for too few units in the form. The stock shown does not change | shows `STOCK:VR1`, `VR3` | web component | green |
 | W5 | The connection fails: nothing is sent again, the user is told that the adjustment may have been saved, and the current stock is loaded | `STOCK:BR8` | web component | green |
 | W6 | An administrator adds 5 units in the product list, sees the new stock, and takes them away again, so the test can run twice on one database | first acceptance criterion | web journey, `e2e/stock.spec.ts` | green |
-| M1 | The action works with the keyboard only, and at phone width | conventions of the web client | by hand | planned |
+| M1 | The action works with the keyboard only, and at phone width | conventions of the web client | by hand | passed |
 
 ### Must stay green
 
@@ -77,7 +77,7 @@ The feature moves the same stock as orders do: `OrderPlace.feature`, `OrdersChan
 - [x] The Scenario Matrix in the spec is complete
 - [x] The requester approved the two new scenarios and the added row
 - [x] Automated tests written and green
-- [ ] Live or manual checks done
+- [x] Live or manual checks done
 
 ## Result
 
@@ -95,4 +95,17 @@ Automated tests, 2026-12-26, on the working tree of `feature/adjust-product-stoc
 aimed at red, and every new scenario was red at least once. W6 was not checked this way.
 
 **Not proven by these tests:** SQL Server itself (the scenarios run on SQLite; the simultaneous adjustments were tried by hand on SQL Server, see the
-[development plan](../development/plan.md)), a real Google sign-in, and M1, which `testing-agent` records.
+[development plan](../development/plan.md)), and a real Google sign-in.
+
+**M1, by hand, on merged `main` (`f8ea325`):** at 375 pixels wide and with keys only: Tab reaches the action, Enter opens the dialog with the cursor in the field, Tab
+reaches the button, Enter saves. The dialog closes, the cursor returns to the action, the new stock is shown, and nothing scrolls sideways. 10 → 15 → 10.
+
+**Measured again at Done, on merged `main`:** 83, 60 and 39 passed; types, lint, build and Storybook build clean. The browser tests need a note:
+
+| Browser tests | Result |
+|---|---|
+| Playwright starts its own servers (`npm run e2e`) | 3 of 4, twice: `a new customer registers, places an order and cancels it` ran out of its 30 seconds. It had passed in 25 seconds the first time |
+| The same tests, servers started before | 4 of 4, then the order tests alone 3 of 3 |
+
+No check in that test failed. In the run that was examined, 15 of the 30 seconds went into waiting for the button "Add to cart" to stand still. The cause of that wait is **not known**. It is not
+this feature: with the servers running, the same click takes about 50 ms on the code before it (`067b524`) and after it. The test of this feature, W6, passed every time.

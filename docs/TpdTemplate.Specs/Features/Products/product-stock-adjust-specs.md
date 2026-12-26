@@ -32,15 +32,15 @@ The stock is the number of units that can still be ordered, not the number on th
 
 ## Target (Dev input)
 - **API:** `POST /api/v1/products/{id}/stock-adjustments` → 200. Policy: `Policies.Admin`.
-- **Handler:** `ProductStockAdjust.Handler`, *to be created*
+- **Handler:** `ProductStockAdjust.Handler`
 
 ## Code Files (Dev input Context)
-- **Handler + validator:** `src/TpdTemplate.Application/Features/Products/Commands/ProductStockAdjust.cs`, *to be created*
+- **Handler + validator:** `src/TpdTemplate.Application/Features/Products/Commands/ProductStockAdjust.cs`
 - **Errors:** `src/TpdTemplate.Application/Features/Products/Common/ProductErrors.cs`
 - **Diagnostic:** `src/TpdTemplate.Application/Common/Exceptions/ValidationDiagnosticCatalog.cs`
 - **Controller:** `src/TpdTemplate.Api/Controllers/ProductsController.cs`
 - **Web client:** `src/TpdTemplate.Client/src/features/products/`
-- **Tests:** `ProductStockAdjust.feature` and `ProductStockAdjustSteps.cs`, *to be created*
+- **Tests:** `tests/TpdTemplate.Application.Tests/Features/Products/ProductStockAdjust.feature` · `tests/TpdTemplate.Application.Tests/Steps/Products/ProductStockAdjustSteps.cs`
 
 ## Domain Dependencies
 ### Product
@@ -224,8 +224,8 @@ Then the resource is not found
 
 | Rule | What is missing |
 |---|---|
-| BR1 | The policy sits on the endpoint, so a scenario cannot reach it: an API test must show 403 for a customer, next to an administrator who is allowed. |
-| BR7, BR8 | Behaviour of the web client: component tests must show the action for an administrator only, one request for two quick clicks, and the new stock afterwards. |
+| BR1 | The policy sits on the endpoint, so a scenario cannot reach it: `AuthenticationTests` and `ErrorMappingTests` (`tests/TpdTemplate.Api.Tests`) prove it. |
+| BR7, BR8 | Behaviour of the web client: `ProductsPage.test.ts` (`src/TpdTemplate.Client/src/features/products`) proves it. |
 
 ## Edge Cases
 - A product can be added with a stock above 1000000000 (`ADD:BR5` sets no upper limit). Units can still be taken away from it, not added.
