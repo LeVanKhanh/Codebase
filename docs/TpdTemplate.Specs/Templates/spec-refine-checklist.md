@@ -20,7 +20,7 @@ Rank by damage, not by count: one stale error text that support quotes outranks 
 - [ ] Every 422 that quotes a number has its entry in `ValidationDiagnosticCatalog.cs`. List diagnostics that no `VR` mentions.
 - [ ] Every error code has its row in the [playbook](../Support/ticket-analysis-playbook.md) §5.
 
-The code shows what happens today. Report the difference; the PO decides which one is right.
+Audit the text on `main`, against the code on `main`. The code shows what happens today. Report the difference; the PO decides which one is right.
 
 ## 2 · Rules
 
@@ -55,6 +55,7 @@ The code shows what happens today. Report the difference; the PO decides which o
 
 - [ ] *Spec Links* is there, *Depends on* matches the graph, and *Last synced* is not older than the last real change. No `Status:` line: approval is
       [read from git](../Features/README.md#approval-state--read-from-git-not-from-the-file).
+- [ ] [`product.md`](../product.md) agrees with the rules it cites, and no rule contradicts what it calls always true.
 - [ ] No past row of *User Stories History* was rewritten.
 - [ ] Answers given in the `challenge.md` of a feature in progress reached the spec. Questions still open are listed with their age.
 - [ ] Behaviour without a spec: the Spec Map's *Not covered* list, most asked-about first, plus anything shipped that is on neither list.

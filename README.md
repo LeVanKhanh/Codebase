@@ -45,7 +45,7 @@ dotnet test TpdTemplate.sln
 | `src/TpdTemplate.Client` | The [web client](src/TpdTemplate.Client/README.md): Vue 3, TypeScript, Nuxt UI. Not part of the .NET solution: it builds with npm | the API, over HTTP |
 | `docs/TpdTemplate.Architecture` | How and why it is built this way: start with the quick guide for the [back end](docs/TpdTemplate.Architecture/BackEnd/quick-guide.md) or the [web client](docs/TpdTemplate.Architecture/FrontEnd/quick-guide.md), then [ArchitectureDesign](docs/TpdTemplate.Architecture/BackEnd/ArchitectureDesign/README.md) for the reasons | |
 | `docs/TpdTemplate.Architecture/SolutionProfile` | What an AI agent needs to know about this solution: start with the [solution profile](docs/TpdTemplate.Architecture/SolutionProfile/README.md) | |
-| `docs/TpdTemplate.Specs` | What it must do: start with the [Spec Map](docs/TpdTemplate.Specs/Features/README.md) | |
+| `docs/TpdTemplate.Specs` | The business knowledge: [what the product is for](docs/TpdTemplate.Specs/product.md), and every rule it obeys now, through the [Spec Map](docs/TpdTemplate.Specs/Features/README.md) | |
 | `docs/TpdTemplate.Ideas`, `.Wip`, `.Done` | Features on their way: from idea, through [work in progress](docs/TpdTemplate.Wip/README.md), to finished | |
 
 The complete example to copy is
@@ -54,7 +54,7 @@ service, two aggregates in one transaction, and a notification after the commit.
 
 ## Add a slice
 
-1. Write or update the spec, with numbered rules and a scenario matrix.
+1. On the branch of the [feature](docs/TpdTemplate.Wip/README.md), write or update the spec, with numbered rules and a scenario matrix.
 2. Put the rule that must always hold in the aggregate, in `Domain`.
 3. Add `Application/Features/<Area>/Commands|Queries/<UseCase>.cs`. Handlers and validators are registered by scanning.
 4. Add the controller action: it only calls the mediator.
@@ -102,4 +102,5 @@ Never enable the `Local` provider outside Development: whoever holds its key can
 - Add the build and deployment pipeline for your platform, and apply the migrations there. The template has none. Then fill in the empty slots of the
   [solution profile](docs/TpdTemplate.Architecture/SolutionProfile/README.md).
 - Connect the web client to your sign-in provider (Google is ready, see its [README](src/TpdTemplate.Client/README.md)): its form works in development only.
+- Replace the shop: write your own [product page](docs/TpdTemplate.Specs/product.md) and specs.
 - Rename: replace `TpdTemplate` in file names and contents, and `tpdtemplate` in the settings.

@@ -1,0 +1,55 @@
+# The product
+
+`profile:product`. One page: what the product is for and what is always true about it. The rules themselves are in the [specs](Features/README.md); this page cites
+them and never adds one. When the two disagree, the spec wins. It changes in the same merge as the feature that makes it change.
+
+> **Template example**, written from the code: `[inferred-from-code]`. Nobody has confirmed it as a business decision. When you start a product, replace the page.
+
+## Purpose
+
+A small web shop. Customers order products from a catalogue in the currency they choose; administrators keep the catalogue and handle the orders.
+
+What the business wants to reach with it, and how that is measured: `[undetermined]`.
+
+## Who uses it
+
+| Who | Does | Never |
+|---|---|---|
+| **Signed-in user** | browses the catalogue, registers as a customer | orders before registering |
+| **Customer** | places, follows and cancels their own orders | sees or touches another customer's order |
+| **Administrator** | keeps products, prices and categories; confirms, cancels and exports orders | orders for someone else |
+
+Everything needs a sign-in, except the health check.
+
+## Life cycles
+
+| Object | From start to end | Rules |
+|---|---|---|
+| **Order** | `Pending` → `Confirmed` or `Cancelled`; `Confirmed` → `Cancelled`; `Cancelled` is final | `STATUS:BR1` |
+| **Stock** | set when the product is added → taken when an order is placed → given back when it is cancelled | `ADD:BR5`, `PLACE:BR3`, `STATUS:BR5` |
+| **Price** | scheduled → in force on its date → replaced by the next one, and kept | `PRICE:BR2`, `PRICE:BR5` |
+| **Product** | added → name and category may change → hidden when deleted, never removed | `MAINT:BR2`, `MAINT:BR3` |
+| **Customer** | registered once per identity | `CUST:BR2`, `CUST:BR3` |
+
+## Always true
+
+A request that breaks one of these is challenged first, whatever else it brings.
+
+1. **Who you are comes from your sign-in**, never from what a request says. `CUST:BR1`, `PLACE:BR1`
+2. **The shop never sells what it does not have**, even when two people order at once. `PLACE:BR2`, `PLACE:BR9`
+3. **All or nothing.** A refused order or batch changes nothing. `PLACE:BR3`, `STATUS:BR2`
+4. **What was sold stays as it was sold.** Later changes of a name or price do not touch an order. `PLACE:BR4`
+5. **The past is not edited.** A price that has started stays; a new one starts tomorrow at the earliest. `PRICE:BR2`
+6. **Nobody overwrites someone else's change unseen.** `MAINT:BR11`, `PLACE:VR9`, `STATUS:VR6`, `PRICE:VR7`
+7. **Someone else's order does not exist for you**: "not found", not "forbidden". `QUERY:BR1`, `STATUS:BR4`
+8. **A SKU means one product for ever**, deleted ones included. `ADD:BR2`, `MAINT:BR3`
+9. **A day is a UTC day.** `PLACE:BR4`, `PRICE:BR2`, `QUERY:BR7`
+
+## What it does not do
+
+Not in the product today; whether it should be is `[undetermined]`:
+
+- payment, invoices, delivery and refunds: after `Confirmed` an order can only be cancelled;
+- changing an order after it was placed: cancel it and order again;
+- correcting the stock of an existing product: only orders and cancellations move it;
+- changing or deleting a category.

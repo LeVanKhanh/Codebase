@@ -68,7 +68,7 @@ Two grounding rules:
 - **When a spec and the code disagree, the code under `src/` tells you what happens.** Cite the BR/VR as
   the rule, verify the behaviour in code, and report the drift.
 - **If no spec covers the feature** (see the Spec Map's *Not covered* list), do **not** invent a rule.
-  Root-cause from the error (§5) and the code, say explicitly that no approved spec exists, and flag the
+  Root-cause from the error (§5) and the code, say explicitly that no live spec exists, and flag the
   gap to manage-specs-agent.
 
 ---
@@ -226,7 +226,7 @@ Pick the **deepest applicable** category — it determines the closing action
 | **Source data** | Wrong product, price, stock or category; wrong rate from the provider | the data disagrees with reality, the rule was applied correctly | the owner of the data |
 | **Access / permission** | Identity or role prevents the action | 401 / 403, the role claim, the provider used | the identity administrator |
 | **Real defect** | Correct inputs, correct configuration, **output still contradicts the BR/VR** | a reproduction that contradicts the cited rule | a filed defect and a fix |
-| **Pending decision / feature request** | The behaviour isn't settled, or the capability doesn't exist | no BR covers it, or the spec is unapproved | a product decision — never a promise |
+| **Pending decision / feature request** | The behaviour isn't settled, or the capability doesn't exist | no BR covers it, or it is only on the branch of a feature | a product decision — never a promise |
 | **Missing spec** | The feature ships but has no spec (Spec Map *Not covered*) | error and code only | a spec from manage-specs-agent |
 | **Out of scope** | Another product, infrastructure outside TpdTemplate, a withdrawn ticket | — | redirection |
 

@@ -101,13 +101,13 @@ traps that make a ticket bounce back.
 | **Owner** | TpdTemplate product owner |
 | **Artifact** | An idea or a feature |
 | **Close when** | The requester knows the current behaviour, the workaround, and where the decision sits. |
-| **Do not close if** | Anything was promised, or an unapproved spec was quoted as settled rule. |
+| **Do not close if** | Anything was promised, or a rule from the branch of a feature was quoted as live. |
 
 ### Missing spec
 
 | | |
 |---|---|
-| **Actions** | 1. Answer from the error + the code, stating explicitly that **no approved spec covers this feature**. 2. Mark the conclusion **POTENTIAL** unless code and data are unambiguous. 3. Request the spec from manage-specs-agent, naming the feature and the rules the ticket touched. |
+| **Actions** | 1. Answer from the error + the code, stating explicitly that **no live spec covers this feature**. 2. Mark the conclusion **POTENTIAL** unless code and data are unambiguous. 3. Request the spec from manage-specs-agent, naming the feature and the rules the ticket touched. |
 | **Owner** | manage-specs-agent |
 | **Artifact** | Spec request |
 | **Close when** | The requester has the behavioural answer **and** the spec gap is filed. |
@@ -337,7 +337,7 @@ Cite the `.feature` scenario when one exists — it is the regression test the f
 - A defect was **filed** but not fixed — filing is progress, not resolution.
 - The answer quotes a rule that was never verified against live data.
 - The requester was told "configuration" or "source data" without the exact object and value.
-- The conclusion rests on an unapproved or non-existent spec, without saying so.
+- The conclusion rests on a spec that is not live or does not exist, without saying so.
 - The API and the requester's own evidence disagree and the gap is unexplained.
 - Anything was promised about an unbuilt feature or a pending decision.
 

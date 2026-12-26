@@ -26,10 +26,11 @@ Start with the [repo README](../../../README.md) and [CLAUDE.md](../../../CLAUDE
 | Slot | Where | Note |
 |---|---|---|
 | `identity` | [above](#identity) | |
-| `spec-index` | [Spec Map](../../TpdTemplate.Specs/Features/README.md) | routing table, dependency graph, behaviour without a spec |
+| `product` | [product.md](../../TpdTemplate.Specs/product.md) | purpose, users, life cycles, what is always true, what it does not do |
+| `spec-index` | [Spec Map](../../TpdTemplate.Specs/Features/README.md) | [all rules at once](../../TpdTemplate.Specs/Features/README.md#all-rules-at-once), routing table, dependency graph, behaviour without a spec |
 | `spec-layout` | [spec-layout](../../TpdTemplate.Specs/Templates/spec-layout.md) | one file per action; ids and prefixes |
 | `spec-templates` | [template](../../TpdTemplate.Specs/Templates/feature-template-specs.md), [audit checklist](../../TpdTemplate.Specs/Templates/spec-refine-checklist.md) | |
-| `spec-approval` | [Approval state](../../TpdTemplate.Specs/Features/README.md#approval-state--read-from-git-not-from-the-file) | the text on `origin/main`. Without that branch every spec is `Draft` |
+| `spec-approval` | [Approval state](../../TpdTemplate.Specs/Features/README.md#approval-state--read-from-git-not-from-the-file) | `Live` is the text on `origin/main`; `Approved` is the commit recorded in the feature folder |
 | `feature-workspace` | [Work in progress](../../TpdTemplate.Wip/README.md) | idea → feature folder → done: what a feature is, layout, owner of each file, flow, definition of done |
 | `architecture-index` | [quick guide](../BackEnd/quick-guide.md) | back end. **Read this first**, then one reference slice. It names the few cases that need a design document. The client: [its quick guide](../FrontEnd/quick-guide.md) |
 | `code-conventions` | [quick guide](../BackEnd/quick-guide.md) | the client: [its quick guide](../FrontEnd/quick-guide.md) |
@@ -83,13 +84,15 @@ npm run build
 
 ## Version control
 
-- Main branch: `main`. A change is approved when it is merged there.
-- Branch: `feature/<item id or subject>-<short-slug>`; for specs `feature/specs-<subject>`. Commit: `[#<id>] <what changed>`, or without the id when
-  there is none.
+- **`main` is live**: specs, code and tests that agree. Nothing half-built goes there.
+- A feature: branch `feature/<slug>` from `main`, with its folder `docs/TpdTemplate.Wip/feature-<slug>`. Its specs, code and tests are merged together, once,
+  when it is done: a pull request, or `git merge --no-ff feature/<slug>`. No rebase or squash after the specs are approved.
+- Straight to `main`, without a feature: ideas, documentation, a fix that changes no rule.
+- Commit: `<what changed>`, in the imperative.
 - Agents commit, push and open a pull request only when the requester confirms.
 - Diff to review: working tree `git diff HEAD` plus untracked files; branch `git diff main...<branch>`; pull request, after `git fetch origin`,
   `git diff origin/<target>...origin/<source>`.
-- A pull request states: the item and its acceptance criteria · spec files and BR/VR ids · route, verb and policy of each new endpoint · migration and
+- A pull request states: the feature and its acceptance criteria · spec files and BR/VR ids · route, verb and policy of each new endpoint · migration and
   new settings · test results · spec drift · findings out of scope.
 
 ## Run output

@@ -1,5 +1,8 @@
 # Spec Map
 
+**The specs on `main` are the business knowledge of the product: every rule it obeys now.** What the product is for is in
+[`product.md`](../product.md). A change that is still being built is not here: it is on the branch of its [feature](../../TpdTemplate.Wip/README.md).
+
 The routing index of the product specifications. Every agent reaches a spec **through this file**: a spec
 that is not listed here is invisible to them. manage-specs-agent maintains it, in the same pass as the specs.
 
@@ -10,6 +13,14 @@ that is not listed here is invisible to them. manage-specs-agent maintains it, i
   [audit checklist](../Templates/spec-refine-checklist.md).
 - To work on a ticket, start from the [playbook](../Support/ticket-analysis-playbook.md); the
   [glossary](../Support/glossary.md) translates users' words.
+
+## All rules at once
+
+About 3,000 tokens. Read this before you plan or question a change; it shows conflicts that no link shows. Run it from the repo root:
+
+```bash
+for f in docs/TpdTemplate.Specs/Features/*/*.md; do echo "## $f"; grep -E '^- \*\*(BR|VR)[0-9]+:' "$f"; done
+```
 
 ## How to read a spec
 
@@ -24,8 +35,8 @@ Conventions:
 
 - `BR` and `VR` are numbered **per file** and never renumbered. From another file, cite them with the prefix of the row:
   `PLACE:BR3`.
-- **If this map and a spec disagree, the spec wins.** If a spec and the code disagree, the code tells you what happens:
-  report the drift.
+- **If this map and a spec disagree, the spec wins.** If a spec and the code disagree on `main`, the code tells you what happens:
+  report it, and the PO decides which is wrong.
 - `[inferred-from-code]` marks a rule no PO has confirmed; `[undetermined]` marks one nobody has decided.
   `grep -rn 'inferred-from-code\|undetermined' docs/TpdTemplate.Specs/` lists them.
 
@@ -35,25 +46,28 @@ Spec files carry no `Status:` line, and neither does this map. The state of a sp
 
 | State | Meaning |
 |---|---|
-| **Approved** | The text you are reading is the text on `origin/main`: its pull request was approved and merged |
-| **In Review** | The text differs from `origin/main`, or is absent there, and an open pull request carries it |
-| **Draft** | Anything else: uncommitted, or committed on a branch without a pull request |
+| **Live** | The text is the text on `origin/main`: the product does this now |
+| **Approved** | Changed on the branch of a feature, and equal to the commit the requester approved |
+| **Draft** | Anything else |
 
-How to establish it, for one file:
+An approval is recorded in the `README.md` of the feature folder, on the line *Specs approved*: the commit, the date and the requester's words. To check one
+file, with that commit as `<approved>`:
 
 ```bash
-git fetch origin main
-git diff --quiet origin/main -- docs/TpdTemplate.Specs/Features/Orders/order-place-specs.md && git cat-file -e origin/main:docs/TpdTemplate.Specs/Features/Orders/order-place-specs.md && echo Approved
-git log -1 --format='%h %s (%ad)' --date=short origin/main -- docs/TpdTemplate.Specs/Features/Orders/order-place-specs.md
+SPEC=docs/TpdTemplate.Specs/Features/Orders/order-place-specs.md
+git fetch -q origin main
+git cat-file -e origin/main:$SPEC && git diff --quiet origin/main -- $SPEC && echo Live
+git cat-file -e <approved>:$SPEC && git diff --quiet <approved> -- $SPEC && echo Approved
 ```
 
-If the first check does not print `Approved`, look for an open pull request that touches the file
-(on the repository's host): found means **In Review**, otherwise **Draft**.
-
-- Quote the evidence with the state: the commit, or the pull request id.
-- An edited working copy of an approved spec is not approved: only the text on `origin/main` is.
-- Without a repository or an `origin/main`, every spec is **Draft**.
-- A chat message or a verbal agreement is not approval. The merge is.
+- Quote the evidence with the state: the commit.
+- To approve, the requester sees the difference with `main` and says yes to that text. The agent commits exactly that on the feature's branch and records it.
+- A later change to a rule or a scenario makes the spec a **Draft** again. A change to a path, a link or a date does not: show that nothing else changed.
+- Do not rebase or squash a branch after an approval: the recorded commit would be lost.
+- **A changed rule never goes to `main` without its code and tests.** A correction that makes a spec say what the product already does may, once the PO
+  confirms it.
+- Without a remote, use `main` instead of `origin/main`. Once the product is deployed, users have the deployed commit: read the spec there, with
+  `git show <commit>:<path>`.
 
 ## Routing table
 

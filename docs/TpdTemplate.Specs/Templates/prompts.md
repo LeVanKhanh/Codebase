@@ -42,9 +42,10 @@ Replace the names in the examples. One slice is always the same chain:
 ## Change a business rule, end to end
 1. Edit the rule in the spec, or append a new one: "**BR7:** An order can only be cancelled within 14 days."
 2. Ask to update the Validation Rules and the Scenario Matrix from it.
-3. Get the spec approved ([approval state](../Features/README.md#approval-state--read-from-git-not-from-the-file)).
+3. On the feature's branch, get the spec approved ([approval state](../Features/README.md#approval-state--read-from-git-not-from-the-file)).
 4. Ask to update the feature file, then the steps. The new scenarios now fail: that is expected.
 5. Ask to change the handler until they pass, without touching the scenarios.
+6. Merge the spec, the tests and the code into `main` together.
 
 ## Cover a read
 - Create the scenarios of `GetProductsPaged` from `product-maintenance-specs.md`: search, category filter, sorting and its
