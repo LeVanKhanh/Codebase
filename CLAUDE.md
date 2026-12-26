@@ -37,14 +37,14 @@ Read one quick guide and the one slice it tells you to copy: [back end](docs/Tpd
 - Reach specs through the [Spec Map](docs/TpdTemplate.Specs/Features/README.md). A spec missing from it is invisible to the agents.
 - Approval is read from git, not from the file: a spec is approved when its text is on `origin/main`.
 - A new feature is planned and followed in [`docs/TpdTemplate.Wip/feature-<slug>`](docs/TpdTemplate.Wip/README.md): plans and progress only, the rules go into the
-  specs. Ideas in `docs/TpdTemplate.Ideas` are not decided: never build from them. `docs/TpdTemplate.Done` is history.
+  specs. One feature is one outcome a user would notice. Ideas in `docs/TpdTemplate.Ideas` are not decided: never build from them. `docs/TpdTemplate.Done` is history.
 
 ## Agents
 
 This repo holds no agent instructions: the agents are generic and are kept outside it. What an agent must know about this solution
-(commands, tracker, pipelines, telemetry, conventions) is indexed in the
+(commands, feature workspace, pipelines, telemetry, conventions) is indexed in the
 [solution profile](docs/TpdTemplate.Architecture/SolutionProfile/README.md).
 
 - No agent commits or pushes on its own initiative: a person reviews the diff.
 - Report red as red, with the real output. "Not run" and "passing" are different answers.
-- The web client is `src/TpdTemplate.Client` (Vue 3). Its [README](src/TpdTemplate.Client/README.md) holds its rules. No agent implements it yet.
+- The web client is `src/TpdTemplate.Client` (Vue 3). Its [README](src/TpdTemplate.Client/README.md) holds its rules.

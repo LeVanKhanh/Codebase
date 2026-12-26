@@ -7,7 +7,7 @@ that is not listed here is invisible to them. manage-specs-agent maintains it, i
   [`TpdTemplate.Architecture`](../../TpdTemplate.Architecture/BackEnd/ArchitectureDesign/README.md); this folder says **what**
   the product does.
 - To write a spec, start from the [template](../Templates/feature-template-specs.md). To audit one, use the
-  [refine checklist](../Templates/spec-refine-checklist.md).
+  [audit checklist](../Templates/spec-refine-checklist.md).
 - To work on a ticket, start from the [playbook](../Support/ticket-analysis-playbook.md); the
   [glossary](../Support/glossary.md) translates users' words.
 

@@ -1,8 +1,8 @@
 # Feature: [name]
 
-- **Id:** `feature-<slug>` · **Tracker item:** [id, or none]
-- **From idea:** [file name in TpdTemplate.Ideas, or none]
-- **Started:** [YYYY-MM-DD] · **Outcome:** [in progress | done YYYY-MM-DD | dropped: reason]
+- **Outcome for the user:** [one sentence, without "and"]
+- **From idea:** [file name in TpdTemplate.Ideas, or none] · **Depends on:** [`feature-<slug>`, or none]
+- **Started:** [YYYY-MM-DD] · **State:** [in progress | done YYYY-MM-DD | dropped: reason]
 
 ## Request
 

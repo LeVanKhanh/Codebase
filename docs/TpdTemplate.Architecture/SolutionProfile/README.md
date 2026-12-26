@@ -30,13 +30,13 @@ Start with the [repo README](../../../README.md) and [CLAUDE.md](../../../CLAUDE
 | `spec-layout` | [spec-layout](../../TpdTemplate.Specs/Templates/spec-layout.md) | one file per action; ids and prefixes |
 | `spec-templates` | [template](../../TpdTemplate.Specs/Templates/feature-template-specs.md), [audit checklist](../../TpdTemplate.Specs/Templates/spec-refine-checklist.md) | |
 | `spec-approval` | [Approval state](../../TpdTemplate.Specs/Features/README.md#approval-state--read-from-git-not-from-the-file) | the text on `origin/main`. Without that branch every spec is `Draft` |
-| `feature-workspace` | [Work in progress](../../TpdTemplate.Wip/README.md) | ideas → feature folder → done: layout, owner of each file, flow, definition of done |
+| `feature-workspace` | [Work in progress](../../TpdTemplate.Wip/README.md) | idea → feature folder → done: what a feature is, layout, owner of each file, flow, definition of done |
 | `architecture-index` | [quick guide](../BackEnd/quick-guide.md) | back end. **Read this first**, then one reference slice. It names the few cases that need a design document. The client: [its quick guide](../FrontEnd/quick-guide.md) |
 | `code-conventions` | [quick guide](../BackEnd/quick-guide.md) | the client: [its quick guide](../FrontEnd/quick-guide.md) |
 | `test-conventions` | [test-conventions](../BackEnd/test-conventions.md) | the client: [quick guide §4](../FrontEnd/quick-guide.md#4-tests) |
 | `review-checklist` | [review-checklist](review-checklist.md) | |
 | `build-and-test` | [below](#build-and-test) | |
-| `work-tracking` | none | the feature folder is the work item; without one, the text of the request. Questions go into the folder and to the requester. A product adds: tracker, item types, fields, status words, tools |
+| `work-tracking` | none | not needed: the feature folder is the unit of work. A product with a tracker describes here how its items link to feature folders, its words, and what an agent may write there |
 | `version-control` | [below](#version-control) | Git |
 | `delivery` | none | a product adds: pipelines, environments, approvals, rollback, log access |
 | `telemetry` | none | what the code emits is in [observability-design](../BackEnd/ArchitectureDesign/observability-design.md). A product adds: the store, identity per environment, how to query |

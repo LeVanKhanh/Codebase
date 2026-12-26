@@ -2,7 +2,6 @@
 
 ## Spec Links
 - **Source Feature:** none (template example)
-- **Backlog items:** none (template example)
 - **Existing Test Cases:** none (template example)
 - **Depends on:** [`order-place-specs.md`](order-place-specs.md) (must stay consistent: cancelling gives back exactly the stock that placing took)
 - **Citation prefix:** `STATUS:` · **Scenario-id prefixes:** `OCS_ADM_ORD`, `OCS_CUS_ORD`

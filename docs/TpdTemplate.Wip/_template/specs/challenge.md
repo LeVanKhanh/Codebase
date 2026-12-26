@@ -10,8 +10,6 @@ Owner: `manage-specs-agent`. What was tried against the requirement, and what it
 |---|---|---|---|
 | 1 | | | rule `<id>` / question Q1 / out of scope |
 
-Try at least: who may not · refusals · limits · time and time zone · two at once · conflict with an existing rule · testable · needed.
-
 ## Questions
 
 | # | Question | Options and recommendation | Blocks | Answer (who, date) |

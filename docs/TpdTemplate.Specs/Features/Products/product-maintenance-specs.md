@@ -2,7 +2,6 @@
 
 ## Spec Links
 - **Source Feature:** none (template example)
-- **Backlog items:** none (template example)
 - **Existing Test Cases:** none (template example)
 - **Depends on:** [`product-add-specs.md`](product-add-specs.md) (must stay consistent: same rules on name and category, and a deleted product keeps its SKU) · [`product-price-schedule-specs.md`](product-price-schedule-specs.md) (the price in force) · [`order-place-specs.md`](../Orders/order-place-specs.md) (a pending order blocks a deletion)
 - **Citation prefix:** `MAINT:` · **Scenario-id prefixes:** `PUP_` (`ProductUpdate`), `PDL_` (`ProductDelete`), `PLS_` (`GetProductsPaged`), `CAD_` (`CategoryAdd`), `PRD_` (any change of a product)

@@ -2,7 +2,6 @@
 
 ## Spec Links
 - **Source Feature:** none (template example)
-- **Backlog items:** none (template example)
 - **Existing Test Cases:** none (template example)
 - **Depends on:** the identity in the access token (`ICurrentUser`)
 - **Citation prefix:** `CUST:` · **Scenario-id prefixes:** `CRG_ANY_CUS` (`CustomerRegister`), `CGT_ANY_CUS` (`GetMyCustomer`)

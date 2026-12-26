@@ -2,7 +2,6 @@
 
 ## Spec Links
 - **Source Feature:** none (template example)
-- **Backlog items:** none (template example)
 - **Existing Test Cases:** none (template example)
 - **Depends on:** [`product-maintenance-specs.md`](product-maintenance-specs.md) (must stay consistent: same rules on name and category, and a deleted product keeps its SKU)
 - **Citation prefix:** `ADD:` · **Scenario-id prefix:** `PAD_ADM_PRD`

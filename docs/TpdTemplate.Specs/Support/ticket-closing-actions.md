@@ -49,7 +49,7 @@ traps that make a ticket bounce back.
 |---|---|
 | **Actions** | 1. Send the §3A shell + the matching §4 body, quoting the actual numbers from the data or the diagnostic. 2. If the same misunderstanding recurs, propose a help text to product (don't write product docs here). |
 | **Owner** | Support (reply) |
-| **Artifact** | The requester reply. No work item. |
+| **Artifact** | The requester reply. No defect, no feature. |
 | **Close when** | The reply is sent and cites the rule + the real numbers. |
 | **Do not close if** | The rule was quoted but never verified against live data, or the requester's numbers still don't match the explanation. |
 
@@ -87,7 +87,7 @@ traps that make a ticket bounce back.
 
 | | |
 |---|---|
-| **Actions** | 1. **Confirm with the requester of this investigation before creating anything.** 2. File a defect with the §6 template. 3. Link the ticket and the work item both ways. 4. Hand to development-agent. 5. Tell the requester it's raised, with the reference — and give a workaround if one exists. |
+| **Actions** | 1. **Confirm with the requester of this investigation before creating anything.** 2. File a defect with the §6 template. 3. Link the ticket and the defect both ways. 4. Hand to development-agent. 5. Tell the requester it's raised, with the reference — and give a workaround if one exists. |
 | **Owner** | TpdTemplate engineering (development-agent) |
 | **Artifact** | Bug id |
 | **Close when** | The fix is released **and** the original scenario re-verified against live data. |
@@ -97,9 +97,9 @@ traps that make a ticket bounce back.
 
 | | |
 |---|---|
-| **Actions** | 1. Say plainly that the behaviour isn't settled or the capability doesn't exist. 2. Route to manage-specs-agent / manage-backlog-agent. 3. Set expectations — **no date, no promise**. 4. Offer the current workaround. |
+| **Actions** | 1. Say plainly that the behaviour isn't settled or the capability doesn't exist. 2. Route to manage-specs-agent. 3. Set expectations — **no date, no promise**. 4. Offer the current workaround. |
 | **Owner** | TpdTemplate product owner |
-| **Artifact** | Backlog item / spec request |
+| **Artifact** | An idea or a feature |
 | **Close when** | The requester knows the current behaviour, the workaround, and where the decision sits. |
 | **Do not close if** | Anything was promised, or an unapproved spec was quoted as settled rule. |
 
@@ -171,7 +171,7 @@ Thanks,
 Hi {requester},
 
 Thanks for the details. We reproduced this for {order number / product} and it isn't explained by the
-{feature} rules, so we've raised it with {owner}. Reference: {work item id / ticket ref}.
+{feature} rules, so we've raised it with {owner}. Reference: {feature id / ticket ref}.
 {if a workaround exists: In the meantime you can {workaround}.}
 
 We'll update you as soon as we have news.
@@ -294,7 +294,7 @@ registered with.}
 | A setting of an environment | the **environment owner** |
 | 5xx, slowness, external service down | **observability-agent** for the evidence, then **devops-pipeline-agent** if a release caused it |
 | Correct inputs and settings, output still contradicts the BR/VR | **TpdTemplate engineering** → development-agent (Bug) |
-| Rule not settled, or capability doesn't exist | **product owner** → manage-specs-agent / manage-backlog-agent |
+| Rule not settled, or capability doesn't exist | **product owner** → manage-specs-agent |
 | Feature ships with no spec | **manage-specs-agent** |
 | Confusing or wrong user-facing message (the rule itself is right) | **TpdTemplate engineering**, as a separate defect |
 
@@ -303,7 +303,8 @@ registered with.}
 ## 6. Defect template
 
 Only after confirming a real defect — and after confirming with the requester of the investigation. Where to file it
-is in the `work-tracking` slot of the [solution profile](../../TpdTemplate.Architecture/SolutionProfile/README.md).
+is in the `work-tracking` slot of the [solution profile](../../TpdTemplate.Architecture/SolutionProfile/README.md); when that says
+`none`, hand it to development-agent as text.
 
 ```
 Title: [TpdTemplate] {feature} — {observed behaviour} contradicts {BR/VR}
@@ -322,7 +323,7 @@ Evidence  : HTTP {status} · errorCode {code} · diagnostic {requestType}/{kind}
             {order status, stock, price versions read}
 
 Rule violated : {BR/VR quoted verbatim}
-Source ticket : {work item id, or "pasted text"}
+Source ticket : {ticket id, or "pasted text"}
 Impact        : {who is blocked, how often, workaround if any}
 ```
 

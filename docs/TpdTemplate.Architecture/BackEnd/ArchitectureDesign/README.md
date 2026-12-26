@@ -1,7 +1,7 @@
 # TpdTemplate.Architecture
 
 The **implementation contract** of TpdTemplate: where every kind of code lives, what it is called, and
-which design document rules it. It answers *"I have an approved spec and a work item. Where do the
+which design document rules it. It answers *"I have an approved spec. Where do the
 files go, and what shape must they have?"* The development-agent, and any human doing the same job,
 starts at the [quick guide](../quick-guide.md) and comes here for depth.
 
@@ -18,7 +18,7 @@ starts at the [quick guide](../quick-guide.md) and comes here for depth.
 | Document | Open it when you are touching… |
 |---|---|
 | **README.md** (this file) | the code map |
-| [SolutionProfile](../../SolutionProfile/README.md) | what an AI agent needs to find: commands, tracker, delivery, telemetry, test and review conventions |
+| [SolutionProfile](../../SolutionProfile/README.md) | what an AI agent needs to find: commands, feature workspace, delivery, telemetry, test and review conventions |
 | CodeFlow | the request path: [handlers and transactions](../CodeFlow/general-handler-design.md), [where a rule goes](../CodeFlow/validation-workflow-design.md), [dated values](../CodeFlow/historical-data-design.md), [notes per kind of use case](../CodeFlow/use-case-notes.md) |
 | [domain-design](domain-design.md) | aggregates, value objects, invariants, domain events, enums |
 | [data-accessor-design](data-accessor-design.md) | `IUnitOfWork`, `IRepository<T>`, EF configuration, migrations, transactions, audit and history |

@@ -2,7 +2,6 @@
 
 ## Spec Links
 - **Source Feature:** none (template example)
-- **Backlog items:** none (template example)
 - **Existing Test Cases:** none (template example)
 - **Depends on:** [`product-price-schedule-specs.md`](../Products/product-price-schedule-specs.md) (the price in force) · [`product-add-specs.md`](../Products/product-add-specs.md) (stock and first price) · [`customer-register-specs.md`](../Customers/customer-register-specs.md) (who may order) · currency reference data and live exchange rates (Frankfurter)
 - **Citation prefix:** `PLACE:` · **Scenario-id prefixes:** `OPL_CUS_ORD`, `OPL_ANY_ORD`

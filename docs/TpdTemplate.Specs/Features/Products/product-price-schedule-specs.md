@@ -2,7 +2,6 @@
 
 ## Spec Links
 - **Source Feature:** none (template example)
-- **Backlog items:** none (template example)
 - **Existing Test Cases:** none (template example)
 - **Depends on:** [`product-add-specs.md`](product-add-specs.md) (the first price and the currency of the product)
 - **Citation prefix:** `PRICE:` · **Scenario-id prefix:** `PPS_ADM_PRC`

@@ -1,7 +1,7 @@
 # Prompts — driving a slice from spec to test
 
 Ready-made requests for working on one slice by hand. The delivery agents (`manage-specs-agent`,
-`development-agent`, `unit-test-agent`) run the same steps; prefer them for a whole Backlog Item.
+`development-agent`, `unit-test-agent`) run the same steps; prefer them for a whole feature.
 
 Replace the names in the examples. One slice is always the same chain:
 `order-place-specs.md` → `OrderPlace.cs` → `OrderPlace.feature` → `OrderPlaceSteps.cs`.
@@ -9,7 +9,7 @@ Replace the names in the examples. One slice is always the same chain:
 ## Create a spec
 - Based on the template [`feature-template-specs.md`](feature-template-specs.md) and the logic in `OrderPlace.cs`, create
   `Features/Orders/order-place-specs.md`. Mark every rule read from the code `[inferred-from-code]`. Do not invent
-  work-item ids or permissions. Add its row and its edges to the [Spec Map](../Features/README.md).
+  feature ids or permissions. Add its row and its edges to the [Spec Map](../Features/README.md).
 
 ## Update a spec
 - I added rule BR7 to `order-change-status-specs.md`. Update its Validation Rules and Scenario Matrix to match. Append new
