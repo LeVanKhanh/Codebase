@@ -30,8 +30,8 @@ Start with the [repo README](../../../README.md) and [CLAUDE.md](../../../CLAUDE
 | `spec-templates` | [template](../../TpdTemplate.Specs/Templates/feature-template-specs.md), [audit checklist](../../TpdTemplate.Specs/Templates/spec-refine-checklist.md) | |
 | `spec-approval` | [Approval state](../../TpdTemplate.Specs/Features/README.md#approval-state--read-from-git-not-from-the-file) | the text on `origin/main`. Without that branch every spec is `Draft` |
 | `feature-workspace` | [Work in progress](../../TpdTemplate.Wip/README.md) | ideas → feature folder → done: layout, owner of each file, flow, definition of done |
-| `architecture-index` | [ArchitectureDesign](../ArchitectureDesign/README.md), [CodeFlow](../CodeFlow/README.md), [ExternalServices](../ExternalServices/README.md) | routers: open only what they select |
-| `code-conventions` | [code-conventions](code-conventions.md) | the client: [its README](../../../src/TpdTemplate.Client/README.md) |
+| `architecture-index` | [quick guide](../quick-guide.md) | **read this first**, then one reference slice. It names the few cases that need a design document |
+| `code-conventions` | [quick guide](../quick-guide.md) | the client: [its README](../../../src/TpdTemplate.Client/README.md) |
 | `test-conventions` | [test-conventions](test-conventions.md) | |
 | `review-checklist` | [review-checklist](review-checklist.md) | |
 | `build-and-test` | [below](#build-and-test) | |

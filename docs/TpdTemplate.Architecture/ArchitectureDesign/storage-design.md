@@ -56,23 +56,7 @@ return items;
 
 ### 2.3 A concrete set
 
-[`CurrencyStorage.cs`](../../../src/TpdTemplate.Infrastructure/Storage/Currency/CurrencyStorage.cs) is the whole of it:
-
-```csharp
-internal sealed class CurrencyStorage(IDateTimeProvider clock) : StorageBase<CurrencyInfo, string>(TimeSpan.FromDays(1), clock);
-
-internal sealed class CurrencyStorageService(CurrencyStorage storage, IExchangeRateApi api)
-    : StorageServiceBase<CurrencyInfo, string>(storage)
-{
-    protected override async Task<IReadOnlyDictionary<string, CurrencyInfo>> FetchItems(
-        IReadOnlyCollection<string> keys, CancellationToken cancellationToken)
-    {
-        // The provider only offers the whole list: one call warms every currency.
-        Dictionary<string, string> currencies = await api.GetCurrencies(cancellationToken).HandleResponse(ExchangeRateService.ServiceName);
-        return currencies.ToDictionary(c => c.Key, c => new CurrencyInfo(c.Key, c.Value));
-    }
-}
-```
+[`CurrencyStorage.cs`](../../../src/TpdTemplate.Infrastructure/Storage/Currency/CurrencyStorage.cs) is the whole of it.
 
 ---
 

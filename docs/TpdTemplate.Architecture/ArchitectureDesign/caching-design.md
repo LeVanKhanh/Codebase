@@ -37,20 +37,7 @@ Our own database is not cached: a projection by key is fast, and a stale stock o
 ## 3. Canonical code
 
 [`CachedExchangeRateService.cs`](../../../src/TpdTemplate.Infrastructure/ExternalServices/ExchangeRate/CachedExchangeRateService.cs), a
-decorator of the port:
-
-```csharp
-private static readonly FusionCacheEntryOptions s_options = new FusionCacheEntryOptions(TimeSpan.FromMinutes(10))
-    .SetFailSafe(true, maxDuration: TimeSpan.FromHours(12), throttleDuration: TimeSpan.FromSeconds(30));
-
-public async Task<Application.Abstractions.ExternalServices.ExchangeRate> GetLatestAsync(
-    string source, string target, CancellationToken cancellationToken) =>
-    await cache.GetOrSetAsync<Application.Abstractions.ExternalServices.ExchangeRate>(
-        $"exchange-rate:{source}:{target}",
-        async (_, token) => await inner.GetLatestAsync(source, target, token),
-        s_options,
-        token: cancellationToken);
-```
+decorator of the port.
 
 ---
 

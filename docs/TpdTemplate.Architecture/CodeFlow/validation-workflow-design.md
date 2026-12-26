@@ -31,23 +31,8 @@ Any `AbstractValidator<TRequest>` in the Application assembly is discovered and 
 before the handler. All failures are reported together, grouped by property.
 
 Use it for required / length / range, format, cross-field rules, uniqueness and "does the referenced row
-exist". From `ProductAdd.Validator`:
-
-```csharp
-RuleFor(c => c.Sku)
-    .Cascade(CascadeMode.Stop)
-    .NotEmpty().WithMessage(CommonErrors.Required.Format(nameof(Command.Sku)))
-    .MaximumLength(Product.SkuMaxLength)
-        .WithMessage(CommonErrors.MaxLength.Format(nameof(Command.Sku), Product.SkuMaxLength))
-    .MustAsync(async (sku, cancellationToken) =>
-    {
-        string normalized = Product.NormalizeSku(sku);
-        // IgnoreQueryFilters: a deleted product still owns its SKU (unique index).
-        return !await unitOfWork.Product.Entities.IgnoreQueryFilters()
-            .AnyAsync(p => p.Sku == normalized, cancellationToken);
-    })
-    .WithMessage(c => ProductErrors.SkuExists.Format(Product.NormalizeSku(c.Sku)));
-```
+exist". Example: the `Validator` of
+[`ProductAdd.cs`](../../../src/TpdTemplate.Application/Features/Products/Commands/ProductAdd.cs).
 
 - **`Cascade(CascadeMode.Stop)` before a `MustAsync`**, so the database is not asked about an empty value
   and the lambda never sees `null`.
@@ -70,36 +55,7 @@ RuleFor(c => c.Sku)
 When a refusal compares *numbers*, support needs them as they were at that moment: tomorrow's stock is not
 the one the rule saw. Such a rule is its own request in `Features/<Feature>/Validators/`.
 
-[`ValidateStockAvailability.cs`](../../../src/TpdTemplate.Application/Features/Orders/Validators/ValidateStockAvailability.cs):
-
-```csharp
-public static class ValidateStockAvailability
-{
-    /// <param name="QuantityByProductId">Requested quantity per product.</param>
-    public sealed record Command(IReadOnlyDictionary<int, int> QuantityByProductId) : IRequest;
-
-    public sealed class Handler(IUnitOfWork unitOfWork) : IRequestHandler<Command>
-    {
-        public async Task Handle(Command request, CancellationToken cancellationToken)
-        {
-            List<int> ids = request.QuantityByProductId.Keys.ToList();
-            var stocks = await unitOfWork.Product.Entities
-                .Where(p => ids.Contains(p.Id))
-                .Select(p => new { p.Id, p.Sku, p.StockQuantity })
-                .ToListAsync(cancellationToken);
-
-            List<StockInsufficientDiagnosticData.Line> shortages = stocks
-                .Where(s => request.QuantityByProductId[s.Id] > s.StockQuantity)
-                .Select(s => new StockInsufficientDiagnosticData.Line(s.Id, s.Sku, request.QuantityByProductId[s.Id], s.StockQuantity))
-                .ToList();
-
-            if (shortages.Count > 0)
-                throw OrderErrors.StockInsufficient.ValidatorExceptionWithDiagnostic(
-                    new StockInsufficientDiagnosticData(shortages), string.Join(", ", shortages.Select(s => s.Sku)));
-        }
-    }
-}
-```
+[`ValidateStockAvailability.cs`](../../../src/TpdTemplate.Application/Features/Orders/Validators/ValidateStockAvailability.cs).
 
 Called from `OrderPlace` before anything is mutated:
 

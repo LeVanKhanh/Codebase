@@ -66,21 +66,6 @@ child is inserted, and two users could then each schedule a price without notici
 
 [`Product.SchedulePrice`](../../../src/TpdTemplate.Domain/Products/Product.cs): guard, change, `MarkChanged()`.
 
-```csharp
-public void SchedulePrice(Money price, DateOnly effectiveFrom, DateOnly today)
-{
-    if (effectiveFrom <= today)
-        throw new DomainException("PRODUCT_PRICE_NOT_FUTURE", "A new price must take effect after today.");
-    if (_prices.Any(p => p.EffectiveFrom == effectiveFrom))
-        throw new DomainException("PRODUCT_PRICE_DUPLICATE", $"A price already takes effect on {effectiveFrom:yyyy-MM-dd}.");
-    if (_prices.Any(p => p.Price.Currency != price.Currency))
-        throw new DomainException("PRODUCT_PRICE_CURRENCY_CHANGED", "All prices of a product must use the same currency.");
-
-    _prices.Add(new ProductPrice(price, effectiveFrom));
-    MarkChanged();
-}
-```
-
 `today` is a parameter: the domain has no clock. The rule reads `_prices`, so the handler must
 `Include` them. An invariant over children that were not loaded checks nothing.
 

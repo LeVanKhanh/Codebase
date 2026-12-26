@@ -68,23 +68,7 @@ business day follows a time zone other than UTC, that decision belongs in `IDate
 
 ## 5. Append — the aggregate decides
 
-[`Product.SchedulePrice`](../../../src/TpdTemplate.Domain/Products/Product.cs):
-
-```csharp
-/// <summary>The past is read-only: a price in force is never edited, a new version is scheduled after today.</summary>
-public void SchedulePrice(Money price, DateOnly effectiveFrom, DateOnly today)
-{
-    if (effectiveFrom <= today)
-        throw new DomainException("PRODUCT_PRICE_NOT_FUTURE", "A new price must take effect after today.");
-    if (_prices.Any(p => p.EffectiveFrom == effectiveFrom))
-        throw new DomainException("PRODUCT_PRICE_DUPLICATE", $"A price already takes effect on {effectiveFrom:yyyy-MM-dd}.");
-    if (_prices.Any(p => p.Price.Currency != price.Currency))
-        throw new DomainException("PRODUCT_PRICE_CURRENCY_CHANGED", "All prices of a product must use the same currency.");
-
-    _prices.Add(new ProductPrice(price, effectiveFrom));
-    MarkChanged();
-}
-```
+[`Product.SchedulePrice`](../../../src/TpdTemplate.Domain/Products/Product.cs).
 
 These rules are **invariants**, so they live on the root and hold for every caller
 ([validation-workflow §5](validation-workflow-design.md)). The first version comes from `Product.Create`,

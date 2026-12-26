@@ -14,32 +14,7 @@ Rules: [validation-workflow-design.md](validation-workflow-design.md).
 A product is referenced by the orders that sold it. Deleting the row would break or rewrite the past, so
 "delete" sets a flag.
 
-[`ProductDelete.cs`](../../../src/TpdTemplate.Application/Features/Products/Commands/ProductDelete.cs):
-
-```csharp
-/// <summary>Soft delete with a referential guard.</summary>
-public static class ProductDelete
-{
-    public sealed record Command(int ProductId) : IRequest;
-
-    public sealed class Handler(IUnitOfWork unitOfWork) : IRequestHandler<Command>
-    {
-        public async Task Handle(Command request, CancellationToken cancellationToken)
-        {
-            Product product = await unitOfWork.Product.Entities
-                .FirstOrDefaultAsync(p => p.Id == request.ProductId, cancellationToken)
-                ?? throw ProductErrors.NotFound.NotFoundException(request.ProductId);
-
-            bool isOrdered = await unitOfWork.Order.ExistAsync(
-                o => o.StatusId == OrderStatus.Pending && o.Lines.Any(l => l.ProductId == request.ProductId), cancellationToken);
-            if (isOrdered) throw ProductErrors.HasPendingOrders.ValidatorException(request.ProductId);
-
-            product.Disable();
-            await unitOfWork.SaveChangesAsync(cancellationToken);
-        }
-    }
-}
-```
+[`ProductDelete.cs`](../../../src/TpdTemplate.Application/Features/Products/Commands/ProductDelete.cs).
 
 Three pieces make a soft delete work:
 

@@ -21,29 +21,7 @@ d. SAVE     — one SaveChangesAsync
 ```
 
 [`ProductUpdate.cs`](../../../src/TpdTemplate.Application/Features/Products/Commands/ProductUpdate.cs) is
-the smallest case; it needs no guard:
-
-```csharp
-public static class ProductUpdate
-{
-    public sealed record Command(int ProductId, string Name, int CategoryId) : IProductDetails, IRequest;
-
-    public sealed class Validator(IUnitOfWork unitOfWork) : ProductBaseValidator<Command>(unitOfWork);
-
-    public sealed class Handler(IUnitOfWork unitOfWork) : IRequestHandler<Command>
-    {
-        public async Task Handle(Command request, CancellationToken cancellationToken)
-        {
-            Product product = await unitOfWork.Product.Entities
-                .FirstOrDefaultAsync(p => p.Id == request.ProductId, cancellationToken)
-                ?? throw ProductErrors.NotFound.NotFoundException(request.ProductId);
-
-            product.Update(request.Name, request.CategoryId);
-            await unitOfWork.SaveChangesAsync(cancellationToken);
-        }
-    }
-}
-```
+the smallest case; it needs no guard.
 
 ---
 
@@ -100,32 +78,7 @@ method to do it. See [historical-data-design](historical-data-design.md).
 ## 5. The batch status transition — all-or-nothing
 
 [`OrdersChangeStatus.cs`](../../../src/TpdTemplate.Application/Features/Orders/Commands/OrdersChangeStatus.cs)
-applies one status to a list of orders, or refuses the whole request:
-
-```csharp
-public async Task Handle(Command request, CancellationToken cancellationToken)
-{
-    if (request.Status == OrderStatus.Confirmed && !currentUser.IsAdmin)
-        throw OrderErrors.ConfirmForbidden.ForbiddenException();
-
-    List<int> ids = request.OrderIds.Distinct().ToList();
-    List<Order> orders = await VisibleOrders()
-        .Include(o => o.Lines)
-        .Where(o => ids.Contains(o.Id))
-        .ToListAsync(cancellationToken);
-
-    List<int> missing = ids.Except(orders.Select(o => o.Id)).ToList();
-    if (missing.Count > 0) throw OrderErrors.NotFound.NotFoundException(string.Join(", ", missing));
-
-    List<Order> ineligible = orders.Where(o => !o.CanChangeTo(request.Status)).ToList();
-    if (ineligible.Count > 0)
-        throw OrderErrors.NotEligible.ValidatorException(string.Join(", ", ineligible.Select(o => o.Number)), request.Status);
-
-    // Cancelling raises OrderCancelledDomainEvent: the stock is given back in this same save.
-    foreach (Order order in orders) order.ChangeStatus(request.Status);
-    await unitOfWork.SaveChangesAsync(cancellationToken);
-}
-```
+applies one status to a list of orders, or refuses the whole request.
 
 1. **Three guards, three answers, in this order:** permitted (403), exists (404), eligible (422). Each has
    its own `ErrorType` and names the offending rows, so the caller knows what to fix.

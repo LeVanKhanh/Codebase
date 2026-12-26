@@ -49,68 +49,7 @@ A paged `Query` is a `class`, because it inherits `QueryParameter` and is bound 
 
 ## 3. The shape
 
-[`GetProductsPaged.cs`](../../../src/TpdTemplate.Application/Features/Products/Queries/GetProductsPaged.cs)
-(abridged):
-
-```csharp
-public static class GetProductsPaged
-{
-    public sealed class Query : QueryParameter, IRequest<PagedResponse<Result>>
-    {
-        public string? Search { get; set; }
-        public int? CategoryId { get; set; }
-    }
-
-    public sealed class Result { … }
-
-    /// <summary>Sortable columns are a closed list: a caller never reaches an arbitrary property.</summary>
-    private static readonly HashSet<string> s_sortable = new(StringComparer.OrdinalIgnoreCase)
-    {
-        nameof(Result.Name), nameof(Result.Sku), nameof(Result.StockQuantity)
-    };
-
-    public sealed class Validator : AbstractValidator<Query>
-    {
-        public Validator() =>
-            RuleFor(q => q.OrderBy)
-                .Must(orderBy => string.IsNullOrEmpty(orderBy) || s_sortable.Contains(orderBy))
-                .WithMessage(q => CommonErrors.NotSortable.Format(q.OrderBy!));
-    }
-
-    public sealed class Handler(IUnitOfWork unitOfWork, IDateTimeProvider clock) : IRequestHandler<Query, PagedResponse<Result>>
-    {
-        public async Task<PagedResponse<Result>> Handle(Query request, CancellationToken cancellationToken)
-        {
-            DateOnly today = clock.Today;
-            IQueryable<Product> products = unitOfWork.Product.Entities;
-
-            if (!string.IsNullOrWhiteSpace(request.Search))
-            {
-                string search = request.Search.Trim();
-                products = products.Where(p => p.Name.Contains(search) || p.Sku.Contains(search));
-            }
-            if (request.CategoryId is int categoryId) products = products.Where(p => p.CategoryId == categoryId);
-
-            return await Sort(products, request)
-                .Select(p => new Result { … })
-                .ToPagedResponseAsync(request, cancellationToken);
-        }
-
-        private static IQueryable<Product> Sort(IQueryable<Product> products, Query request)
-        {
-            IOrderedQueryable<Product> ordered = (request.OrderBy?.ToUpperInvariant(), request.Descending) switch
-            {
-                ("SKU", false) => products.OrderBy(p => p.Sku),
-                ("SKU", true) => products.OrderByDescending(p => p.Sku),
-                …
-                (_, true) => products.OrderByDescending(p => p.Name),
-                _ => products.OrderBy(p => p.Name)
-            };
-            return ordered.ThenBy(p => p.Id);
-        }
-    }
-}
-```
+[`GetProductsPaged.cs`](../../../src/TpdTemplate.Application/Features/Products/Queries/GetProductsPaged.cs).
 
 The order is always **filter → sort → project → page**.
 

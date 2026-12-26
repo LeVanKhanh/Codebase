@@ -4,7 +4,8 @@
 shape, the save boundary, the mediator pipeline, the dependencies a handler may inject, errors,
 registration and testing.
 
-**Open this document for every change that has a use case.** The per-flow documents
+**Open this document for transactions, the mediator pipeline or a new kind of handler**; a usual change needs only the
+[quick guide](../quick-guide.md). The per-flow documents
 ([creation](creation-design.md), [updation](updation-design.md), [deletion](deletion-design.md),
 [get-item](get-item-design.md), [get-items](get-items-design.md),
 [historical-data](historical-data-design.md)) assume everything here and only state what their flow
@@ -32,29 +33,7 @@ resembles MediatR but is not it; its semantics are in §3.
 ## 2. The handler skeleton
 
 [`CategoryAdd.cs`](../../../src/TpdTemplate.Application/Features/Categories/Commands/CategoryAdd.cs) is
-the smallest complete write slice — copy it to start a new command (validator abridged):
-
-```csharp
-public static class CategoryAdd
-{
-    public sealed record Command(string Name, string? Description) : IRequest<Result>;
-
-    public sealed record Result(int CategoryId);
-
-    public sealed class Validator : AbstractValidator<Command> { … }
-
-    public sealed class Handler(IUnitOfWork unitOfWork) : IRequestHandler<Command, Result>
-    {
-        public async Task<Result> Handle(Command request, CancellationToken cancellationToken)
-        {
-            Category category = Category.Create(request.Name, request.Description);
-            await unitOfWork.Category.AddAsync(category, cancellationToken);
-            await unitOfWork.SaveChangesAsync(cancellationToken);
-            return new Result(category.Id);
-        }
-    }
-}
-```
+the smallest complete write slice — copy it to start a new command.
 
 Dependencies are primary-constructor parameters used directly. A longer handler keeps this order:
 

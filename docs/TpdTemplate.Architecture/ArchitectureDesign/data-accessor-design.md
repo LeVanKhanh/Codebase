@@ -71,24 +71,7 @@ return !await unitOfWork.Product.Entities.IgnoreQueryFilters()
 
 ### 2.4 Entity configuration
 
-From [`ProductConfig.cs`](../../../src/TpdTemplate.Infrastructure/DataAccessor/Config/ProductConfig.cs):
-
-```csharp
-internal sealed class ProductConfig : AggregateRootConfig<Product>
-{
-    protected override void ConfigureEntity(EntityTypeBuilder<Product> builder)
-    {
-        builder.ToTable("Product");
-        …
-        builder.HasIndex(p => p.Sku).IsUnique();
-        builder.HasQueryFilter(p => !p.Disabled);     // global soft-delete filter
-
-        // A foreign key without a navigation: aggregates reference each other by id.
-        builder.HasOne<Category>().WithMany().HasForeignKey(p => p.CategoryId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasMany(p => p.Prices).WithOne().HasForeignKey(p => p.ProductId).OnDelete(DeleteBehavior.Cascade);
-    }
-}
-```
+Example: [`ProductConfig.cs`](../../../src/TpdTemplate.Infrastructure/DataAccessor/Config/ProductConfig.cs).
 
 `AggregateRootConfig<T>` maps what every root shares: key, audit columns, the `Version` concurrency token.
 A child entity implements `IEntityTypeConfiguration<T>` and calls `builder.ConfigureAudit()`. A value object

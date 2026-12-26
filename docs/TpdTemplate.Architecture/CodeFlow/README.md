@@ -16,7 +16,7 @@ Each flow owns its own file; the contract they share lives in
 
 ## 1. Document index
 
-### The three that apply to everything
+### Shared by every flow
 
 | Document | Open it for |
 |---|---|
@@ -40,61 +40,14 @@ Each flow owns its own file; the contract they share lives in
 
 ## 2. Which document do I open?
 
-```
-I am touching…
-│
-├─ an endpoint (route, verb, binding, status codes)   → controller-action-design
-│
-├─ a use case that CHANGES state
-│   ├─ creates a row                                  → creation-design
-│   ├─ changes a row / a status / a batch of ids      → updation-design
-│   ├─ removes or disables a row                      → deletion-design
-│   └─ …and the row has a validity date               → + historical-data-design
-│
-├─ a use case that READS
-│   ├─ one item                                       → get-item-design
-│   └─ many items                                     → get-items-design
-│
-├─ a rule ("must", "cannot", "only if", a number)     → validation-workflow-design
-│
-└─ extracting / sharing / reusing a type              → abstraction-design
-
-…and in every case, general-handler-design.
-```
-
-Concerns outside the request path live one folder over:
-[data-accessor-design](../ArchitectureDesign/data-accessor-design.md) (EF, transactions),
-[authorization-design](../ArchitectureDesign/authorization-design.md) (who may call the endpoint),
-[exceptions-design](../ArchitectureDesign/exceptions-design.md) (status mapping, response body),
-[notifications-design](../ArchitectureDesign/notifications-design.md) (post-commit side effects),
-[storage-design](../ArchitectureDesign/storage-design.md) /
-[external-services-design](../ArchitectureDesign/external-services-design.md) (data we do not own),
-[import-export-design](../ArchitectureDesign/import-export-design.md) (`ExportOrders`),
-[domain-design](../ArchitectureDesign/domain-design.md) (aggregates and invariants),
-[testing-design](../ArchitectureDesign/testing-design.md).
+The [quick guide](../quick-guide.md) decides, and is enough for most changes. Come here when it sends you, or to learn why a flow is built this way.
 
 ---
 
-## 3. The five rules that survive every flow
+## 3. Conventions of these documents
 
-1. **One use case, one file, no shared types.** Request, validation, result, mapping and handler live
-   together ([abstraction-design](abstraction-design.md)).
-2. **`IUnitOfWork` for our data, a provider for everything else.** Never `AppDbContext`, a repository,
-   a Refit client or an individual storage service ([general-handler §4](general-handler-design.md)).
-3. **One `SaveChangesAsync` is the atomic boundary**; open a transaction only to interleave saves, and
-   say why. Side effects happen **after** the commit ([general-handler §2.2](general-handler-design.md)).
-4. **Shape rules in the `Validator`, refusals with numbers in a `Validate<Rule>` sub-request with a
-   `ValidationDiagnostic`, invariants on the aggregate.** One `ErrorType` per cause
-   ([validation-workflow](validation-workflow-design.md)).
-5. **The past is read-only.** A dated value in force is never edited, a new version is added
-   ([historical-data-design](historical-data-design.md)).
-
----
-
-## 4. Conventions of these documents
-
-Each file follows the same shape: **scope** and when to open it, the canonical code quoted from
-`src/` with a link to it, the numbered rules that code encodes, the variants, and a **Don't / Do**
+Each file follows the same shape: **scope** and when to open it, a link to the canonical
+code in `src/`, the numbered rules that code encodes, the variants, and a **Don't / Do**
 table.
 
 - `…` marks an abridged quote. Every type named here exists in the code unless the text says otherwise;

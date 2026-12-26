@@ -27,6 +27,10 @@ Warnings are errors. A red build runs zero tests, so read the build result befor
 - Packages are versioned only in `Directory.Packages.props`. Do not move FluentAssertions to 8 or later without checking its commercial licence.
 - No secret in `appsettings*.json`. The key in `appsettings.Development.json` is public and signs nothing outside a developer's machine.
 
+## Before you change the backend
+
+Read the [quick guide](docs/TpdTemplate.Architecture/quick-guide.md) and the one slice it tells you to copy. Do not read the design documents wholesale.
+
 ## Specs
 
 - Reach specs through the [Spec Map](docs/TpdTemplate.Specs/Features/README.md). A spec missing from it is invisible to the agents.

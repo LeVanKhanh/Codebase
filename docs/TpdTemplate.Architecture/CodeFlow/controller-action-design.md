@@ -23,27 +23,7 @@ nothing but the URL (and its endpoint policy, §5).
 
 ## 2. Canonical action
 
-[`ProductsController.cs`](../../../src/TpdTemplate.Api/Controllers/ProductsController.cs) (abridged)
-
-```csharp
-[ApiController, ApiVersion(1)]
-[Route("api/v{version:apiVersion}/products")]
-public sealed class ProductsController(IMediator mediator) : ControllerBase
-{
-    [HttpGet("{id:int}")]
-    public Task<GetProductById.Result> GetById(int id, CancellationToken cancellationToken) =>
-        mediator.Send(new GetProductById.Query(id), cancellationToken);
-
-    [HttpPost, Authorize(Policy = Policies.Admin)]
-    [ProducesResponseType<ProductAdd.Result>(StatusCodes.Status201Created)]
-    public async Task<IActionResult> Add(ProductAdd.Command command, CancellationToken cancellationToken)
-    {
-        ProductAdd.Result result = await mediator.Send(command, cancellationToken);
-        return CreatedAtAction(nameof(GetById), new { id = result.ProductId }, result);
-    }
-    …
-}
-```
+[`ProductsController.cs`](../../../src/TpdTemplate.Api/Controllers/ProductsController.cs).
 
 | Element | Convention |
 |---|---|

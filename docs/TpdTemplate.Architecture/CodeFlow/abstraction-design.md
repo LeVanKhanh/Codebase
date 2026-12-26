@@ -104,30 +104,7 @@ memory only what the query cannot reach: [get-item §4](get-item-design.md).
 ### 5.1 A base validator for add/edit variants
 
 [`ProductBaseValidator.cs`](../../../src/TpdTemplate.Application/Features/Products/Validators/ProductBaseValidator.cs)
-holds what `ProductAdd` and `ProductUpdate` must validate identically:
-
-```csharp
-public interface IProductDetails
-{
-    string Name { get; }
-    int CategoryId { get; }
-}
-
-public abstract class ProductBaseValidator<TCommand> : AbstractValidator<TCommand> where TCommand : IProductDetails
-{
-    protected ProductBaseValidator(IUnitOfWork unitOfWork)
-    {
-        RuleFor(c => c.Name)
-            .NotEmpty().WithMessage(CommonErrors.Required.Format(nameof(IProductDetails.Name)))
-            .MaximumLength(Product.NameMaxLength)
-                .WithMessage(CommonErrors.MaxLength.Format(nameof(IProductDetails.Name), Product.NameMaxLength));
-
-        RuleFor(c => c.CategoryId)
-            .MustAsync((id, cancellationToken) => unitOfWork.Category.ExistAsync(c => c.Id == id, cancellationToken))
-            .WithMessage(c => CategoryErrors.NotFound.Format(c.CategoryId));
-    }
-}
-```
+holds what `ProductAdd` and `ProductUpdate` must validate identically.
 
 `ProductAdd.Validator` adds the SKU, stock and price rules; `ProductUpdate.Validator` adds nothing. The
 commands stay separate records: they share an **interface**, a view for the rules, not a base type that

@@ -11,49 +11,7 @@ read adds. Lists: [get-items-design.md](get-items-design.md).
 
 ## 1. The shape — self-contained, one screen
 
-[`GetProductById.cs`](../../../src/TpdTemplate.Application/Features/Products/Queries/GetProductById.cs):
-
-```csharp
-public static class GetProductById
-{
-    public sealed record Query(int ProductId) : IRequest<Result>;
-
-    public sealed class Result
-    {
-        public required int ProductId { get; init; }
-        public required string Sku { get; init; }
-        public required string Name { get; init; }
-        public required int CategoryId { get; init; }
-        public required string? CategoryName { get; init; }
-        public required int StockQuantity { get; init; }
-        public required IReadOnlyList<PriceVersion> Prices { get; init; }
-
-        public sealed record PriceVersion(decimal Amount, string Currency, DateOnly EffectiveFrom);
-    }
-
-    public sealed class Handler(IUnitOfWork unitOfWork) : IRequestHandler<Query, Result>
-    {
-        public async Task<Result> Handle(Query request, CancellationToken cancellationToken) =>
-            await unitOfWork.Product.Entities
-                .Where(p => p.Id == request.ProductId)
-                .Select(p => new Result
-                {
-                    ProductId = p.Id,
-                    Sku = p.Sku,
-                    Name = p.Name,
-                    CategoryId = p.CategoryId,
-                    CategoryName = unitOfWork.Category.Entities.Where(c => c.Id == p.CategoryId).Select(c => c.Name).FirstOrDefault(),
-                    StockQuantity = p.StockQuantity,
-                    Prices = p.Prices
-                        .OrderBy(v => v.EffectiveFrom)
-                        .Select(v => new Result.PriceVersion(v.Price.Amount, v.Price.Currency, v.EffectiveFrom))
-                        .ToList()
-                })
-                .FirstOrDefaultAsync(cancellationToken)
-            ?? throw ProductErrors.NotFound.NotFoundException(request.ProductId);
-    }
-}
-```
+[`GetProductById.cs`](../../../src/TpdTemplate.Application/Features/Products/Queries/GetProductById.cs).
 
 ---
 

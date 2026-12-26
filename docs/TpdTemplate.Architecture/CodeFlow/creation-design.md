@@ -11,49 +11,7 @@ Rules: [validation-workflow-design.md](validation-workflow-design.md).
 
 ## 1. The shape — one file, four nested types
 
-[`CategoryAdd.cs`](../../../src/TpdTemplate.Application/Features/Categories/Commands/CategoryAdd.cs):
-
-```csharp
-/// <summary>The smallest complete write slice: copy this one to start a new command.</summary>
-public static class CategoryAdd
-{
-    public sealed record Command(string Name, string? Description) : IRequest<Result>;
-
-    public sealed record Result(int CategoryId);
-
-    public sealed class Validator : AbstractValidator<Command>
-    {
-        public Validator(IUnitOfWork unitOfWork)
-        {
-            RuleFor(c => c.Name)
-                .Cascade(CascadeMode.Stop)
-                .NotEmpty().WithMessage(CommonErrors.Required.Format(nameof(Command.Name)))
-                .MaximumLength(Category.NameMaxLength)
-                    .WithMessage(CommonErrors.MaxLength.Format(nameof(Command.Name), Category.NameMaxLength))
-                .MustAsync(async (name, cancellationToken) =>
-                {
-                    string trimmed = name.Trim();
-                    return !await unitOfWork.Category.ExistAsync(c => c.Name == trimmed, cancellationToken);
-                })
-                .WithMessage(c => CategoryErrors.NameExists.Format(c.Name.Trim()));
-
-            RuleFor(c => c.Description)
-                .MaximumLength(200).WithMessage(CommonErrors.MaxLength.Format(nameof(Command.Description), 200));
-        }
-    }
-
-    public sealed class Handler(IUnitOfWork unitOfWork) : IRequestHandler<Command, Result>
-    {
-        public async Task<Result> Handle(Command request, CancellationToken cancellationToken)
-        {
-            Category category = Category.Create(request.Name, request.Description);
-            await unitOfWork.Category.AddAsync(category, cancellationToken);
-            await unitOfWork.SaveChangesAsync(cancellationToken);
-            return new Result(category.Id);
-        }
-    }
-}
-```
+[`CategoryAdd.cs`](../../../src/TpdTemplate.Application/Features/Categories/Commands/CategoryAdd.cs).
 
 An aggregate with a child differs only in its factory.
 [`ProductAdd`](../../../src/TpdTemplate.Application/Features/Products/Commands/ProductAdd.cs) creates the
@@ -122,29 +80,8 @@ public async Task<IActionResult> Place(OrderPlace.Command command, CancellationT
 ### 4.1 The full flow — `OrderPlace`
 
 The sequence diagram is in [general-handler §3.1](general-handler-design.md). The part specific to
-creation, from
-[`OrderPlace.cs`](../../../src/TpdTemplate.Application/Features/Orders/Commands/OrderPlace.cs):
-
-```csharp
-await using IUnitOfWorkTransaction transaction =
-    await unitOfWork.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
-
-foreach (Product product in products) product.ReserveStock(quantities[product.Id]);
-
-Order order = Order.Place(
-    customer.Id,
-    currency,
-    products.Select(p => new OrderLineDraft(p.Id, p.Name, quantities[p.Id], unitPrices[p.Id])).ToList(),
-    clock.UtcNow);
-await unitOfWork.Order.AddAsync(order, cancellationToken);
-await unitOfWork.SaveChangesAsync(cancellationToken);
-
-order.AssignNumber();
-await unitOfWork.SaveChangesAsync(cancellationToken);
-await transaction.CommitAsync(cancellationToken);
-
-await notificationService.PublishAsync(new OrderPlaced.Notification { OrderId = order.Id }, cancellationToken);
-```
+creation is the transaction in
+[`OrderPlace.cs`](../../../src/TpdTemplate.Application/Features/Orders/Commands/OrderPlace.cs).
 
 - **Repeated lines are merged first** (`GroupBy(l => l.ProductId)`), so two lines of 2 are checked
   against the stock as 4.

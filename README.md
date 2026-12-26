@@ -43,7 +43,7 @@ dotnet test TpdTemplate.sln
 | `src/TpdTemplate.Infrastructure` | EF Core, mediator, JWT, external services, cache, notifications | Application, Domain |
 | `src/TpdTemplate.Api` | Controllers, error mapping, composition root | all |
 | `src/TpdTemplate.Client` | The [web client](src/TpdTemplate.Client/README.md): Vue 3, TypeScript, Nuxt UI. Not part of the .NET solution: it builds with npm | the API, over HTTP |
-| `docs/TpdTemplate.Architecture` | How and why it is built this way: start with [ArchitectureDesign](docs/TpdTemplate.Architecture/ArchitectureDesign/README.md) | |
+| `docs/TpdTemplate.Architecture` | How and why it is built this way: start with the [quick guide](docs/TpdTemplate.Architecture/quick-guide.md), then [ArchitectureDesign](docs/TpdTemplate.Architecture/ArchitectureDesign/README.md) for the reasons | |
 | `docs/TpdTemplate.Architecture/SolutionProfile` | What an AI agent needs to know about this solution: start with the [solution profile](docs/TpdTemplate.Architecture/SolutionProfile/README.md) | |
 | `docs/TpdTemplate.Specs` | What it must do: start with the [Spec Map](docs/TpdTemplate.Specs/Features/README.md) | |
 | `docs/TpdTemplate.Ideas`, `.Wip`, `.Done` | Features on their way: from idea, through [work in progress](docs/TpdTemplate.Wip/README.md), to finished | |
