@@ -11,13 +11,13 @@ Paths are under `src/TpdTemplate.*`; `<F>` is the feature. One use case is one f
 
 | I add… | Where | Copy the shape of | Open only if… |
 |---|---|---|---|
-| a create | `Application/Features/<F>/Commands` | `CategoryAdd`, with children `ProductAdd` | it needs an id before the save, or several saves: [creation](CodeFlow/creation-design.md) |
+| a create | `Application/Features/<F>/Commands` | `CategoryAdd`, with children `ProductAdd` | it needs an id before the save, or several saves: [notes §2](CodeFlow/use-case-notes.md) |
 | an update | same | `ProductUpdate` | |
-| a batch or a status change | same | `OrdersChangeStatus` | [updation §5](CodeFlow/updation-design.md) |
-| a delete (soft) | same | `ProductDelete` | the row must really disappear: [deletion §3](CodeFlow/deletion-design.md) |
+| a batch or a status change | same | `OrdersChangeStatus` | [notes §3.1](CodeFlow/use-case-notes.md) |
+| a delete (soft) | same | `ProductDelete` | the row must really disappear: [notes §4.1](CodeFlow/use-case-notes.md) |
 | a read of one | `…/Queries` | `GetProductById`, "mine" `GetOrderById` | |
-| a list, paged | `…/Queries` | `GetProductsPaged`, "mine" `GetMyOrdersPaged` | a new kind of filter or sort: [get-items](CodeFlow/get-items-design.md) |
-| an endpoint | `Api/Controllers/<F>Controller.cs` | `ProductsController` | a new policy or sign-in provider: [authorization](ArchitectureDesign/authorization-design.md) |
+| a list, paged | `…/Queries` | `GetProductsPaged`, "mine" `GetMyOrdersPaged` | a new kind of filter or sort: [notes §6](CodeFlow/use-case-notes.md) |
+| an endpoint | `Api/Controllers/<F>Controller.cs` | `ProductsController` | another verb or route: [notes §7](CodeFlow/use-case-notes.md). A new policy or sign-in provider: [authorization](ArchitectureDesign/authorization-design.md) |
 | a refusal | `…/<F>/Common/<F>Errors.cs` | `OrderErrors` | it quotes numbers: `ValidateStockAvailability` and [exceptions §4–5](ArchitectureDesign/exceptions-design.md) |
 | an entity or column | `Domain/<Aggregate>`, `Infrastructure/DataAccessor/Config`, migration | `Product`, `ProductConfig` | a new aggregate root: [data-accessor §3.1](ArchitectureDesign/data-accessor-design.md) |
 | a value valid from a date | the aggregate | `ProductPriceSchedule` | always: [historical-data](CodeFlow/historical-data-design.md) |
@@ -75,11 +75,11 @@ migration and new setting.
 | Situation | Open |
 |---|---|
 | where a rule belongs is not clear | [validation-workflow §6](CodeFlow/validation-workflow-design.md) |
-| two use cases seem to need the same code | [abstraction §5](CodeFlow/abstraction-design.md) |
+| two use cases seem to need the same code | [notes §1.2](CodeFlow/use-case-notes.md) |
 | transactions, concurrency, what happens on save | [general-handler §2.2](CodeFlow/general-handler-design.md), [data-accessor §5–6](ArchitectureDesign/data-accessor-design.md) |
 | logging, health, monitoring | [observability](ArchitectureDesign/observability-design.md) |
 | what a test can prove | [testing](ArchitectureDesign/testing-design.md) |
-| why it is built this way | the [design](ArchitectureDesign/README.md) and [flow](CodeFlow/README.md) indexes |
+| why it is built this way | the [design index](ArchitectureDesign/README.md) and the [use-case notes](CodeFlow/use-case-notes.md) |
 
 Grep before you create or call something: a type, an `ErrorType`, a member of a port. Say in the hand-over which documents you opened, and which case none of
 them covers. If a document and the code disagree, the code says what exists; report the difference.

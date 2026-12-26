@@ -7,7 +7,7 @@ timeline), and the audit trail of who changed what (`EntityChangeHistory`).
 whenever a spec says that a change must not affect the past.
 
 **Common ground:** [general-handler-design.md](general-handler-design.md). Flows that use this one:
-[creation](creation-design.md), [updation §4](updation-design.md), [deletion §3](deletion-design.md).
+[use-case-notes](use-case-notes.md).
 
 ---
 

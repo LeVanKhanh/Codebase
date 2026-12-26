@@ -26,7 +26,7 @@ architecture tests in `tests/TpdTemplate.Api.Tests` catch reference violations; 
 | `TpdTemplate.Infrastructure` contains use-case logic (a rule that belongs in a handler, validator or aggregate) | major |
 | A Refit client or its transport types visible outside Infrastructure | major |
 
-## 2. The use-case shape — `CodeFlow/general-handler-design.md`, `abstraction-design.md`
+## 2. The use-case shape — `CodeFlow/general-handler-design.md`, `use-case-notes.md`
 
 | Check | Severity |
 |---|---|

@@ -5,13 +5,9 @@ shape, the save boundary, the mediator pipeline, the dependencies a handler may 
 registration and testing.
 
 **Open this document for transactions, the mediator pipeline or a new kind of handler**; a usual change needs only the
-[quick guide](../quick-guide.md). The per-flow documents
-([creation](creation-design.md), [updation](updation-design.md), [deletion](deletion-design.md),
-[get-item](get-item-design.md), [get-items](get-items-design.md),
-[historical-data](historical-data-design.md)) assume everything here and only state what their flow
-adds. Rules: [validation-workflow-design.md](validation-workflow-design.md). Sharing:
-[abstraction-design.md](abstraction-design.md). HTTP edge:
-[controller-action-design.md](controller-action-design.md).
+[quick guide](../quick-guide.md). The reasons and easy mistakes per kind of
+use case are in [use-case-notes](use-case-notes.md), rules in [validation-workflow-design](validation-workflow-design.md), dated values in
+[historical-data-design](historical-data-design.md).
 
 ---
 
@@ -166,7 +162,7 @@ sequenceDiagram
 | `Entities` | the `IQueryable` entry point: compose the whole query, execute it once |
 | `ExistAsync(predicate, ct)` | "is there any" |
 | `AddAsync(entity, ct)` | add a root; its children go with it |
-| `Remove(entity)` | physical delete — see [deletion §3](deletion-design.md) first |
+| `Remove(entity)` | physical delete — see [use-case-notes §4.1](use-case-notes.md) first |
 
 None of them saves. Aggregates reference each other by id, so a cross-aggregate read is a subquery:
 `unitOfWork.Customer.Entities.Any(c => c.Id == o.CustomerId && c.ExternalId == externalId)`.
@@ -254,5 +250,5 @@ does. Conventions: [testing-design](../ArchitectureDesign/testing-design.md).
 | re-check in the handler what the `Validator` guarantees | trust the pipeline (§3) |
 | call `SaveChangesAsync` in a domain event handler | the save that raised the event writes it (§2.2) |
 | `DateTime.UtcNow` | `IDateTimeProvider` (§4.3) |
-| `AddCategoryCommand` / `AddCategoryHandler` | `CategoryAdd.Command` / `CategoryAdd.Handler` ([abstraction §2](abstraction-design.md)) |
+| `AddCategoryCommand` / `AddCategoryHandler` | `CategoryAdd.Command` / `CategoryAdd.Handler` ([use-case-notes §1.1](use-case-notes.md)) |
 | omit `CancellationToken`, or block with `.Result` | thread the token through every `await` |

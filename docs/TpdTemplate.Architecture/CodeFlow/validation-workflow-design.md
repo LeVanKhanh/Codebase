@@ -42,7 +42,7 @@ exist". Example: the `Validator` of
 - **Rules on list items** use `RuleForEach(…).ChildRules(…)`; the key becomes `Lines[0].Quantity`
   (`OrderPlace`).
 - **Rules shared by two commands** go in a base validator — `ProductBaseValidator`,
-  [abstraction §5.1](abstraction-design.md).
+  [use-case-notes §1.2](use-case-notes.md).
 - **Queries have validators too**: `GetProductsPaged` (sortable columns), `ExportOrders` (period).
 
 > This path sets **no error code and no diagnostic**: the client gets messages by property, to show next
@@ -99,7 +99,7 @@ if (ineligible.Count > 0)
 
 1. **Order: permitted → exists → eligible**, each with its own `ErrorType`. When the permission depends on
    the row, make it part of the query instead: the row is then "not found"
-   ([updation §5](updation-design.md)).
+   ([use-case-notes §3.1](use-case-notes.md)).
 2. **The status says what kind of "no" it is:** 403 the caller may not, 404 it is not there, 422 it is
    there and its state refuses.
 3. **All guards before the first mutation.**
@@ -143,10 +143,10 @@ Otherwise: it needs the loaded row or the caller               → 3. guard in t
 
 | Flow | Typically validator | Typically handler or domain |
 |---|---|---|
-| [creation](creation-design.md) | required, lengths, uniqueness, references exist | caller is registered, stock, factory invariants |
-| [updation](updation-design.md) | same rules as create, by a base validator | row exists, transition allowed, timeline |
-| [deletion](deletion-design.md) | — | row exists, not in use |
-| [get-item](get-item-design.md) / [get-items](get-items-design.md) | sortable columns, period length | caller scope (in the query), not found |
+| create | required, lengths, uniqueness, references exist | caller is registered, stock, factory invariants |
+| update | same rules as create, by a base validator | row exists, transition allowed, timeline |
+| delete | — | row exists, not in use |
+| read one / list | sortable columns, period length | caller scope (in the query), not found |
 
 ---
 
@@ -199,7 +199,7 @@ catalog, so a `DomainException` carries its own code and text; keep the same `EN
 | 404 for a row that exists but refuses | 422 (§4) |
 | rely on the validator to protect an invariant | the aggregate enforces it too (§5) |
 | inline a message in a `throw` | an `ErrorType` (§7) |
-| copy a rule into two validators | base validator, or sub-request ([abstraction §5](abstraction-design.md)) |
+| copy a rule into two validators | base validator, or sub-request ([use-case-notes §1.2](use-case-notes.md)) |
 | `MustAsync` without `Cascade(Stop)` | stop on empty first (§2) |
 | rename a published code | add a new one (§3) |
 | test the rule through `Handler.Handle` | `Send`, so that the validator runs ([general-handler §7](general-handler-design.md)) |

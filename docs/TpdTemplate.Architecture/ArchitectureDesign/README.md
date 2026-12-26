@@ -19,7 +19,7 @@ starts at the [quick guide](../quick-guide.md) and comes here for depth.
 |---|---|
 | **README.md** (this file) | the code map |
 | [SolutionProfile](../SolutionProfile/README.md) | what an AI agent needs to find: commands, tracker, delivery, telemetry, test and review conventions |
-| [CodeFlow](../CodeFlow/README.md) | controllers, commands, queries, handlers, validators, mapping: the request path |
+| CodeFlow | the request path: [handlers and transactions](../CodeFlow/general-handler-design.md), [where a rule goes](../CodeFlow/validation-workflow-design.md), [dated values](../CodeFlow/historical-data-design.md), [notes per kind of use case](../CodeFlow/use-case-notes.md) |
 | [domain-design](domain-design.md) | aggregates, value objects, invariants, domain events, enums |
 | [data-accessor-design](data-accessor-design.md) | `IUnitOfWork`, `IRepository<T>`, EF configuration, migrations, transactions, audit and history |
 | [external-services-design](external-services-design.md) | calling another system: port, adapter, Refit client, resilience |
