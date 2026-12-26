@@ -16,6 +16,18 @@ export type Product = z.output<typeof productSchema>
 const categorySchema = z.object({ categoryId: z.number(), name: z.string(), description: z.string().nullable() })
 export type Category = z.output<typeof categorySchema>
 
+const QUANTITY_MESSAGE = 'Enter a whole number between -10000 and 10000, and not 0.'
+
+/** What the administrator types. Same limits as ProductStockAdjust.Validator. */
+export const adjustStockSchema = z.object({
+  quantity: z
+    .int(QUANTITY_MESSAGE)
+    .min(-10_000, QUANTITY_MESSAGE)
+    .max(10_000, QUANTITY_MESSAGE)
+    .refine((quantity) => quantity !== 0, QUANTITY_MESSAGE),
+})
+export type AdjustStock = z.output<typeof adjustStockSchema>
+
 export interface ProductFilters {
   search?: string
   categoryId?: number
@@ -32,3 +44,10 @@ export const getProducts = (filters: ProductFilters, signal?: AbortSignal) =>
 
 export const getCategories = (signal?: AbortSignal) =>
   request(z.array(categorySchema), '/api/v1/categories', { signal })
+
+/** Answers with the stock after the adjustment. */
+export const adjustStock = ({ productId, quantity }: AdjustStock & { productId: number }) =>
+  request(z.object({ stockQuantity: z.number() }), `/api/v1/products/${productId}/stock-adjustments`, {
+    method: 'POST',
+    body: { quantity },
+  })

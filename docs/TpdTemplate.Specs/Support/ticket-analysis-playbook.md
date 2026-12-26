@@ -138,6 +138,7 @@ serialized by `ExpectedExceptionHandler`. **A new diagnostic code needs its row 
 | `errorCode` | `requestType` / `kind` | `diagnostic.data` | How to read it |
 |---|---|---|---|
 | `ORDER_STOCK_INSUFFICIENT` | `Order` / `StockInsufficient` | `lines[]`: `productId`, `sku`, `requestedQuantity`, `availableQuantity` | One entry per **short** product; the others were fine. `requestedQuantity` is the **sum** of all lines on that product, so it can exceed what any single line shows. `availableQuantity` is the stock at that moment: if it is higher today, stock was given back since (an order was cancelled), and the order can be tried again. Rule: `PLACE:BR2`, `PLACE:VR6` |
+| `PRODUCT_ADJUSTMENT_EXCEEDS_STOCK` | `Product` / `AdjustmentExceedsStock` | `productId`, `sku`, `adjustment`, `availableQuantity` | An administrator took away more than there was at that moment; an order may have come first. Rule: `STOCK:BR3`, `STOCK:VR3` |
 
 ### 5.2 Every other error code
 
@@ -150,8 +151,9 @@ serialized by `ExpectedExceptionHandler`. **A new diagnostic code needs its row 
 | `CUSTOMER_NOT_REGISTERED` | 422 on `POST /orders`, 404 on `GET /customers/me` | The signed-in account is not a customer | `PLACE:VR4`, `CUST:VR6` |
 | `CUSTOMER_ALREADY_REGISTERED` | 422 | The account is a customer already | `CUST:VR4` |
 | `CUSTOMER_EMAIL_MISSING` | 422 | The token carries no e-mail address: a setting of the identity provider | `CUST:VR3` |
-| `PRODUCT_NOT_FOUND` | 404 | The product does not exist **or was deleted** | `MAINT:VR4`, `PLACE:VR5`, `PRICE:VR3` |
+| `PRODUCT_NOT_FOUND` | 404 | The product does not exist **or was deleted** | `MAINT:VR4`, `PLACE:VR5`, `PRICE:VR3`, `STOCK:VR2` |
 | `PRODUCT_HAS_PENDING_ORDERS` | 422 | A pending order blocks the deletion | `MAINT:VR5` |
+| `PRODUCT_STOCK_TOO_HIGH` | 422 | The adjustment would bring the stock above 1000000000 | `STOCK:VR4` |
 | `PRODUCT_PRICE_NOT_FUTURE` | 422 | The new price would start today or in the past (UTC) | `PRICE:VR4` |
 | `PRODUCT_PRICE_DUPLICATE` | 422 | A price already starts on that day | `PRICE:VR5` |
 | `PRODUCT_PRICE_CURRENCY_CHANGED` | 422 | The new price is not in the currency of the product | `PRICE:VR6` |
@@ -192,6 +194,7 @@ Match the message to the `VR` of the spec.
 | `CATEGORY_NOT_FOUND` | "Category {id} does not exist." | `CategoryId` |
 | `CATEGORY_NAME_EXISTS` | "A category named '{name}' already exists." | `Name` of a category |
 | (no code) | "Quantity must be between 1 and 10000." | `Lines[n].Quantity` |
+| (no code) | "Quantity must be between -10000 and 10000, and not 0." | `Quantity` of a stock adjustment |
 | (no code) | "'To' must not be before 'From', and the period cannot exceed 366 days." | `To` of the export |
 
 ---

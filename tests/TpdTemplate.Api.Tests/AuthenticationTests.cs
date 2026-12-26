@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.IdentityModel.Tokens;
 
 namespace TpdTemplate.Api.Tests;
@@ -45,6 +46,7 @@ public sealed class AuthenticationTests(ApiFactory factory) : IClassFixture<ApiF
     [InlineData("PUT", "/api/v1/products/1")]
     [InlineData("DELETE", "/api/v1/products/1")]
     [InlineData("POST", "/api/v1/products/1/prices")]
+    [InlineData("POST", "/api/v1/products/1/stock-adjustments")]
     [InlineData("GET", "/api/v1/orders/export?from=2026-01-01&to=2026-01-31")]
     public async Task Administration_is_closed_to_everybody_else(string method, string url)
     {
@@ -52,6 +54,24 @@ public sealed class AuthenticationTests(ApiFactory factory) : IClassFixture<ApiF
         if (method is "POST" or "PUT") request.Content = JsonContent.Create(new { });
         (await factory.CreateClientWith(TestTokens.Local()).SendAsync(request)).StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
+
+    /// <summary>A client shows the actions of an administrator by this answer, so it must agree with the policy.</summary>
+    [Theory]
+    [InlineData(false, HttpStatusCode.Forbidden)]
+    [InlineData(true, HttpStatusCode.Created)]
+    public async Task The_current_user_is_an_administrator_exactly_when_the_policy_says_so(bool isAdmin, HttpStatusCode expected)
+    {
+        HttpClient client = factory.CreateClientWith(TestTokens.Local(isAdmin: isAdmin));
+
+        JsonElement me = await client.GetFromJsonAsync<JsonElement>("/api/v1/users/me");
+
+        me.GetProperty("isAdmin").GetBoolean().Should().Be(isAdmin);
+        (await client.PostAsJsonAsync("/api/v1/categories", new { name = "Same answer" })).StatusCode.Should().Be(expected);
+    }
+
+    [Fact]
+    public async Task Nobody_is_the_current_user_without_a_token() =>
+        (await factory.CreateClientWith(null).GetAsync("/api/v1/users/me")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
 
     [Fact]
     public async Task Health_is_public_and_the_development_token_endpoint_is_absent()

@@ -4,6 +4,7 @@ namespace TpdTemplate.Application.Common.Exceptions;
 public static class ValidationDiagnosticErrorCodes
 {
     public const string OrderStockInsufficient = "ORDER_STOCK_INSUFFICIENT";
+    public const string ProductAdjustmentExceedsStock = "PRODUCT_ADJUSTMENT_EXCEEDS_STOCK";
 }
 
 /// <summary>
@@ -16,7 +17,8 @@ public static class ValidationDiagnosticCatalog
 
     public static IReadOnlyDictionary<string, Definition> ByErrorCode { get; } = new Dictionary<string, Definition>
     {
-        [ValidationDiagnosticErrorCodes.OrderStockInsufficient] = new("Order", "StockInsufficient", typeof(StockInsufficientDiagnosticData))
+        [ValidationDiagnosticErrorCodes.OrderStockInsufficient] = new("Order", "StockInsufficient", typeof(StockInsufficientDiagnosticData)),
+        [ValidationDiagnosticErrorCodes.ProductAdjustmentExceedsStock] = new("Product", "AdjustmentExceedsStock", typeof(AdjustmentExceedsStockDiagnosticData))
     };
 
     public static ValidationDiagnostic Create(string errorCode, object data)
@@ -34,3 +36,5 @@ public sealed record StockInsufficientDiagnosticData(IReadOnlyCollection<StockIn
 {
     public sealed record Line(int ProductId, string Sku, int RequestedQuantity, int AvailableQuantity);
 }
+
+public sealed record AdjustmentExceedsStockDiagnosticData(int ProductId, string Sku, int Adjustment, int AvailableQuantity);

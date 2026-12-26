@@ -15,5 +15,6 @@ export const Default: Story = {
   },
 }
 
+export const Administrator: Story = { args: { ...Default.args, canAdjust: true } }
 export const Loading: Story = { args: { products: [], loading: true } }
 export const Empty: Story = { args: { products: [] } }

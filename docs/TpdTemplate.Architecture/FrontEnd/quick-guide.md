@@ -16,6 +16,8 @@ Paths are under `src/`; `<f>` is `features/<area>`. Imports point one way: `app`
 | a list with filters | `<f>/<Name>sPage.vue`, `<f>/filters.ts` | `products/ProductsPage.vue`; paging only: `orders/OrdersPage.vue` |
 | a detail with an action | `<f>/<Name>Page.vue` | `orders/OrderPage.vue` |
 | a form | `<f>/<Verb><Name>Form.vue`, its schema in `api.ts` | `customers/RegisterCustomerForm.vue`, and §3 |
+| an action for administrators only | on the page that shows the thing: `useCurrentUser().isAdmin`, passed down as a prop | `products/ProductsPage.vue` |
+| a form in a dialog, sent once | `<f>/<Verb><Name>Modal.vue` | `products/AdjustStockModal.vue`, `useAdjustStock` |
 | a table or a part of a page | `<f>/<Name>.vue`: props in, events out, no request | `products/ProductTable.vue` |
 | state that only the browser knows | `<f>/<name>.ts`, a Pinia setup store | `cart/cart.ts` |
 | a page | also a lazy route with a `title` in `app/router.ts`, and the menu in `app/App.vue` | the `orders` route |
@@ -85,7 +87,6 @@ ESLint checks the import direction, the use of other features, direct `fetch` an
 ## 5. What has no example yet
 
 `OrderPage` cancels without asking, and `RegisterCustomerForm` shows a refusal only above the form: both are older than §3, so do not copy that part. There is no
-administrator screen and no edit form, and the client does not know whether the user is an administrator. The first feature that needs one decides the shape: propose it
-in the plan, then add it here.
+page for administrators only, and no form that edits existing values. The first feature that needs one decides the shape: propose it in the plan, then add it here.
 
 Say in the hand-over which case this guide does not cover. If it and the code disagree, the code says what exists; report the difference.
