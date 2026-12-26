@@ -23,11 +23,11 @@ these rules can be read and tested without a database, a web server or a mock.
 | Folder | Content |
 |---|---|
 | `Categories`, `Products`, `Customers`, `Orders` | one folder per aggregate: root, children, events |
-| `ValueObjects` | [`Money`](../../../src/TpdTemplate.Domain/ValueObjects/Money.cs) |
-| `Enums` | [`OrderStatus`](../../../src/TpdTemplate.Domain/Enums/OrderStatus.cs) |
+| `ValueObjects` | [`Money`](../../../../src/TpdTemplate.Domain/ValueObjects/Money.cs) |
+| `Enums` | [`OrderStatus`](../../../../src/TpdTemplate.Domain/Enums/OrderStatus.cs) |
 | `Primitives` | `BaseEntity`, `AggregateRoot`, `IDomainEvent`, `DomainException`, marker interfaces |
 | `Persistence` | `IUnitOfWork`, `IRepository<T>` |
-| `History` | [`EntityChangeHistory`](../../../src/TpdTemplate.Domain/History/EntityChangeHistory.cs), one recorded change |
+| `History` | [`EntityChangeHistory`](../../../../src/TpdTemplate.Domain/History/EntityChangeHistory.cs), one recorded change |
 
 | Aggregate root | Children | References by id |
 |---|---|---|
@@ -42,7 +42,7 @@ these rules can be read and tested without a database, a web server or a mock.
 
 ### 3.1 The aggregate root
 
-[`AggregateRoot.cs`](../../../src/TpdTemplate.Domain/Primitives/AggregateRoot.cs):
+[`AggregateRoot.cs`](../../../../src/TpdTemplate.Domain/Primitives/AggregateRoot.cs):
 
 ```csharp
 public abstract class AggregateRoot : BaseEntity
@@ -64,7 +64,7 @@ child is inserted, and two users could then each schedule a price without notici
 
 ### 3.2 A mutation
 
-[`Product.SchedulePrice`](../../../src/TpdTemplate.Domain/Products/Product.cs): guard, change, `MarkChanged()`.
+[`Product.SchedulePrice`](../../../../src/TpdTemplate.Domain/Products/Product.cs): guard, change, `MarkChanged()`.
 
 `today` is a parameter: the domain has no clock. The rule reads `_prices`, so the handler must
 `Include` them. An invariant over children that were not loaded checks nothing.
@@ -124,7 +124,7 @@ if (status == OrderStatus.Cancelled)
 
 To add one: a `sealed record <Event>DomainEvent : IDomainEvent` in the aggregate's folder, `Raise` it from
 the mutation, and an `IDomainEventHandler<T>` in `Features/<F>/DomainEventHandlers`
-([`RestockOnOrderCancelled`](../../../src/TpdTemplate.Application/Features/Orders/DomainEventHandlers/RestockOnOrderCancelled.cs)).
+([`RestockOnOrderCancelled`](../../../../src/TpdTemplate.Application/Features/Orders/DomainEventHandlers/RestockOnOrderCancelled.cs)).
 
 - The handler runs inside `SaveChangesAsync`, before the write. It must not save, nor do I/O outside the database.
 - Events are dispatched **before** the insert, so an event raised by a factory would carry `Id` 0.

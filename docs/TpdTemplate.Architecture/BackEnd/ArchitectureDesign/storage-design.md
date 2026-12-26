@@ -26,7 +26,7 @@ single-item call cannot do.
 
 ### 2.1 Using it
 
-From [`OrderPlace.cs`](../../../src/TpdTemplate.Application/Features/Orders/Commands/OrderPlace.cs):
+From [`OrderPlace.cs`](../../../../src/TpdTemplate.Application/Features/Orders/Commands/OrderPlace.cs):
 
 ```csharp
 if (await storageServiceProvider.Currency.GetItem(currency, cancellationToken) is null)
@@ -37,7 +37,7 @@ For several keys use `GetItems`; a key the other system does not know is simply 
 
 ### 2.2 The read-through logic (inherited, do not rewrite it)
 
-[`StorageServiceBase.cs`](../../../src/TpdTemplate.Infrastructure/Storage/StorageServiceBase.cs):
+[`StorageServiceBase.cs`](../../../../src/TpdTemplate.Infrastructure/Storage/StorageServiceBase.cs):
 
 ```csharp
 Dictionary<TKey, TItem> items = storage.GetFresh(keys);
@@ -56,16 +56,16 @@ return items;
 
 ### 2.3 A concrete set
 
-[`CurrencyStorage.cs`](../../../src/TpdTemplate.Infrastructure/Storage/Currency/CurrencyStorage.cs) is the whole of it.
+[`CurrencyStorage.cs`](../../../../src/TpdTemplate.Infrastructure/Storage/Currency/CurrencyStorage.cs) is the whole of it.
 
 ---
 
 ## 3. Adding a cached type
 
 1. The item record and the property, in
-   [`IStorageService.cs`](../../../src/TpdTemplate.Application/Abstractions/Storage/IStorageService.cs).
+   [`IStorageService.cs`](../../../../src/TpdTemplate.Application/Abstractions/Storage/IStorageService.cs).
 2. `Infrastructure/Storage/<Reference>/<Reference>Storage.cs`: the store with its time-to-live, and the service with `FetchItems`.
-3. The property on [`StorageServiceProvider`](../../../src/TpdTemplate.Infrastructure/Storage/StorageServiceProvider.cs).
+3. The property on [`StorageServiceProvider`](../../../../src/TpdTemplate.Infrastructure/Storage/StorageServiceProvider.cs).
 4. Two registrations: the store as a **singleton**, the service as scoped.
 5. The fake in the test support.
 
@@ -99,7 +99,7 @@ If one of these is a problem, the data wants [FusionCache](caching-design.md) in
 
 ## 6. Registration
 
-`AddStorage` in [`StorageServiceProvider.cs`](../../../src/TpdTemplate.Infrastructure/Storage/StorageServiceProvider.cs):
+`AddStorage` in [`StorageServiceProvider.cs`](../../../../src/TpdTemplate.Infrastructure/Storage/StorageServiceProvider.cs):
 
 ```csharp
 services.AddScoped<IStorageServiceProvider, StorageServiceProvider>();

@@ -5,7 +5,7 @@
 [`OrderPlaceSteps.cs`](../../../tests/TpdTemplate.Application.Tests/Steps/Orders/OrderPlaceSteps.cs), with the shared sentences in
 [`CommonSteps.cs`](../../../tests/TpdTemplate.Application.Tests/Steps/CommonSteps.cs).** For most changes that is all.
 
-The web client has [its own tests](../../../src/TpdTemplate.Client/README.md).
+The web client has [its own tests](../FrontEnd/quick-guide.md#4-tests).
 
 ## 1. Where a test goes
 
@@ -89,4 +89,4 @@ the class above; a number unique within that prefix.
 
 SQLite is not the production database: migrations, query translation and speed, locking, isolation, collation and the 409 on a unique index are not proven.
 Neither are the real external systems, the background queue or a real sign-in. The list, and where to prove each:
-[testing-design §5](../ArchitectureDesign/testing-design.md). Journeys across screens belong to the client's Playwright tests.
+[testing-design §5](ArchitectureDesign/testing-design.md). Journeys across screens belong to the client's Playwright tests.

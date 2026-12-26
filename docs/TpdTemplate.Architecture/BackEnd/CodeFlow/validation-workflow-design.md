@@ -27,12 +27,12 @@ They run in that order: the pipeline validates the request, then the handler loa
 ## 2. Mechanism 1 — FluentValidation (the default)
 
 Any `AbstractValidator<TRequest>` in the Application assembly is discovered and run by
-[`ValidationBehavior`](../../../src/TpdTemplate.Application/Common/Behaviors/ValidationBehavior.cs)
+[`ValidationBehavior`](../../../../src/TpdTemplate.Application/Common/Behaviors/ValidationBehavior.cs)
 before the handler. All failures are reported together, grouped by property.
 
 Use it for required / length / range, format, cross-field rules, uniqueness and "does the referenced row
 exist". Example: the `Validator` of
-[`ProductAdd.cs`](../../../src/TpdTemplate.Application/Features/Products/Commands/ProductAdd.cs).
+[`ProductAdd.cs`](../../../../src/TpdTemplate.Application/Features/Products/Commands/ProductAdd.cs).
 
 - **`Cascade(CascadeMode.Stop)` before a `MustAsync`**, so the database is not asked about an empty value
   and the lambda never sees `null`.
@@ -55,7 +55,7 @@ exist". Example: the `Validator` of
 When a refusal compares *numbers*, support needs them as they were at that moment: tomorrow's stock is not
 the one the rule saw. Such a rule is its own request in `Features/<Feature>/Validators/`.
 
-[`ValidateStockAvailability.cs`](../../../src/TpdTemplate.Application/Features/Orders/Validators/ValidateStockAvailability.cs).
+[`ValidateStockAvailability.cs`](../../../../src/TpdTemplate.Application/Features/Orders/Validators/ValidateStockAvailability.cs).
 
 Called from `OrderPlace` before anything is mutated:
 
@@ -69,13 +69,13 @@ await mediator.Send(new ValidateStockAvailability.Command(quantities), cancellat
 - It does not check that the products exist; its caller has already done so.
 
 **Adding a diagnostic** — in
-[`ValidationDiagnosticCatalog.cs`](../../../src/TpdTemplate.Application/Common/Exceptions/ValidationDiagnosticCatalog.cs):
+[`ValidationDiagnosticCatalog.cs`](../../../../src/TpdTemplate.Application/Common/Exceptions/ValidationDiagnosticCatalog.cs):
 
 1. the code, in `ValidationDiagnosticErrorCodes` — a wire contract, never renamed;
 2. the payload record, `<Rule>DiagnosticData`;
 3. the definition: code → request type, kind, payload type. A wrong payload type throws at the first use;
 4. the `ErrorType`, built on that same code constant;
-5. a row in the [ticket playbook](../../TpdTemplate.Specs/Support/ticket-analysis-playbook.md);
+5. a row in the [ticket playbook](../../../TpdTemplate.Specs/Support/ticket-analysis-playbook.md);
 6. a scenario that asserts the payload, as `OPL_CUS_ORD_BR_002` does.
 
 **A refusal that quotes a number carries that number in the diagnostic.** In the message alone it cannot
@@ -173,7 +173,7 @@ Mind the namespace: always `TpdTemplate.Application.Common.Errors`, whatever the
 not partial with the others. Use cases then write
 `using static TpdTemplate.Application.Common.Errors.ErrorMessageTypes;`.
 
-| [`ErrorType`](../../../src/TpdTemplate.Application/Common/Errors/ErrorType.cs) member | Builds |
+| [`ErrorType`](../../../../src/TpdTemplate.Application/Common/Errors/ErrorType.cs) member | Builds |
 |---|---|
 | `ValidatorException(args)` | 422 |
 | `ValidatorExceptionWithDiagnostic(data, args)` | 422 + diagnostic |

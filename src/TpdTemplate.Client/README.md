@@ -38,7 +38,7 @@ To be an administrator, add your address to `Authentication:AdminEmails` of the 
 | Command | What it does |
 |---|---|
 | `npm run build` | Type check, then production build into `dist/` |
-| `npm run lint` | ESLint. It also checks the import direction below |
+| `npm run lint` | ESLint. It also checks the import rules of the quick guide |
 | `npm test` | Unit and component tests (Vitest, `src/**/*.test.ts`) |
 | `npm run e2e` | End-to-end tests (Playwright, `e2e/`) against the real API |
 | `npm run storybook` | Component workshop on port 6006 (`src/**/*.stories.ts`) |
@@ -47,35 +47,9 @@ To be an administrator, add your address to `Authentication:AdminEmails` of the 
 The end-to-end run starts the API and the client itself, on their own ports and on the database `TpdTemplate_E2E`. Install the browser
 once with `npx playwright install chromium`, or use an installed one: `PLAYWRIGHT_CHANNEL=msedge` (or `chrome`).
 
-## Layout
+## Change it
 
-Imports point one way, and ESLint checks it: `app` → `features` → `shared`.
-
-| Path | Role |
-|---|---|
-| `src/main.ts` | Composition root: creates the plugins and connects the session to the HTTP client |
-| `src/app` | Shell, routes, Vue Query defaults, global CSS |
-| `src/features/<area>` | One folder per area: pages, components, `api.ts` (Zod schemas and requests), `queries.ts` (Vue Query) |
-| `src/shared` | HTTP client, `ApiError`, formatting, components without business meaning |
-
-## Rules
-
-- **Server data lives in Vue Query, client data in Pinia.** Never copy an API answer into a store. The cart keeps a product only to display it.
-- **Every answer goes through a Zod schema** in `api.ts`, and its type is inferred from it. A changed contract fails there, with a clear message.
-- **Branch on `ApiError.code`**, never on the message: the codes are the contract of the API.
-- **Client validation only saves a round trip.** The API decides, so always show its refusal (`ErrorAlert`).
-- **A mutation invalidates what it changed**, by key prefix (`productKeys.all`).
-- **Filters live in the URL**, so a list can be shared and reloaded.
-- **A route requires a signed-in user** unless its `meta` says `allowAnonymous`, like the API.
-- Never use `v-html`: the token is in `sessionStorage`, where injected script could read it.
-- Nuxt UI components (`U…`) are registered automatically; every function is imported explicitly. `components.d.ts` is generated: commit it.
-
-## Add a feature
-
-1. Create `src/features/<area>/api.ts` with the schemas and requests, then `queries.ts`.
-2. Write the components, with a story for each one that has several states.
-3. Write the page and add its route in `src/app/router.ts`.
-4. Test the logic with Vitest. Add an end-to-end test only for a journey that matters.
+The layout, the rules, what to copy and how to test are in the [front-end quick guide](../../docs/TpdTemplate.Architecture/FrontEnd/quick-guide.md).
 
 ## Before the first release
 

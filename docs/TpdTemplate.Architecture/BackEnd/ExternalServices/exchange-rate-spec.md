@@ -5,7 +5,7 @@
 | Provider | [Frankfurter](https://frankfurter.dev): public, free, no API key |
 | Base address | `ExternalServices:ExchangeRateBaseAddress` = `https://api.frankfurter.dev/v1` |
 | Ports | `IExchangeRateService` (rates), `IStorageService<CurrencyInfo, string>` (currencies) |
-| Code | [`ExternalServices/ExchangeRate`](../../../src/TpdTemplate.Infrastructure/ExternalServices/ExchangeRate), [`Storage/Currency`](../../../src/TpdTemplate.Infrastructure/Storage/Currency) |
+| Code | [`ExternalServices/ExchangeRate`](../../../../src/TpdTemplate.Infrastructure/ExternalServices/ExchangeRate), [`Storage/Currency`](../../../../src/TpdTemplate.Infrastructure/Storage/Currency) |
 | Used by | `OrderPlace`, only when a product is priced in another currency than the order |
 | Personal data sent | none: two currency codes |
 
@@ -21,7 +21,7 @@ published rate and stores the **converted** price on the order line. The rate it
 ## 2. Endpoints
 
 Declared in
-[`IExchangeRateApi.cs`](../../../src/TpdTemplate.Infrastructure/ExternalServices/ExchangeRate/IExchangeRateApi.cs).
+[`IExchangeRateApi.cs`](../../../../src/TpdTemplate.Infrastructure/ExternalServices/ExchangeRate/IExchangeRateApi.cs).
 
 ### 2.1 `GET /latest?base={source}&symbols={target}`
 
@@ -98,8 +98,8 @@ are accepted. A typo there surfaces only when someone orders in another currency
 
 | Data | Where | Fresh for | When the provider is down |
 |---|---|---|---|
-| rate, per pair | [`CachedExchangeRateService`](../../../src/TpdTemplate.Infrastructure/ExternalServices/ExchangeRate/CachedExchangeRateService.cs) (FusionCache) | 10 minutes | the last known rate is served up to 12 hours after it was stored, and the provider is asked again at most every 30 seconds |
-| currencies | [`CurrencyStorage`](../../../src/TpdTemplate.Infrastructure/Storage/Currency/CurrencyStorage.cs) (singleton dictionary) | 1 day | nothing expired is served: 502 |
+| rate, per pair | [`CachedExchangeRateService`](../../../../src/TpdTemplate.Infrastructure/ExternalServices/ExchangeRate/CachedExchangeRateService.cs) (FusionCache) | 10 minutes | the last known rate is served up to 12 hours after it was stored, and the provider is asked again at most every 30 seconds |
+| currencies | [`CurrencyStorage`](../../../../src/TpdTemplate.Infrastructure/Storage/Currency/CurrencyStorage.cs) (singleton dictionary) | 1 day | nothing expired is served: 502 |
 
 - Both are **in memory, per instance**. A restart empties them, and two instances may briefly use different
   rates.
@@ -124,7 +124,7 @@ are accepted. A typo there surfaces only when someone orders in another currency
 
 `FakeExternalServices` replaces both providers, so no scenario reaches the network — and none exercises the
 Refit client, the adapter or the caches. In
-[`OrderPlace.feature`](../../../tests/TpdTemplate.Application.Tests/Features/Orders/OrderPlace.feature):
+[`OrderPlace.feature`](../../../../tests/TpdTemplate.Application.Tests/Features/Orders/OrderPlace.feature):
 same currency without a call (`OPL_CUS_ORD_HP_001`), conversion (`HP_002`), unknown currency (`IN_001`),
 provider down (`IN_002`).
 
@@ -132,4 +132,4 @@ provider down (`IN_002`).
 
 [external-services-design](../ArchitectureDesign/external-services-design.md) ·
 [storage-design](../ArchitectureDesign/storage-design.md) ·
-[order-place-specs](../../TpdTemplate.Specs/Features/Orders/order-place-specs.md)
+[order-place-specs](../../../TpdTemplate.Specs/Features/Orders/order-place-specs.md)

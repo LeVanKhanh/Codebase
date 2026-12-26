@@ -40,7 +40,7 @@ There is no "edit the version in force", and `Product` offers no method for it.
 
 ## 3. The vocabulary
 
-[`ProductPrice`](../../../src/TpdTemplate.Domain/Products/ProductPrice.cs) is the model of a version:
+[`ProductPrice`](../../../../src/TpdTemplate.Domain/Products/ProductPrice.cs) is the model of a version:
 
 | Field | Meaning |
 |---|---|
@@ -68,7 +68,7 @@ business day follows a time zone other than UTC, that decision belongs in `IDate
 
 ## 5. Append — the aggregate decides
 
-[`Product.SchedulePrice`](../../../src/TpdTemplate.Domain/Products/Product.cs).
+[`Product.SchedulePrice`](../../../../src/TpdTemplate.Domain/Products/Product.cs).
 
 These rules are **invariants**, so they live on the root and hold for every caller
 ([validation-workflow §5](validation-workflow-design.md)). The first version comes from `Product.Create`,
@@ -93,7 +93,7 @@ rule, and `MarkChanged()` makes two simultaneous schedules on the same product c
 
 ## 8. Changing the timeline from a command
 
-[`ProductPriceSchedule`](../../../src/TpdTemplate.Application/Features/Products/Commands/ProductPriceSchedule.cs)
+[`ProductPriceSchedule`](../../../../src/TpdTemplate.Application/Features/Products/Commands/ProductPriceSchedule.cs)
 is thin, because the rules are elsewhere:
 
 ```csharp
@@ -124,7 +124,7 @@ Never take "the last row": by id or by date, it may be a future version.
 
 ## 9. The audit trail is automatic — do not write it by hand
 
-[`AuditSaveChangesInterceptor`](../../../src/TpdTemplate.Infrastructure/DataAccessor/AuditSaveChangesInterceptor.cs)
+[`AuditSaveChangesInterceptor`](../../../../src/TpdTemplate.Infrastructure/DataAccessor/AuditSaveChangesInterceptor.cs)
 runs in every save:
 
 | For | It does |

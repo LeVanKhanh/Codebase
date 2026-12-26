@@ -3,7 +3,7 @@
 `profile:architecture-index` and `profile:code-conventions`. **Read this, then the one reference slice nearest to your change. For most changes that is all.**
 Open a design document only when the last column of §1 or §4 sends you there. This is the only place that says which document to open.
 
-The web client has [its own rules](../../src/TpdTemplate.Client/README.md).
+The web client has [its own guide](../FrontEnd/quick-guide.md).
 
 ## 1. Where it goes, and what to copy
 
@@ -67,7 +67,7 @@ A schema change ships its migration:
 dotnet ef migrations add <Name> --project src/TpdTemplate.Infrastructure --startup-project src/TpdTemplate.Api --output-dir DataAccessor/Migrations
 ```
 
-Tests follow the [test conventions](SolutionProfile/test-conventions.md): they are written from the spec and run through `IMediator.Send`: `Handler.Handle` would skip the `Validator`. Hand over every refusal code, route, policy,
+Tests follow the [test conventions](test-conventions.md): they are written from the spec and run through `IMediator.Send`: `Handler.Handle` would skip the `Validator`. Hand over every refusal code, route, policy,
 migration and new setting.
 
 ## 4. When this is not enough

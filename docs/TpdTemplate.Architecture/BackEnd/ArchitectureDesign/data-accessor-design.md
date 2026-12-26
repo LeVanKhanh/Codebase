@@ -12,8 +12,8 @@ migrations, transactions, optimistic concurrency, audit and change history.
 ## 1. Responsibility
 
 Domain declares *what* persistence it needs
-([`IUnitOfWork`, `IRepository<T>`](../../../src/TpdTemplate.Domain/Persistence)). Infrastructure supplies
-*how* ([`DataAccessor`](../../../src/TpdTemplate.Infrastructure/DataAccessor)). All repositories of one
+([`IUnitOfWork`, `IRepository<T>`](../../../../src/TpdTemplate.Domain/Persistence)). Infrastructure supplies
+*how* ([`DataAccessor`](../../../../src/TpdTemplate.Infrastructure/DataAccessor)). All repositories of one
 `IUnitOfWork` share one scoped `AppDbContext`, which is what makes "several aggregates, one save" atomic.
 
 > **The rule: a handler, a validator or a domain event handler injects `IUnitOfWork`, and nothing else, to
@@ -25,7 +25,7 @@ Domain declares *what* persistence it needs
 
 ### 2.1 Reading — project off `Entities`
 
-From [`GetCategories.cs`](../../../src/TpdTemplate.Application/Features/Categories/Queries/GetCategories.cs):
+From [`GetCategories.cs`](../../../../src/TpdTemplate.Application/Features/Categories/Queries/GetCategories.cs):
 
 ```csharp
 await unitOfWork.Category.Entities
@@ -43,7 +43,7 @@ CategoryName = unitOfWork.Category.Entities.Where(c => c.Id == p.CategoryId).Sel
 
 ### 2.2 Writing — load the aggregate, call a method, save once
 
-From [`ProductPriceSchedule.cs`](../../../src/TpdTemplate.Application/Features/Products/Commands/ProductPriceSchedule.cs):
+From [`ProductPriceSchedule.cs`](../../../../src/TpdTemplate.Application/Features/Products/Commands/ProductPriceSchedule.cs):
 
 ```csharp
 Product product = await unitOfWork.Product.Entities
@@ -71,7 +71,7 @@ return !await unitOfWork.Product.Entities.IgnoreQueryFilters()
 
 ### 2.4 Entity configuration
 
-Example: [`ProductConfig.cs`](../../../src/TpdTemplate.Infrastructure/DataAccessor/Config/ProductConfig.cs).
+Example: [`ProductConfig.cs`](../../../../src/TpdTemplate.Infrastructure/DataAccessor/Config/ProductConfig.cs).
 
 `AggregateRootConfig<T>` maps what every root shares: key, audit columns, the `Version` concurrency token.
 A child entity implements `IEntityTypeConfiguration<T>` and calls `builder.ConfigureAudit()`. A value object
@@ -86,7 +86,7 @@ is a `ComplexProperty`. Decimals are `(18, 2)` and dates are read back as UTC by
 | aggregate root, child | `Domain/<Aggregate>/<Entity>.cs` |
 | mapping | `Infrastructure/DataAccessor/Config/<Entity>Config.cs`; children in the file of their root |
 | schema change | `Infrastructure/DataAccessor/Migrations/<timestamp>_<Name>.cs`, generated |
-| development seed | [`DatabaseInitializer.cs`](../../../src/TpdTemplate.Infrastructure/DataAccessor/DatabaseInitializer.cs) |
+| development seed | [`DatabaseInitializer.cs`](../../../../src/TpdTemplate.Infrastructure/DataAccessor/DatabaseInitializer.cs) |
 
 ### 3.1 Adding an entity end-to-end
 
@@ -154,7 +154,7 @@ await transaction.CommitAsync(cancellationToken);
 `Version` is the concurrency token of each root. When two requests load the same product and both save, the
 second gets `AppConcurrencyException` (409) instead of overselling. The same exception is raised when a
 unique index (SQL Server errors 2601 and 2627) stops two callers who both passed the uniqueness validation.
-See [`UnitOfWork.cs`](../../../src/TpdTemplate.Infrastructure/DataAccessor/UnitOfWork.cs).
+See [`UnitOfWork.cs`](../../../../src/TpdTemplate.Infrastructure/DataAccessor/UnitOfWork.cs).
 
 The token covers one request, from load to save. It is not exposed by the API, so it does not detect that a
 user edited a form based on data read minutes earlier. For that, return `Version` and check it in the command.
@@ -167,7 +167,7 @@ user edited a form based on data read minutes earlier. For that, return `Version
 
 1. **Domain events** are dispatched, in rounds, until none is left. What handlers change is saved with what
    caused it. More than ten rounds is treated as a cycle and throws.
-2. [`AuditSaveChangesInterceptor`](../../../src/TpdTemplate.Infrastructure/DataAccessor/AuditSaveChangesInterceptor.cs)
+2. [`AuditSaveChangesInterceptor`](../../../../src/TpdTemplate.Infrastructure/DataAccessor/AuditSaveChangesInterceptor.cs)
    stamps the audit fields, and adds an `EntityChangeHistory` row for each modified
    `ITrackingHistoryEntity`. The row is part of the same save, so a change and its trace cannot diverge.
 
@@ -193,7 +193,7 @@ interceptor, the events and the concurrency token altogether.
 
 ## 8. Registration
 
-[`DataAccessorDependencyInjection`](../../../src/TpdTemplate.Infrastructure/DataAccessor/DataAccessorDependencyInjection.cs),
+[`DataAccessorDependencyInjection`](../../../../src/TpdTemplate.Infrastructure/DataAccessor/DataAccessorDependencyInjection.cs),
 called by `AddInfrastructure`:
 
 ```csharp

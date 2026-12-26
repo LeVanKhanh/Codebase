@@ -43,7 +43,7 @@ dotnet test TpdTemplate.sln
 | `src/TpdTemplate.Infrastructure` | EF Core, mediator, JWT, external services, cache, notifications | Application, Domain |
 | `src/TpdTemplate.Api` | Controllers, error mapping, composition root | all |
 | `src/TpdTemplate.Client` | The [web client](src/TpdTemplate.Client/README.md): Vue 3, TypeScript, Nuxt UI. Not part of the .NET solution: it builds with npm | the API, over HTTP |
-| `docs/TpdTemplate.Architecture` | How and why it is built this way: start with the [quick guide](docs/TpdTemplate.Architecture/quick-guide.md), then [ArchitectureDesign](docs/TpdTemplate.Architecture/ArchitectureDesign/README.md) for the reasons | |
+| `docs/TpdTemplate.Architecture` | How and why it is built this way: start with the quick guide for the [back end](docs/TpdTemplate.Architecture/BackEnd/quick-guide.md) or the [web client](docs/TpdTemplate.Architecture/FrontEnd/quick-guide.md), then [ArchitectureDesign](docs/TpdTemplate.Architecture/BackEnd/ArchitectureDesign/README.md) for the reasons | |
 | `docs/TpdTemplate.Architecture/SolutionProfile` | What an AI agent needs to know about this solution: start with the [solution profile](docs/TpdTemplate.Architecture/SolutionProfile/README.md) | |
 | `docs/TpdTemplate.Specs` | What it must do: start with the [Spec Map](docs/TpdTemplate.Specs/Features/README.md) | |
 | `docs/TpdTemplate.Ideas`, `.Wip`, `.Done` | Features on their way: from idea, through [work in progress](docs/TpdTemplate.Wip/README.md), to finished | |
@@ -98,7 +98,7 @@ Never enable the `Local` provider outside Development: whoever holds its key can
 - Replace `LoggingEmailSender`, which only logs. Post-commit notifications live in memory and are lost if the process stops: add an outbox if
   one must never be missed.
 - Choose a monitoring tool and register it in `Program.cs`: the template only logs to the console. See
-  [observability-design](docs/TpdTemplate.Architecture/ArchitectureDesign/observability-design.md).
+  [observability-design](docs/TpdTemplate.Architecture/BackEnd/ArchitectureDesign/observability-design.md).
 - Add the build and deployment pipeline for your platform, and apply the migrations there. The template has none. Then fill in the empty slots of the
   [solution profile](docs/TpdTemplate.Architecture/SolutionProfile/README.md).
 - Connect the web client to your sign-in provider (Google is ready, see its [README](src/TpdTemplate.Client/README.md)): its form works in development only.

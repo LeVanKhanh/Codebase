@@ -27,7 +27,7 @@ Replacing the provider changes the last two, and no use case.
 
 ### 2.1 The port
 
-[`IExchangeRateService.cs`](../../../src/TpdTemplate.Application/Abstractions/ExternalServices/IExchangeRateService.cs):
+[`IExchangeRateService.cs`](../../../../src/TpdTemplate.Application/Abstractions/ExternalServices/IExchangeRateService.cs):
 
 ```csharp
 public interface IExchangeRateService
@@ -40,7 +40,7 @@ public interface IExchangeRateService
 
 ### 2.2 The client
 
-[`IExchangeRateApi.cs`](../../../src/TpdTemplate.Infrastructure/ExternalServices/ExchangeRate/IExchangeRateApi.cs). Always return
+[`IExchangeRateApi.cs`](../../../../src/TpdTemplate.Infrastructure/ExternalServices/ExchangeRate/IExchangeRateApi.cs). Always return
 `ApiResponse<T>`, so that a failure is data for the adapter:
 
 ```csharp
@@ -50,7 +50,7 @@ Task<ApiResponse<LatestRatesResponse>> GetLatest([AliasAs("base")] string source
 
 ### 2.3 The adapter
 
-[`ExchangeRateService.cs`](../../../src/TpdTemplate.Infrastructure/ExternalServices/ExchangeRate/ExchangeRateService.cs):
+[`ExchangeRateService.cs`](../../../../src/TpdTemplate.Infrastructure/ExternalServices/ExchangeRate/ExchangeRateService.cs):
 
 ```csharp
 LatestRatesResponse response = await api.GetLatest(source, target, cancellationToken).HandleResponse(ServiceName);
@@ -73,7 +73,7 @@ its products.
 
 ### 2.5 Unwrapping — `HandleResponse`
 
-[`ExternalServiceHelper`](../../../src/TpdTemplate.Infrastructure/ExternalServices/ExternalServiceHelper.cs) turns any failure
+[`ExternalServiceHelper`](../../../../src/TpdTemplate.Infrastructure/ExternalServices/ExternalServiceHelper.cs) turns any failure
 (network, timeout, open circuit, error status, empty body) into one `ExternalServiceException`, hence one status: **502**. A
 cancellation by the caller passes through unchanged. When a particular status has a business meaning, for example 404 for "no
 such item", the adapter reads the `ApiResponse` itself.
@@ -93,9 +93,9 @@ such item", the adapter reads the `ApiResponse` itself.
 
 1. The port, in our vocabulary, and a property on `IExternalServiceProvider`.
 2. The Refit client and the adapter.
-3. A lazy property on [`ExternalServiceProvider`](../../../src/TpdTemplate.Infrastructure/ExternalServices/ExternalServiceProvider.cs).
+3. A lazy property on [`ExternalServiceProvider`](../../../../src/TpdTemplate.Infrastructure/ExternalServices/ExternalServiceProvider.cs).
 4. A `[Required, Url]` address in
-   [`ExternalServicesSettings`](../../../src/TpdTemplate.Infrastructure/ExternalServices/ExternalServicesSettings.cs) and in `appsettings.json`.
+   [`ExternalServicesSettings`](../../../../src/TpdTemplate.Infrastructure/ExternalServices/ExternalServicesSettings.cs) and in `appsettings.json`.
 5. `AddClient<...>` and `AddScoped<port, adapter>` in `AddExternalServices`.
 6. The fake in the test support, and the entry in [ExternalServices](../ExternalServices/README.md).
 
@@ -166,11 +166,11 @@ See [caching-design](caching-design.md).
 
 ## 9. Registration
 
-[`AddExternalServices`](../../../src/TpdTemplate.Infrastructure/ExternalServices/ExternalServicesDependencyInjection.cs), called by
+[`AddExternalServices`](../../../../src/TpdTemplate.Infrastructure/ExternalServices/ExternalServicesDependencyInjection.cs), called by
 `AddInfrastructure`. Provider and services are scoped.
 
 ## 10. Testing
 
 Scenarios replace `IExternalServiceProvider` by a fake that serves configured rates, counts calls and can be "down". No test calls
-the real provider. [`ExchangeRateServiceTests`](../../../tests/TpdTemplate.Api.Tests/ExchangeRateServiceTests.cs) covers the
+the real provider. [`ExchangeRateServiceTests`](../../../../tests/TpdTemplate.Api.Tests/ExchangeRateServiceTests.cs) covers the
 real registration (Refit client, resilience, adapter and cache) with only the network replaced: do the same for a new service.

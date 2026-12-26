@@ -20,15 +20,15 @@ it was reached over HTTP. That is what makes a use case callable from a controll
 handler or from a test without change.
 
 **The mediator is in-house**: contracts in
-[`Application/Abstractions/Mediator`](../../../src/TpdTemplate.Application/Abstractions/Mediator),
-implementation in [`Infrastructure/Mediator`](../../../src/TpdTemplate.Infrastructure/Mediator). It
+[`Application/Abstractions/Mediator`](../../../../src/TpdTemplate.Application/Abstractions/Mediator),
+implementation in [`Infrastructure/Mediator`](../../../../src/TpdTemplate.Infrastructure/Mediator). It
 resembles MediatR but is not it; its semantics are in §3.
 
 ---
 
 ## 2. The handler skeleton
 
-[`CategoryAdd.cs`](../../../src/TpdTemplate.Application/Features/Categories/Commands/CategoryAdd.cs) is
+[`CategoryAdd.cs`](../../../../src/TpdTemplate.Application/Features/Categories/Commands/CategoryAdd.cs) is
 the smallest complete write slice — copy it to start a new command.
 
 Dependencies are primary-constructor parameters used directly. A longer handler keeps this order:
@@ -59,7 +59,7 @@ Never return an entity.
 State **why** in the code when you open one. `OrderPlace` does: the order number derives from the
 generated id.
 
-`SaveChangesAsync` does more than write ([`UnitOfWork.cs`](../../../src/TpdTemplate.Infrastructure/DataAccessor/UnitOfWork.cs)):
+`SaveChangesAsync` does more than write ([`UnitOfWork.cs`](../../../../src/TpdTemplate.Infrastructure/DataAccessor/UnitOfWork.cs)):
 
 - it first dispatches pending **domain events**; what an `IDomainEventHandler<T>` changes is written by
   the same save;
@@ -78,7 +78,7 @@ an HTTP call. Publish notifications *after* the commit: a handler must not annou
 handler in the registered `IPipelineBehavior`s. The first one registered is outermost.
 
 There is one behavior,
-[`ValidationBehavior`](../../../src/TpdTemplate.Application/Common/Behaviors/ValidationBehavior.cs): it
+[`ValidationBehavior`](../../../../src/TpdTemplate.Application/Common/Behaviors/ValidationBehavior.cs): it
 runs every `IValidator<TRequest>` one after the other (they share the scoped `DbContext`) and throws
 one `ValidatorException` holding all failures by property. If anything fails the handler never runs.
 
@@ -88,14 +88,14 @@ Consequences:
 - A sub-request sent from a handler goes through the same pipeline, in the **same DI scope**: same
   `DbContext`, same transaction.
 - Behaviors have no error handling. Exceptions reach
-  [`ExpectedExceptionHandler`](../../../src/TpdTemplate.Api/ErrorHandling/ExpectedExceptionHandler.cs)
+  [`ExpectedExceptionHandler`](../../../../src/TpdTemplate.Api/ErrorHandling/ExpectedExceptionHandler.cs)
   unchanged.
 - A new cross-cutting behavior is one class for each `IPipelineBehavior` interface (with and without a
   response) and two lines in `MediatorDependencyInjection`.
 
 ### 3.1 The full flow — `OrderPlace`
 
-[`OrderPlace.cs`](../../../src/TpdTemplate.Application/Features/Orders/Commands/OrderPlace.cs) uses every
+[`OrderPlace.cs`](../../../../src/TpdTemplate.Application/Features/Orders/Commands/OrderPlace.cs) uses every
 mechanism once:
 
 ```mermaid
@@ -153,7 +153,7 @@ sequenceDiagram
 
 ### 4.1 A handler reaches data through `IUnitOfWork` — only
 
-[`IUnitOfWork`](../../../src/TpdTemplate.Domain/Persistence/IUnitOfWork.cs) exposes one
+[`IUnitOfWork`](../../../../src/TpdTemplate.Domain/Persistence/IUnitOfWork.cs) exposes one
 `IRepository<T>` per **aggregate root**: `Category`, `Product`, `Customer`, `Order`. Children
 (`ProductPrice`, `OrderLine`) are reached through their root.
 
@@ -216,7 +216,7 @@ Mechanisms and catalog: [validation-workflow-design](validation-workflow-design.
 - Validators: `AddValidatorsFromAssembly` in `AddApplication`, as transient.
 
 Only a new *port* needs a line, next to its implementation in
-[`Infrastructure/Setup.cs`](../../../src/TpdTemplate.Infrastructure/Setup.cs) or the
+[`Infrastructure/Setup.cs`](../../../../src/TpdTemplate.Infrastructure/Setup.cs) or the
 `…DependencyInjection.cs` it calls.
 
 ---
@@ -226,13 +226,13 @@ Only a new *port* needs a line, next to its implementation in
 A use case is tested **through `IMediator.Send`**, never by calling `Handler.Handle`: otherwise its
 validator does not run, and much of the behaviour is the refusal.
 
-[`ScenarioContextBase`](../../../tests/TpdTemplate.Application.Tests/Support/ScenarioContextBase.cs)
+[`ScenarioContextBase`](../../../../tests/TpdTemplate.Application.Tests/Support/ScenarioContextBase.cs)
 wires the real application over in-memory SQLite and fakes only the edges: clock, user, notifications,
 mail, external services. Scenarios live in `Features/<Feature>/<UseCase>.feature`, their steps in
 `Steps/<Feature>/<UseCase>Steps.cs`.
 
 When a rule carries a diagnostic, assert its content too, as
-[`OrderPlace.feature`](../../../tests/TpdTemplate.Application.Tests/Features/Orders/OrderPlace.feature)
+[`OrderPlace.feature`](../../../../tests/TpdTemplate.Application.Tests/Features/Orders/OrderPlace.feature)
 does. Conventions: [testing-design](../ArchitectureDesign/testing-design.md).
 
 ---

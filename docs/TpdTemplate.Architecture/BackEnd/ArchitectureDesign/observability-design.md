@@ -18,10 +18,10 @@ and never depends on a telemetry SDK. A product adds one in the composition root
 The template ships no telemetry SDK: **the application only logs to the console**, through the default ASP.NET Core logging. The monitoring tool
 depends on where a product runs, so the product chooses it:
 
-1. add its package to the API project, with the version in [`Directory.Packages.props`](../../../Directory.Packages.props);
-2. register it in [`Program.cs`](../../../src/TpdTemplate.Api/Program.cs), enabled by a setting, so that development runs without it;
+1. add its package to the API project, with the version in [`Directory.Packages.props`](../../../../Directory.Packages.props);
+2. register it in [`Program.cs`](../../../../src/TpdTemplate.Api/Program.cs), enabled by a setting, so that development runs without it;
 3. register the activity source of the background work (§5);
-4. fill in the `telemetry` slot of the [solution profile](../SolutionProfile/README.md).
+4. fill in the `telemetry` slot of the [solution profile](../../SolutionProfile/README.md).
 
 ---
 
@@ -29,7 +29,7 @@ depends on where a product runs, so the product chooses it:
 
 | Filter | Set in |
 |---|---|
-| log level: `Information`, but `Warning` for ASP.NET Core, EF Core and `HttpClient` | `Logging:LogLevel` in [`appsettings.json`](../../../src/TpdTemplate.Api/appsettings.json) |
+| log level: `Information`, but `Warning` for ASP.NET Core, EF Core and `HttpClient` | `Logging:LogLevel` in [`appsettings.json`](../../../../src/TpdTemplate.Api/appsettings.json) |
 
 There is no custom filter. **Expected refusals are not errors**: the
 [exception handler](exceptions-design.md) logs a 4xx as information and only statuses from 500 up as errors. An alert on errors therefore means something. A
@@ -47,7 +47,7 @@ audit columns and `EntityChangeHistory` already say who did what ([data-accessor
 ## 5. Background work
 
 A notification is handled after the request has ended. To keep both in one trace, `NotificationService` stamps the request's trace id on the message, and
-[`PublishNotificationHostedService`](../../../src/TpdTemplate.Infrastructure/Notifications/PublishNotificationHostedService.cs) starts an activity whose parent it is:
+[`PublishNotificationHostedService`](../../../../src/TpdTemplate.Infrastructure/Notifications/PublishNotificationHostedService.cs) starts an activity whose parent it is:
 
 ```csharp
 using Activity? activity = s_activitySource.StartActivity(name, ActivityKind.Consumer, notification.TraceParent);

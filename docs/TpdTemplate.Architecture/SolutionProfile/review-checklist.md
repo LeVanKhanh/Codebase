@@ -1,7 +1,7 @@
 # Review checklist
 
-`profile:review-checklist`. The backend conventions no compiler catches. Run it over the changed files only, and cite the document
-named in each heading. For the web client, check against [its README](../../../src/TpdTemplate.Client/README.md).
+`profile:review-checklist`. The conventions no compiler catches. Run it over the changed files only, and cite the document named in each heading.
+§1–10 are for the back end, with paths under [`BackEnd`](../BackEnd/quick-guide.md); §11 is for the web client; §12–13 are for both.
 
 The **Severity** column is the *default* for a clean miss. Raise it when the blast radius is wider (a
 shared port, an enum, an aggregate).
@@ -129,7 +129,25 @@ architecture tests in `tests/TpdTemplate.Api.Tests` catch reference violations; 
 | A change to JWT checks, a policy or a status mapping with no test in `tests/TpdTemplate.Api.Tests` | major |
 | Red build or red test | blocker |
 
-## 11. Secrets and configuration
+## 11. The web client — [`FrontEnd/quick-guide.md`](../FrontEnd/quick-guide.md)
+
+| Check | Severity |
+|---|---|
+| `v-html`, or a secret in a `VITE_…` variable | blocker |
+| A new store with data of the user that `main.ts` does not clear when the session changes | blocker |
+| A permission that only the client enforces | blocker |
+| An ESLint rule switched off to pass | major |
+| An answer of the API used without a Zod schema, or copied into a store | major |
+| A mutation that does not invalidate everything it changed, in other features too | major |
+| A branch on the text of an error instead of its code | major |
+| A page with no loading, empty or error state, or an action that can be sent twice | major |
+| An action the user cannot undo, with no confirmation | major |
+| A form that does not show the refusal of the API, on its field when there is one | major |
+| A filter or page number that is not in the URL | minor |
+| An input or icon button with no accessible name, or colour as the only sign | major |
+| New logic with no Vitest test, or a new state of a component with no story | minor |
+
+## 12. Secrets and configuration
 
 | Check | Severity |
 |---|---|
@@ -138,7 +156,7 @@ architecture tests in `tests/TpdTemplate.Api.Tests` catch reference violations; 
 | A hard-coded environment URL or a hard-coded user id | major |
 | A package version set in a `.csproj` instead of `Directory.Packages.props` | minor |
 
-## 12. The delivery gaps to surface explicitly
+## 13. The delivery gaps to surface explicitly
 
 Not code findings — **things the requester owes outside the repo**, which silently break the change if
 nobody says them out loud. Always list them, even on an Approve:

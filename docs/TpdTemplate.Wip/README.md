@@ -19,7 +19,7 @@ A feature folder holds **plans, questions, decisions and progress**. It never ho
 |---|---|
 | rules (BR, VR) and the Scenario Matrix | [`TpdTemplate.Specs/Features`](../TpdTemplate.Specs/Features/README.md) |
 | product code and automated tests | `src/`, `tests/` |
-| how the solution is built | [`TpdTemplate.Architecture`](../TpdTemplate.Architecture/ArchitectureDesign/README.md) |
+| how the solution is built | [`TpdTemplate.Architecture`](../TpdTemplate.Architecture/BackEnd/ArchitectureDesign/README.md) |
 
 The specs plan says *which* spec files to create or change and why. The Spec Agent then changes those files themselves. Developers and testers read the rules
 there, never from the plan. A rule copied into a plan would drift from the real one, so cite its id instead (`PLACE:BR3`).

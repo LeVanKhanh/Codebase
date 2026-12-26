@@ -24,7 +24,7 @@ provider, and sends the token it got in `Authorization: Bearer <token>`.
 
 ### 2.1 Our own check
 
-[`JwtTokenValidator`](../../../src/TpdTemplate.Infrastructure/Identity/JwtTokenValidator.cs) owns the **rules**; the cryptography is
+[`JwtTokenValidator`](../../../../src/TpdTemplate.Infrastructure/Identity/JwtTokenValidator.cs) owns the **rules**; the cryptography is
 `Microsoft.IdentityModel`'s. The issuer of the token selects the provider, then everything is verified against that provider:
 
 ```csharp
@@ -45,11 +45,11 @@ s_handler.ValidateTokenAsync(token, new TokenValidationParameters
 ```
 
 Reading the issuer before the signature is verified is safe: it only selects which keys must have signed the token. Public keys
-come from the provider's discovery document ([`OidcSigningKeys`](../../../src/TpdTemplate.Infrastructure/Identity/OidcSigningKeys.cs)) and are cached for 12 hours. A
+come from the provider's discovery document ([`OidcSigningKeys`](../../../../src/TpdTemplate.Infrastructure/Identity/OidcSigningKeys.cs)) and are cached for 12 hours. A
 token that names an unknown key makes the request wait for fresh keys, so a key rotation goes unnoticed; this happens at most once a minute, so that garbage tokens
 cannot flood the provider. While the provider is unreachable, the known keys stay in use.
 
-[`JwtAuthenticationHandler`](../../../src/TpdTemplate.Infrastructure/Identity/JwtAuthenticationHandler.cs) plugs the validator into ASP.NET
+[`JwtAuthenticationHandler`](../../../../src/TpdTemplate.Infrastructure/Identity/JwtAuthenticationHandler.cs) plugs the validator into ASP.NET
 Core as the scheme `Bearer`, so `[Authorize]` and policies work as usual.
 
 ### 2.2 The principal
@@ -63,7 +63,7 @@ Only the claims the application uses are copied, under one vocabulary whatever t
 | e-mail | `email`, **only if `email_verified` is true**. An unverified address is whatever its owner typed |
 | role `Admin` | the verified e-mail is in `Authentication:AdminEmails`, or the token has a `role` claim and the provider has `TrustRoleClaims` |
 
-A use case reads it through [`ICurrentUser`](../../../src/TpdTemplate.Application/Abstractions/Identity/ICurrentUser.cs): `Id`, `Email`, `Name`,
+A use case reads it through [`ICurrentUser`](../../../../src/TpdTemplate.Application/Abstractions/Identity/ICurrentUser.cs): `Id`, `Email`, `Name`,
 `IsAuthenticated`, `IsAdmin`. Outside a request `Id` is `"system"`.
 
 ---
@@ -72,7 +72,7 @@ A use case reads it through [`ICurrentUser`](../../../src/TpdTemplate.Applicatio
 
 ### 3.1 The default is closed
 
-From [`IdentityDependencyInjection.cs`](../../../src/TpdTemplate.Infrastructure/Identity/IdentityDependencyInjection.cs):
+From [`IdentityDependencyInjection.cs`](../../../../src/TpdTemplate.Infrastructure/Identity/IdentityDependencyInjection.cs):
 
 ```csharp
 services.AddAuthorizationBuilder()
@@ -105,7 +105,7 @@ A constant in `Policies`, one `AddPolicy` line, the attribute on the action. Nev
 
 ## 4. Configuration
 
-Section `Authentication` ([`AuthenticationSettings`](../../../src/TpdTemplate.Infrastructure/Identity/AuthenticationSettings.cs)). Providers are
+Section `Authentication` ([`AuthenticationSettings`](../../../../src/TpdTemplate.Infrastructure/Identity/AuthenticationSettings.cs)). Providers are
 keyed by name, so an environment variable can target one of them.
 
 | Setting | Meaning |
@@ -172,7 +172,7 @@ Providers that are not OpenID Connect and only issue opaque tokens cannot be use
 ## 6. Row-level visibility
 
 Visibility is part of the **query**, not a check after it. From
-[`OrdersChangeStatus.cs`](../../../src/TpdTemplate.Application/Features/Orders/Commands/OrdersChangeStatus.cs):
+[`OrdersChangeStatus.cs`](../../../../src/TpdTemplate.Application/Features/Orders/Commands/OrdersChangeStatus.cs):
 
 ```csharp
 /// <summary>Someone else's order is "not found", so that its existence does not leak.</summary>
@@ -217,14 +217,14 @@ The same condition is in `GetOrderById` and `GetMyOrdersPaged`. It is written pe
 
 ## 9. Registration
 
-`AddIdentity`, called by `AddInfrastructure`. In [`Program.cs`](../../../src/TpdTemplate.Api/Program.cs), `UseCors`, then `UseAuthentication`, then
+`AddIdentity`, called by `AddInfrastructure`. In [`Program.cs`](../../../../src/TpdTemplate.Api/Program.cs), `UseCors`, then `UseAuthentication`, then
 `UseAuthorization`. Browsers need the origin of the front end in `Cors:AllowedOrigins`.
 
 ## 10. Testing
 
 - **Token checks**, over HTTP and against a stub provider:
-  [`AuthenticationTests`](../../../tests/TpdTemplate.Api.Tests/AuthenticationTests.cs),
-  [`OidcProviderTests`](../../../tests/TpdTemplate.Api.Tests/OidcProviderTests.cs) (key rotation, algorithm confusion, unverified e-mail),
-  [`AuthenticationSettingsTests`](../../../tests/TpdTemplate.Api.Tests/AuthenticationSettingsTests.cs).
+  [`AuthenticationTests`](../../../../tests/TpdTemplate.Api.Tests/AuthenticationTests.cs),
+  [`OidcProviderTests`](../../../../tests/TpdTemplate.Api.Tests/OidcProviderTests.cs) (key rotation, algorithm confusion, unverified e-mail),
+  [`AuthenticationSettingsTests`](../../../../tests/TpdTemplate.Api.Tests/AuthenticationSettingsTests.cs).
 - **Row-level rules**, in scenarios: `Given Bob is a registered customer`, `When order 1 is requested`, `Then the resource is not found`.
 - A scenario goes through the mediator, not HTTP: it does **not** prove an endpoint's policy. That takes an API test.

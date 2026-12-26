@@ -69,7 +69,7 @@ table listing each action file, its handler and its prefixes.
 
 Per scenario: `#### <SCENARIO_ID>: <title>`, then a `Validates: BRx, VRy` line, then a plain ```` ```gherkin ```` block. The id grammar
 and class codes are in
-[test-conventions](../../TpdTemplate.Architecture/SolutionProfile/test-conventions.md#scenario-ids). Once the `.feature` file exists, its
+[test-conventions](../../TpdTemplate.Architecture/BackEnd/test-conventions.md#scenario-ids). Once the `.feature` file exists, its
 sentences are canonical and the matrix copies them. A scenario without `Validates:` is unfinished.
 
 ## Where the facts come from

@@ -18,7 +18,7 @@ starts at the [quick guide](../quick-guide.md) and comes here for depth.
 | Document | Open it when you are touching… |
 |---|---|
 | **README.md** (this file) | the code map |
-| [SolutionProfile](../SolutionProfile/README.md) | what an AI agent needs to find: commands, tracker, delivery, telemetry, test and review conventions |
+| [SolutionProfile](../../SolutionProfile/README.md) | what an AI agent needs to find: commands, tracker, delivery, telemetry, test and review conventions |
 | CodeFlow | the request path: [handlers and transactions](../CodeFlow/general-handler-design.md), [where a rule goes](../CodeFlow/validation-workflow-design.md), [dated values](../CodeFlow/historical-data-design.md), [notes per kind of use case](../CodeFlow/use-case-notes.md) |
 | [domain-design](domain-design.md) | aggregates, value objects, invariants, domain events, enums |
 | [data-accessor-design](data-accessor-design.md) | `IUnitOfWork`, `IRepository<T>`, EF configuration, migrations, transactions, audit and history |
@@ -46,10 +46,10 @@ TpdTemplate.Api ──► TpdTemplate.Infrastructure ──► TpdTemplate.Appli
 
 | Project | Owns | Never contains |
 |---|---|---|
-| [`src/TpdTemplate.Domain`](../../../src/TpdTemplate.Domain) | aggregates, value objects, enums, domain events, invariants, persistence **contracts** | any package or project reference |
-| [`src/TpdTemplate.Application`](../../../src/TpdTemplate.Application) | use cases, validators, notifications, domain event handlers, exceptions, and the **ports** in `Abstractions/` | HTTP types, a `DbContext`, a Refit client |
-| [`src/TpdTemplate.Infrastructure`](../../../src/TpdTemplate.Infrastructure) | EF Core, the mediator implementation, external services, storage, JWT checking, the notification queue | business rules |
-| [`src/TpdTemplate.Api`](../../../src/TpdTemplate.Api) | controllers, error handling, OpenAPI, the composition root | business rules, EF queries |
+| [`src/TpdTemplate.Domain`](../../../../src/TpdTemplate.Domain) | aggregates, value objects, enums, domain events, invariants, persistence **contracts** | any package or project reference |
+| [`src/TpdTemplate.Application`](../../../../src/TpdTemplate.Application) | use cases, validators, notifications, domain event handlers, exceptions, and the **ports** in `Abstractions/` | HTTP types, a `DbContext`, a Refit client |
+| [`src/TpdTemplate.Infrastructure`](../../../../src/TpdTemplate.Infrastructure) | EF Core, the mediator implementation, external services, storage, JWT checking, the notification queue | business rules |
+| [`src/TpdTemplate.Api`](../../../../src/TpdTemplate.Api) | controllers, error handling, OpenAPI, the composition root | business rules, EF queries |
 
 Four decisions to know before you start:
 
@@ -60,8 +60,8 @@ Four decisions to know before you start:
 2. **Application references the EF Core package, for the async LINQ operators and `Include` only.**
    A handler composes its query on `IQueryable`. Provider and `DbContext` stay in Infrastructure.
 3. **The mediator is in-house.** The contracts are in
-   [`Application/Abstractions/Mediator`](../../../src/TpdTemplate.Application/Abstractions/Mediator),
-   the implementation in [`Infrastructure/Mediator`](../../../src/TpdTemplate.Infrastructure/Mediator).
+   [`Application/Abstractions/Mediator`](../../../../src/TpdTemplate.Application/Abstractions/Mediator),
+   the implementation in [`Infrastructure/Mediator`](../../../../src/TpdTemplate.Infrastructure/Mediator).
 4. **Two kinds of event, never interchangeable.** A *domain event* runs in the transaction and keeps
    aggregates consistent. A *notification* runs after the commit and may be lost (§4.5).
 
@@ -137,7 +137,7 @@ marks an omission. Checklists for extending a concern:
 ## 6. Scope — this folder is the whole answer
 
 **What** the product must do is in `docs/TpdTemplate.Specs/**`, routed by the
-[Spec Map](../../TpdTemplate.Specs/Features/README.md). **How** it is built is here. A convention that is
+[Spec Map](../../../TpdTemplate.Specs/Features/README.md). **How** it is built is here. A convention that is
 written in neither is not a convention: raise it rather than inferring it from a sample.
 
 When a document and the code disagree, the code is canonical for *what exists*. Fix the document in

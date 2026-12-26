@@ -50,7 +50,7 @@ Handler ── commit ──► INotificationService.PublishAsync ──► Noti
 
 ### 3.1 Publishing — after the commit
 
-From [`OrderPlace.cs`](../../../src/TpdTemplate.Application/Features/Orders/Commands/OrderPlace.cs):
+From [`OrderPlace.cs`](../../../../src/TpdTemplate.Application/Features/Orders/Commands/OrderPlace.cs):
 
 ```csharp
 await transaction.CommitAsync(cancellationToken);
@@ -63,7 +63,7 @@ await notificationService.PublishAsync(new OrderPlaced.Notification { OrderId = 
 
 ### 3.2 The notification and its handler
 
-From [`OrderPlaced.cs`](../../../src/TpdTemplate.Application/Features/Orders/Notifications/OrderPlaced.cs):
+From [`OrderPlaced.cs`](../../../../src/TpdTemplate.Application/Features/Orders/Notifications/OrderPlaced.cs):
 
 ```csharp
 public sealed class Notification : HostedServiceNotification
@@ -77,7 +77,7 @@ public sealed class NotificationHandler(IUnitOfWork unitOfWork, IEmailSender ema
 
 ### 3.3 The base class
 
-[`HostedServiceNotification`](../../../src/TpdTemplate.Application/Abstractions/Notifications/INotificationService.cs)
+[`HostedServiceNotification`](../../../../src/TpdTemplate.Application/Abstractions/Notifications/INotificationService.cs)
 carries what is stamped at publish time, because the handler has no HTTP request:
 
 | Property | Use |
@@ -135,12 +135,12 @@ and share a scope. One that fails does not prevent the others from running.
 ## 8. Registration
 
 `AddNotifications` in
-[`PublishNotificationHostedService.cs`](../../../src/TpdTemplate.Infrastructure/Notifications/PublishNotificationHostedService.cs):
+[`PublishNotificationHostedService.cs`](../../../../src/TpdTemplate.Infrastructure/Notifications/PublishNotificationHostedService.cs):
 the queue is a singleton, the service is scoped (it reads `ICurrentUser`), plus the hosted service. Handlers are found by
 the mediator scan.
 
 `IEmailSender` is implemented by
-[`LoggingEmailSender`](../../../src/TpdTemplate.Infrastructure/Services/LoggingEmailSender.cs), a placeholder that logs the
+[`LoggingEmailSender`](../../../../src/TpdTemplate.Infrastructure/Services/LoggingEmailSender.cs), a placeholder that logs the
 subject. Replace it before going live.
 
 ## 9. Testing

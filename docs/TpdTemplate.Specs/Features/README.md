@@ -4,7 +4,7 @@ The routing index of the product specifications. Every agent reaches a spec **th
 that is not listed here is invisible to them. manage-specs-agent maintains it, in the same pass as the specs.
 
 - **How** the code is built is documented in
-  [`TpdTemplate.Architecture`](../../TpdTemplate.Architecture/ArchitectureDesign/README.md); this folder says **what**
+  [`TpdTemplate.Architecture`](../../TpdTemplate.Architecture/BackEnd/ArchitectureDesign/README.md); this folder says **what**
   the product does.
 - To write a spec, start from the [template](../Templates/feature-template-specs.md). To audit one, use the
   [refine checklist](../Templates/spec-refine-checklist.md).
@@ -74,7 +74,7 @@ No feature has a `general.md` yet: the slices share too little to need one.
 Behaviour that exists in the code and has no spec of its own:
 
 - **Authentication and the default access policy** (which tokens are accepted, 401 and 403) — described in
-  [`authorization-design.md`](../../TpdTemplate.Architecture/ArchitectureDesign/authorization-design.md) and pinned by
+  [`authorization-design.md`](../../TpdTemplate.Architecture/BackEnd/ArchitectureDesign/authorization-design.md) and pinned by
   `tests/TpdTemplate.Api.Tests`.
 - **The change history** as a feature: it is written (`STATUS:BR6`, `MAINT:BR12`), and nothing reads it.
 

@@ -22,6 +22,31 @@ export default defineConfigWithVueTs(
       'vue/no-v-html': 'error',
     },
   },
+  // One door to the API: it adds the token, checks the schema and turns a failure into an ApiError.
+  {
+    files: ['src/**'],
+    ignores: ['src/shared/api/**', '**/*.test.ts'],
+    rules: { 'no-restricted-globals': ['error', { name: 'fetch', message: 'Use request() from @/shared/api/http.' }] },
+  },
+  // A page may combine features. Everything else shares only types and queries, so that two features never load each other.
+  {
+    files: ['src/features/**'],
+    ignores: ['**/*Page.vue'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/features/*/*', '!@/features/*/queries'],
+              allowTypeImports: true,
+              message: 'Only a page combines features. Elsewhere import a type, or the queries of the other feature.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   // Imports point one way: app -> features -> shared.
   layer('src/shared/**', ['@/features/*', '@/app/*'], 'shared/ knows nothing about features or the app.'),
   layer('src/features/**', ['@/app/*'], 'A feature does not depend on the application shell.'),

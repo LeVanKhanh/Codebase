@@ -36,7 +36,7 @@ Our own database is not cached: a projection by key is fast, and a stale stock o
 
 ## 3. Canonical code
 
-[`CachedExchangeRateService.cs`](../../../src/TpdTemplate.Infrastructure/ExternalServices/ExchangeRate/CachedExchangeRateService.cs), a
+[`CachedExchangeRateService.cs`](../../../../src/TpdTemplate.Infrastructure/ExternalServices/ExchangeRate/CachedExchangeRateService.cs), a
 decorator of the port.
 
 ---
@@ -88,7 +88,7 @@ limit belongs in `maxDuration`. `ExchangeRate.Date` tells which day a rate is fr
 ## 8. Registration
 
 `services.AddFusionCache()` and one `Decorate` line per cached port, in
-[`ExternalServicesDependencyInjection.cs`](../../../src/TpdTemplate.Infrastructure/ExternalServices/ExternalServicesDependencyInjection.cs).
+[`ExternalServicesDependencyInjection.cs`](../../../../src/TpdTemplate.Infrastructure/ExternalServices/ExternalServicesDependencyInjection.cs).
 The order matters: register the adapter, then decorate it.
 
 The cache is in the memory of each instance. FusionCache can add a distributed level and a backplane by configuration, without changing

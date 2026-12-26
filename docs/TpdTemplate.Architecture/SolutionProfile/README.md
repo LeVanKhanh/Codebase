@@ -12,8 +12,9 @@ specific to one product, customer or environment belongs in the template. Never 
 | Part | Stack | Agent that may change it |
 |---|---|---|
 | `src/TpdTemplate.Domain`, `.Application`, `.Infrastructure`, `.Api` | .NET 10, Clean Architecture, DDD, CQRS | `development-agent` |
-| `src/TpdTemplate.Client` | Vue 3, TypeScript, Vite, Nuxt UI | none yet. Name the screen part as owed by a person when a change is visible to users |
+| `src/TpdTemplate.Client`, with its stories | Vue 3, TypeScript, Vite, Nuxt UI | `development-agent` |
 | `tests/**` | Reqnroll on xUnit; API and architecture tests | `unit-test-agent` |
+| `*.test.ts` and `e2e/**` in `src/TpdTemplate.Client` | Vitest, Playwright | `unit-test-agent` |
 | `docs/TpdTemplate.Specs/**` | product specs | `manage-specs-agent`; `testing-agent` for the Scenario Matrix only |
 | `docs/TpdTemplate.Ideas/**`, `docs/TpdTemplate.Wip/**` | ideas, plans and progress | the owner named in [Work in progress](../../TpdTemplate.Wip/README.md#the-feature-folder) |
 | `docs/TpdTemplate.Architecture/**` | design documents | a person; agents report drift |
@@ -30,15 +31,15 @@ Start with the [repo README](../../../README.md) and [CLAUDE.md](../../../CLAUDE
 | `spec-templates` | [template](../../TpdTemplate.Specs/Templates/feature-template-specs.md), [audit checklist](../../TpdTemplate.Specs/Templates/spec-refine-checklist.md) | |
 | `spec-approval` | [Approval state](../../TpdTemplate.Specs/Features/README.md#approval-state--read-from-git-not-from-the-file) | the text on `origin/main`. Without that branch every spec is `Draft` |
 | `feature-workspace` | [Work in progress](../../TpdTemplate.Wip/README.md) | ideas → feature folder → done: layout, owner of each file, flow, definition of done |
-| `architecture-index` | [quick guide](../quick-guide.md) | **read this first**, then one reference slice. It names the few cases that need a design document |
-| `code-conventions` | [quick guide](../quick-guide.md) | the client: [its README](../../../src/TpdTemplate.Client/README.md) |
-| `test-conventions` | [test-conventions](test-conventions.md) | |
+| `architecture-index` | [quick guide](../BackEnd/quick-guide.md) | back end. **Read this first**, then one reference slice. It names the few cases that need a design document. The client: [its quick guide](../FrontEnd/quick-guide.md) |
+| `code-conventions` | [quick guide](../BackEnd/quick-guide.md) | the client: [its quick guide](../FrontEnd/quick-guide.md) |
+| `test-conventions` | [test-conventions](../BackEnd/test-conventions.md) | the client: [quick guide §4](../FrontEnd/quick-guide.md#4-tests) |
 | `review-checklist` | [review-checklist](review-checklist.md) | |
 | `build-and-test` | [below](#build-and-test) | |
 | `work-tracking` | none | the feature folder is the work item; without one, the text of the request. Questions go into the folder and to the requester. A product adds: tracker, item types, fields, status words, tools |
 | `version-control` | [below](#version-control) | Git |
 | `delivery` | none | a product adds: pipelines, environments, approvals, rollback, log access |
-| `telemetry` | none | what the code emits is in [observability-design](../ArchitectureDesign/observability-design.md). A product adds: the store, identity per environment, how to query |
+| `telemetry` | none | what the code emits is in [observability-design](../BackEnd/ArchitectureDesign/observability-design.md). A product adds: the store, identity per environment, how to query |
 | `live-system` | none | nothing is deployed. Run it locally: [repo README](../../../README.md). A product adds: addresses, access, test personas |
 | `support` | [playbook](../../TpdTemplate.Specs/Support/ticket-analysis-playbook.md), [closing actions](../../TpdTemplate.Specs/Support/ticket-closing-actions.md), [glossary](../../TpdTemplate.Specs/Support/glossary.md) | |
 | `run-output` | [below](#run-output) | |
@@ -66,7 +67,19 @@ dotnet test tests/TpdTemplate.Application.Tests/TpdTemplate.Application.Tests.cs
 dotnet test tests/TpdTemplate.Application.Tests/TpdTemplate.Application.Tests.csproj --filter "Category=OPL_CUS_ORD_HP_001"
 ```
 
-The client's commands are in [its README](../../../src/TpdTemplate.Client/README.md).
+The client, from `src/TpdTemplate.Client`. All three must be clean; the end-to-end run and the other commands are in [its README](../../../src/TpdTemplate.Client/README.md).
+
+```bash
+npm run lint
+```
+
+```bash
+npm test
+```
+
+```bash
+npm run build
+```
 
 ## Version control
 

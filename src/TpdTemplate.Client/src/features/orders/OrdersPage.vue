@@ -1,13 +1,22 @@
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui'
-import { ref } from 'vue'
+import { computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { pageParam } from '@/shared/api/paging'
 import { formatDateTime, formatMoney } from '@/shared/format'
 import ErrorAlert from '@/shared/ui/ErrorAlert.vue'
 import { ORDERS_PER_PAGE, type OrderSummary } from './api'
 import OrderStatusBadge from './OrderStatusBadge.vue'
 import { useMyOrders } from './queries'
 
-const page = ref(1)
+const route = useRoute()
+const router = useRouter()
+
+// The URL owns the page, so reloading the list or coming back from an order keeps it.
+const page = computed({
+  get: () => pageParam.parse(route.query.page),
+  set: (value) => void router.replace({ query: { page: value > 1 ? value : undefined } }),
+})
 const { data, error, isFetching, refetch } = useMyOrders(page)
 
 const columns: TableColumn<OrderSummary>[] = [

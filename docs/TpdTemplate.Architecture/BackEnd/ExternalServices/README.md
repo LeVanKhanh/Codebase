@@ -6,10 +6,10 @@ load the one spec that governs the integration.** Each spec is self-contained.
 How the mechanism works (ports, adapters, resilience) is
 [external-services-design](../ArchitectureDesign/external-services-design.md); the cached side is
 [storage-design](../ArchitectureDesign/storage-design.md). If the question is "why did the product decide
-that?", go to the [Spec Map](../../TpdTemplate.Specs/Features/README.md) instead.
+that?", go to the [Spec Map](../../../TpdTemplate.Specs/Features/README.md) instead.
 
 The source of truth is
-[`src/TpdTemplate.Infrastructure/ExternalServices`](../../../src/TpdTemplate.Infrastructure/ExternalServices).
+[`src/TpdTemplate.Infrastructure/ExternalServices`](../../../../src/TpdTemplate.Infrastructure/ExternalServices).
 Where a spec and the code disagree, the code wins: report the drift.
 
 ---
@@ -56,8 +56,8 @@ What every client gets without writing anything:
 | Concern | Provided by |
 |---|---|
 | base address from configuration, checked at startup | `ExternalServicesSettings` (`[Required, Url]`, `ValidateOnStart`) |
-| retry, timeouts, circuit breaker | `AddStandardResilienceHandler(…)` in [`AddClient<TClient>`](../../../src/TpdTemplate.Infrastructure/ExternalServices/ExternalServicesDependencyInjection.cs), with the library's defaults |
-| one failure type | [`HandleResponse(serviceName)`](../../../src/TpdTemplate.Infrastructure/ExternalServices/ExternalServiceHelper.cs): a network error, a timeout, an error status or an empty body becomes `ExternalServiceException` |
+| retry, timeouts, circuit breaker | `AddStandardResilienceHandler(…)` in [`AddClient<TClient>`](../../../../src/TpdTemplate.Infrastructure/ExternalServices/ExternalServicesDependencyInjection.cs), with the library's defaults |
+| one failure type | [`HandleResponse(serviceName)`](../../../../src/TpdTemplate.Infrastructure/ExternalServices/ExternalServiceHelper.cs): a network error, a timeout, an error status or an empty body becomes `ExternalServiceException` |
 | HTTP answer to our caller | 502, code `EXTERNAL_SERVICE_FAILED`, logged as an error with the inner exception |
 
 Cancellation by the caller is not converted: `OperationCanceledException` passes through.
@@ -106,10 +106,10 @@ Example names: a parcel carrier, `Shipping`. Follow `ExchangeRate` file by file.
 **Prove it**
 
 11. `FakeExternalServices` in
-    [`Support/Fakes.cs`](../../../tests/TpdTemplate.Application.Tests/Support/Fakes.cs): implement the new
+    [`Support/Fakes.cs`](../../../../tests/TpdTemplate.Application.Tests/Support/Fakes.cs): implement the new
     member, with a way to simulate an outage.
 12. Two scenarios at least: it answers, and it is down. `OPL_CUS_ORD_HP_002` and `OPL_CUS_ORD_IN_002` in
-    [`OrderPlace.feature`](../../../tests/TpdTemplate.Application.Tests/Features/Orders/OrderPlace.feature)
+    [`OrderPlace.feature`](../../../../tests/TpdTemplate.Application.Tests/Features/Orders/OrderPlace.feature)
     are the models.
 
 **Document it**

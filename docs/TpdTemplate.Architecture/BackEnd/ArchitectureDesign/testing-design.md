@@ -2,7 +2,7 @@
 
 **Scope:** the two test projects, what each one proves, and what neither can.
 
-**To write a test, read [test-conventions](../SolutionProfile/test-conventions.md) instead**: it is short and usually enough. Come here for how the test host
+**To write a test, read [test-conventions](../test-conventions.md) instead**: it is short and usually enough. Come here for how the test host
 works and why, for API tests, and for what the suite cannot prove.
 
 ---
@@ -11,8 +11,8 @@ works and why, for API tests, and for what the suite cannot prove.
 
 | Project | Style | Proves |
 |---|---|---|
-| [`tests/TpdTemplate.Application.Tests`](../../../tests/TpdTemplate.Application.Tests) | BDD: Reqnroll `.feature` + steps | the behaviour the specs describe: rules, refusals, calculations, side effects |
-| [`tests/TpdTemplate.Api.Tests`](../../../tests/TpdTemplate.Api.Tests) | xUnit + `WebApplicationFactory` | what only HTTP shows: tokens, policies, status codes, JSON; and the layering rules |
+| [`tests/TpdTemplate.Application.Tests`](../../../../tests/TpdTemplate.Application.Tests) | BDD: Reqnroll `.feature` + steps | the behaviour the specs describe: rules, refusals, calculations, side effects |
+| [`tests/TpdTemplate.Api.Tests`](../../../../tests/TpdTemplate.Api.Tests) | xUnit + `WebApplicationFactory` | what only HTTP shows: tokens, policies, status codes, JSON; and the layering rules |
 
 Both use FluentAssertions (kept on 7.x, whose licence is free) and need nothing installed: no database server, no network.
 
@@ -31,7 +31,7 @@ dotnet test TpdTemplate.sln
 | an endpoint's policy, route or status code | an API test |
 | that a token is refused | an API test |
 | an infrastructure class, or a calculation that no BR or VR names | a plain xUnit test |
-| that layers point inwards | already in [`ArchitectureTests`](../../../tests/TpdTemplate.Api.Tests/ArchitectureTests.cs); add a rule there |
+| that layers point inwards | already in [`ArchitectureTests`](../../../../tests/TpdTemplate.Api.Tests/ArchitectureTests.cs); add a rule there |
 
 Default to a scenario. Do not write a second test that mocks `IUnitOfWork` to prove what a scenario already proves.
 
@@ -41,9 +41,9 @@ Default to a scenario. Do not write a second test that mocks `IUnitOfWork` to pr
 
 ### 3.1 The real application, with fake edges
 
-[`ScenarioContextBase`](../../../tests/TpdTemplate.Application.Tests/Support/ScenarioContextBase.cs) builds the application with its own `AddApplication` and
+[`ScenarioContextBase`](../../../../tests/TpdTemplate.Application.Tests/Support/ScenarioContextBase.cs) builds the application with its own `AddApplication` and
 `AddInfrastructure`. Mediator, validators, domain events, unit of work, interceptor and EF mapping are real, over a private in-memory SQLite database. Only the
-edges are replaced ([`Fakes.cs`](../../../tests/TpdTemplate.Application.Tests/Support/Fakes.cs)):
+edges are replaced ([`Fakes.cs`](../../../../tests/TpdTemplate.Application.Tests/Support/Fakes.cs)):
 
 | Property | Replaces | Used to |
 |---|---|---|
@@ -82,7 +82,7 @@ public sealed class OrderPlaceSteps(ScenarioContextBase context)
 
 - The tag is the id of the entry in the spec's Scenario Matrix. The `.feature` names its spec.
 - Steps are **scoped to their feature**. Sentences every feature may use are in
-  [`CommonSteps`](../../../tests/TpdTemplate.Application.Tests/Steps/CommonSteps.cs): `today is`, `the products`, `is signed in`, `it is refused with`…
+  [`CommonSteps`](../../../../tests/TpdTemplate.Application.Tests/Steps/CommonSteps.cs): `today is`, `the products`, `is signed in`, `it is refused with`…
 - A sentence speaks the language of the spec. No class name, id or JSON in Gherkin.
 - Assert the **error code**, and the state left behind: after a refusal, the stock is unchanged.
 - For a limit, test both sides of it (3 of 3 accepted, 4 of 3 refused).
@@ -91,8 +91,8 @@ public sealed class OrderPlaceSteps(ScenarioContextBase context)
 
 ## 4. API tests
 
-[`ApiFactory`](../../../tests/TpdTemplate.Api.Tests/Support/ApiFactory.cs) runs the real `Program` over SQLite, in the environment `Testing`: not Development, so there is
-no seed and no `/dev/token`. [`TestTokens`](../../../tests/TpdTemplate.Api.Tests/Support/TestTokens.cs) issues tokens, valid or not:
+[`ApiFactory`](../../../../tests/TpdTemplate.Api.Tests/Support/ApiFactory.cs) runs the real `Program` over SQLite, in the environment `Testing`: not Development, so there is
+no seed and no `/dev/token`. [`TestTokens`](../../../../tests/TpdTemplate.Api.Tests/Support/TestTokens.cs) issues tokens, valid or not:
 
 ```csharp
 (await factory.CreateClientWith(TestTokens.Local(isAdmin: isAdmin))

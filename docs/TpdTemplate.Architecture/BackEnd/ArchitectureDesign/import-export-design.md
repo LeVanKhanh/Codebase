@@ -13,7 +13,7 @@
 
 An export is a query whose result happens to be a file. The handler decides **what** is in it: period, rows, columns, order. How an
 `.xlsx` is written is an Infrastructure detail behind
-[`ISpreadsheetWriter`](../../../src/TpdTemplate.Application/Abstractions/Spreadsheets/ISpreadsheetWriter.cs):
+[`ISpreadsheetWriter`](../../../../src/TpdTemplate.Application/Abstractions/Spreadsheets/ISpreadsheetWriter.cs):
 
 ```csharp
 /// <summary>One sheet, a header row, then the rows. Returns the .xlsx bytes.</summary>
@@ -24,7 +24,7 @@ byte[] Write(string sheetName, IReadOnlyList<string> headers, IEnumerable<IReadO
 
 ## 2. Export
 
-[`ExportOrders.cs`](../../../src/TpdTemplate.Application/Features/Orders/Queries/ExportOrders.cs):
+[`ExportOrders.cs`](../../../../src/TpdTemplate.Application/Features/Orders/Queries/ExportOrders.cs):
 
 ```csharp
 /// <summary>Both dates included.</summary>
@@ -51,7 +51,7 @@ Rules:
    development and fails in production.
 2. **Project** the columns needed, in one query. No loading of aggregates, no lookup per row.
 3. **State its policy.** An export concentrates data: `orders/export` is for administrators.
-4. **Never write a formula.** [`ClosedXmlSpreadsheetWriter`](../../../src/TpdTemplate.Infrastructure/Services/ClosedXmlSpreadsheetWriter.cs) sets cell
+4. **Never write a formula.** [`ClosedXmlSpreadsheetWriter`](../../../../src/TpdTemplate.Infrastructure/Services/ClosedXmlSpreadsheetWriter.cs) sets cell
    values, so a customer named `=HYPERLINK(...)` stays text.
 5. Dates are UTC. Say so in the header if readers may be elsewhere.
 
@@ -102,7 +102,7 @@ Recommended shape, as an ordinary command:
 ## 6. Registration
 
 `services.AddSingleton<ISpreadsheetWriter, ClosedXmlSpreadsheetWriter>();` in
-[`Infrastructure/Setup.cs`](../../../src/TpdTemplate.Infrastructure/Setup.cs).
+[`Infrastructure/Setup.cs`](../../../../src/TpdTemplate.Infrastructure/Setup.cs).
 
 ## 7. Testing
 

@@ -78,7 +78,7 @@ By hand, inside the use case: request → the aggregate's factory or method; dat
 
 ### 3.1 A batch or a status change
 
-[`OrdersChangeStatus`](../../../src/TpdTemplate.Application/Features/Orders/Commands/OrdersChangeStatus.cs) changes every row or none.
+[`OrdersChangeStatus`](../../../../src/TpdTemplate.Application/Features/Orders/Commands/OrdersChangeStatus.cs) changes every row or none.
 
 1. Three guards in this order: permitted (403), exists (404), eligible (422). Each has its own code and names the rows.
 2. **All guards run before the first change.** With the single save, that is the guarantee. Never collect failures inside the changing loop.

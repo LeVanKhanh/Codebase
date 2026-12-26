@@ -20,7 +20,7 @@ never contains a `try`.
 
 ### 2.1 The hierarchy
 
-[`AppException.cs`](../../../src/TpdTemplate.Application/Common/Exceptions/AppException.cs), in Application
+[`AppException.cs`](../../../../src/TpdTemplate.Application/Common/Exceptions/AppException.cs), in Application
 because use cases throw it. Each subclass has its own file next to it:
 
 ```csharp
@@ -34,7 +34,7 @@ error; the code tells the errors apart.
 
 ### 2.2 The handler
 
-[`ExpectedExceptionHandler.cs`](../../../src/TpdTemplate.Api/ErrorHandling/ExpectedExceptionHandler.cs) is an ASP.NET Core
+[`ExpectedExceptionHandler.cs`](../../../../src/TpdTemplate.Api/ErrorHandling/ExpectedExceptionHandler.cs) is an ASP.NET Core
 `IExceptionHandler`, called by the framework's exception middleware:
 
 ```csharp
@@ -63,7 +63,7 @@ Two responses do not come from this handler: the automatic 400 of `[ApiControlle
 ### 2.3 Throwing a plain refusal
 
 Declare the text once, in the feature's catalogue
-([`OrderErrors.cs`](../../../src/TpdTemplate.Application/Features/Orders/Common/OrderErrors.cs)), and build the
+([`OrderErrors.cs`](../../../../src/TpdTemplate.Application/Features/Orders/Common/OrderErrors.cs)), and build the
 exception from it:
 
 ```csharp
@@ -74,13 +74,13 @@ public static readonly ErrorType NotFound = new("ORDER_NOT_FOUND", "Order(s) {0}
 if (missing.Count > 0) throw OrderErrors.NotFound.NotFoundException(string.Join(", ", missing));
 ```
 
-[`ErrorType`](../../../src/TpdTemplate.Application/Common/Errors/ErrorType.cs) offers one factory per status:
+[`ErrorType`](../../../../src/TpdTemplate.Application/Common/Errors/ErrorType.cs) offers one factory per status:
 `ValidatorException`, `ValidatorExceptionWithDiagnostic`, `NotFoundException`, `ForbiddenException`, and `Format`
 for a FluentValidation message. A new `<Feature>Errors` class extends the partial `ErrorMessageTypes`.
 
 ### 2.4 Throwing a refusal with a diagnostic
 
-From [`ValidateStockAvailability.cs`](../../../src/TpdTemplate.Application/Features/Orders/Validators/ValidateStockAvailability.cs):
+From [`ValidateStockAvailability.cs`](../../../../src/TpdTemplate.Application/Features/Orders/Validators/ValidateStockAvailability.cs):
 
 ```csharp
 if (shortages.Count > 0)
@@ -115,7 +115,7 @@ It is for support, not for the end user. By the time a ticket is read, the stock
 has not. **A 422 that compares numbers carries one.** Plain input validation does not need one.
 
 Every diagnostic is declared in
-[`ValidationDiagnosticCatalog.cs`](../../../src/TpdTemplate.Application/Common/Exceptions/ValidationDiagnosticCatalog.cs):
+[`ValidationDiagnosticCatalog.cs`](../../../../src/TpdTemplate.Application/Common/Exceptions/ValidationDiagnosticCatalog.cs):
 
 ```csharp
 [ValidationDiagnosticErrorCodes.OrderStockInsufficient] = new("Order", "StockInsufficient", typeof(StockInsufficientDiagnosticData))
@@ -136,7 +136,7 @@ If it quotes a number, also:
 
 4. The code in `ValidationDiagnosticErrorCodes`.
 5. The payload record, and its entry in `ValidationDiagnosticCatalog.ByErrorCode`.
-6. Its row in [ticket-analysis-playbook.md](../../TpdTemplate.Specs/Support/ticket-analysis-playbook.md).
+6. Its row in [ticket-analysis-playbook.md](../../../TpdTemplate.Specs/Support/ticket-analysis-playbook.md).
 
 A refusal with a diagnostic is thrown from a handler, typically a `Validate<Rule>` sub-request. A FluentValidation
 rule cannot carry one: `ValidationBehavior` only collects messages per property.
@@ -158,7 +158,7 @@ rule cannot carry one: `ValidationBehavior` only collects messages per property.
 
 ## 7. Registration
 
-In [`Program.cs`](../../../src/TpdTemplate.Api/Program.cs): `AddProblemDetails()`, `AddExceptionHandler<ExpectedExceptionHandler>()`, and
+In [`Program.cs`](../../../../src/TpdTemplate.Api/Program.cs): `AddProblemDetails()`, `AddExceptionHandler<ExpectedExceptionHandler>()`, and
 `app.UseExceptionHandler()` first in the pipeline, so that it covers everything after it. Without the last one the handler is never called. A new
 exception type needs a line in `ToProblem`, otherwise it is a 500.
 
@@ -166,5 +166,5 @@ exception type needs a line in `ToProblem`, otherwise it is a 500.
 
 Scenarios assert the code (`Then it is refused with "ORDER_STOCK_INSUFFICIENT"`) and the numbers of the diagnostic.
 The status mapping is proven once per exception type, over HTTP, in
-[`ExceptionResponseTests.cs`](../../../tests/TpdTemplate.Api.Tests/ExceptionResponseTests.cs): a new type needs its line there. See
+[`ExceptionResponseTests.cs`](../../../../tests/TpdTemplate.Api.Tests/ExceptionResponseTests.cs): a new type needs its line there. See
 [testing-design](testing-design.md).
