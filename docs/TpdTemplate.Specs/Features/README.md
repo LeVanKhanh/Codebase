@@ -80,6 +80,8 @@ git cat-file -e <approved>:$SPEC && git diff --quiet <approved> -- $SPEC && echo
 | 5 | **Schedule a price** · price not applied yet · price change refused | [`product-price-schedule-specs.md`](Products/product-price-schedule-specs.md) — `PRICE:` | BR2 from tomorrow · BR4 one currency · BR5 price in force · VR4 `PRODUCT_PRICE_NOT_FUTURE` · VR5 `PRODUCT_PRICE_DUPLICATE` · VR6 `PRODUCT_PRICE_CURRENCY_CHANGED` | `POST /api/v1/products/{id}/prices` · `ProductPriceSchedule` | [`ProductPriceSchedule.feature`](../../../tests/TpdTemplate.Application.Tests/Features/Products/ProductPriceSchedule.feature) (`PPS_`) |
 | 6 | **Maintain and browse the catalogue, categories** · product missing · can't delete · search and sorting · "changed by someone else" | [`product-maintenance-specs.md`](Products/product-maintenance-specs.md) — `MAINT:` | BR3 soft delete · BR4 pending order blocks · BR7 sorting · BR11 no overwrite · VR4 `PRODUCT_NOT_FOUND` · VR5 `PRODUCT_HAS_PENDING_ORDERS` · VR9 category name taken · VR11 `CONCURRENCY_CONFLICT` | `PUT /api/v1/products/{id}` · `ProductUpdate`<br>`DELETE /api/v1/products/{id}` · `ProductDelete`<br>`GET /api/v1/products/{id}` · `GetProductById`<br>`GET /api/v1/products` · `GetProductsPaged`<br>`POST /api/v1/categories` · `CategoryAdd`<br>`GET /api/v1/categories` · `GetCategories` | [`ProductMaintenance.feature`](../../../tests/TpdTemplate.Application.Tests/Features/Products/ProductMaintenance.feature) (`PUP_`, `PDL_`, `PLS_`, `CAD_`, `PRD_`) |
 | 7 | **Register as a customer** · "register first" · no e-mail in the account · two accounts for one person | [`customer-register-specs.md`](Customers/customer-register-specs.md) — `CUST:` | BR1 identity from the token · BR2 once · BR3 one customer per provider · VR3 `CUSTOMER_EMAIL_MISSING` · VR4 `CUSTOMER_ALREADY_REGISTERED` · VR6 `CUSTOMER_NOT_REGISTERED` | `POST /api/v1/customers/me` · `CustomerRegister`<br>`GET /api/v1/customers/me` · `GetMyCustomer` | [`CustomerRegister.feature`](../../../tests/TpdTemplate.Application.Tests/Features/Customers/CustomerRegister.feature) (`CRG_`, `CGT_`) |
+| 8 | **Sign in** · back on the sign-in page · "Google sign-in could not be loaded" · asked to sign in again | [`sign-in-specs.md`](Auth/sign-in-specs.md) — `SIGNIN:` | BR1 Google only · BR2 back to the wanted page · BR3 never to another site · BR4 one tab, until the token expires · BR5 no development form in production · BR7 the page · VR1 Google blocked · VR2 not connected | none: page `/sign-in` of the web client | none: tests of the web client (`SIN_`), to be created |
+| 9 | **The identity of the shop** · name, welcome text, picture, colours · taking the site over | [`shop-identity-specs.md`](Shop/shop-identity-specs.md) — `SHOP:` | BR2 set in one place · BR3 wood and green on every page · BR4 easy to read · BR6 a picture others may use | none: web client | none: tests of the web client (`SHP_`), to be created |
 
 No feature has a `general.md` yet: the slices share too little to need one.
 
@@ -87,17 +89,19 @@ No feature has a `general.md` yet: the slices share too little to need one.
 
 Behaviour that exists in the code and has no spec of its own:
 
-- **Authentication and the default access policy** (which tokens are accepted, 401 and 403) — described in
+- **How the API checks a sign-in, and the default access policy** (which tokens are accepted, 401 and 403) — described in
   [`authorization-design.md`](../../TpdTemplate.Architecture/BackEnd/ArchitectureDesign/authorization-design.md) and pinned by
   `tests/TpdTemplate.Api.Tests`.
+- **Signing out**: it returns to the sign-in page and forgets the cart (`src/TpdTemplate.Client/src/main.ts`).
 - **The change history** as a feature: it is written (`STATUS:BR6`, `MAINT:BR12`), and nothing reads it.
 
 ### Known gaps
 
-- **Every rule is `[inferred-from-code]`.** These specs describe the example implementation; no PO has confirmed them.
+- **Every rule is `[inferred-from-code]`, except those of `SHOP:` and most of `SIGNIN:`.** The others describe the example implementation; no PO has confirmed them.
 - Each spec lists its own gaps under *Rules without a scenario*.
 - **Layout exception:** `product-maintenance-specs.md` groups three writes (update, delete, add a category) and three reads, because
   they share one `.feature`. The rule is one slice per write: split it when one of them grows.
+- **Layout exception:** `SIGNIN:` and `SHOP:` have no handler and no `.feature`. They live in the web client, and its tests prove them.
 
 ## Dependency graph
 
@@ -112,6 +116,8 @@ graph LR
     PRICE["PRICE: schedule a price"]
     MAINT["MAINT: maintain and browse"]
     CUST["CUST: register"]
+    SIGNIN["SIGNIN: sign in"]
+    SHOP["SHOP: identity of the shop"]
     FX[("Exchange rates and currencies")]
     IDENTITY[("Identity in the access token")]
 
@@ -127,6 +133,8 @@ graph LR
     MAINT --> PRICE
     MAINT --> PLACE
     CUST -.-> IDENTITY
+    SIGNIN --> SHOP
+    SIGNIN -.-> IDENTITY
 ```
 
 | Edge | Meaning |

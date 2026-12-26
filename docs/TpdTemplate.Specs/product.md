@@ -3,11 +3,15 @@
 `profile:product`. One page: what the product is for and what is always true about it. The rules themselves are in the [specs](Features/README.md); this page cites
 them and never adds one. When the two disagree, the spec wins. It changes in the same merge as the feature that makes it change.
 
-> **Template example**, written from the code: `[inferred-from-code]`. Nobody has confirmed it as a business decision. When you start a product, replace the page.
+> **Sample shop.** The purpose, the shop owner and the look were confirmed on 2026-12-26. The rest is written from the code: `[inferred-from-code]`, and nobody has
+> confirmed it as a business decision. If you turn the site into something other than a shop, replace the page.
 
 ## Purpose
 
-A small web shop. Customers order products from a catalogue in the currency they choose; administrators keep the catalogue and handle the orders.
+The website of a coffee shop, nearly finished and ready to take over: a shop owner replaces the details of the shop with their own, and the site is theirs. It also
+suits a business that sells in a similar way.
+
+Customers order products from a catalogue in the currency they choose; administrators keep the catalogue and handle the orders.
 
 What the business wants to reach with it, and how that is measured: `[undetermined]`.
 
@@ -15,11 +19,12 @@ What the business wants to reach with it, and how that is measured: `[undetermin
 
 | Who | Does | Never |
 |---|---|---|
+| **Shop owner**, who takes the site over | sets the name, the welcome text, the picture and the colours of the shop, in the source (`SHOP:BR2`) | has to search the site for them |
 | **Signed-in user** | browses the catalogue, registers as a customer | orders before registering |
 | **Customer** | places, follows and cancels their own orders | sees or touches another customer's order |
 | **Administrator** | keeps products, prices and categories; confirms, cancels and exports orders | orders for someone else |
 
-Everything needs a sign-in, except the health check.
+Everything needs a sign-in, except the sign-in page, the "page not found" page and the health check. People sign in with Google (`SIGNIN:BR1`).
 
 ## Life cycles
 
@@ -52,4 +57,5 @@ Not in the product today; whether it should be is `[undetermined]`:
 - payment, invoices, delivery and refunds: after `Confirmed` an order can only be cancelled;
 - changing an order after it was placed: cancel it and order again;
 - correcting the stock of an existing product: only orders and cancellations move it;
-- changing or deleting a category.
+- changing or deleting a category;
+- accounts with a password, sign-up, or another way to sign in than Google.
