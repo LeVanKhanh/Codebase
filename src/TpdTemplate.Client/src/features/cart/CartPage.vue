@@ -1,0 +1,88 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import RegisterCustomerForm from '@/features/customers/RegisterCustomerForm.vue'
+import { useMyCustomer } from '@/features/customers/queries'
+import { usePlaceOrder } from '@/features/orders/queries'
+import { formatMoney } from '@/shared/format'
+import ErrorAlert from '@/shared/ui/ErrorAlert.vue'
+import { useCartStore } from './cart'
+
+// Same limits as OrderPlace.Validator. The API stays the judge: these only save a round trip.
+const MAX_QUANTITY = 10_000
+const CURRENCIES = ['EUR', 'USD', 'GBP']
+
+const router = useRouter()
+const cart = useCartStore()
+const currency = ref('EUR')
+
+const { data: customer, error: customerError, isPending, refetch } = useMyCustomer()
+const { mutate, error: orderError, isPending: isPlacing } = usePlaceOrder()
+
+const canPlace = computed(() => cart.lines.every((line) => line.quantity >= 1))
+
+function placeOrder(): void {
+  const lines = cart.lines.map((line) => ({ productId: line.product.productId, quantity: line.quantity }))
+  mutate(
+    { currency: currency.value, lines },
+    {
+      onSuccess: ({ orderId }) => {
+        cart.clear()
+        void router.push({ name: 'order', params: { id: orderId } })
+      },
+    },
+  )
+}
+</script>
+
+<template>
+  <section class="space-y-6">
+    <h1 class="text-2xl font-semibold text-highlighted">Cart</h1>
+
+    <div v-if="cart.lines.length === 0" class="space-y-3 text-muted">
+      <p>Your cart is empty.</p>
+      <UButton to="/products" variant="soft">Browse products</UButton>
+    </div>
+
+    <template v-else>
+      <ul class="divide-y divide-default">
+        <li v-for="line in cart.lines" :key="line.product.productId" class="flex flex-wrap items-center gap-4 py-3">
+          <div class="min-w-40 flex-1">
+            <p class="font-medium text-highlighted">{{ line.product.name }}</p>
+            <p v-if="line.product.currency" class="text-sm text-muted">
+              {{ formatMoney(line.product.price, line.product.currency) }} each
+            </p>
+          </div>
+          <UInputNumber
+            v-model="line.quantity"
+            :min="1"
+            :max="MAX_QUANTITY"
+            class="w-32"
+            :aria-label="`Quantity of ${line.product.name}`"
+          />
+          <UButton
+            icon="i-lucide-trash-2"
+            color="neutral"
+            variant="ghost"
+            :aria-label="`Remove ${line.product.name}`"
+            @click="cart.remove(line.product.productId)"
+          />
+        </li>
+      </ul>
+
+      <ErrorAlert v-if="customerError" :error="customerError" @retry="refetch()" />
+      <USkeleton v-else-if="isPending" class="h-20" />
+      <RegisterCustomerForm v-else-if="customer === null" />
+      <div v-else class="space-y-3">
+        <ErrorAlert v-if="orderError" :error="orderError" />
+        <div class="flex flex-wrap items-end gap-3">
+          <UFormField label="Currency">
+            <USelect v-model="currency" :items="CURRENCIES" class="w-28" />
+          </UFormField>
+          <UButton :loading="isPlacing" :disabled="!canPlace" @click="placeOrder">Place order</UButton>
+        </div>
+        <p class="text-sm text-muted">The total is calculated at today's prices when you place the order.</p>
+      </div>
+    </template>
+  </section>
+</template>

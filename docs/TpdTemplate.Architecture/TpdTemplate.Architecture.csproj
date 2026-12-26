@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Documentation-only project: the implementation contract (code map, decision tree and one design
+         document per concern). No compiled code; the target framework comes from Directory.Build.props. -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="**\*.md" Exclude="bin\**;obj\**" />
+  </ItemGroup>
+
+</Project>

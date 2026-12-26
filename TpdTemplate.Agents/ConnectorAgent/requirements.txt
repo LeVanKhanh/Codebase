@@ -1,0 +1,11 @@
+# Pinned to the 1.x line on purpose: this server is written against the low-level
+# `mcp.server.Server` decorator API (@server.list_tools / @server.call_tool), which mcp 2.0
+# removed. An unpinned `mcp>=1.0.0` silently resolves to 2.x on a fresh venv and the server
+# then fails at import with "'Server' object has no attribute 'list_tools'".
+mcp>=1.0.0,<2
+httpx>=0.27.0
+python-dotenv>=1.0.0
+# .msg (Outlook) email attachments on a Feature — azdo_read_email_attachment. Also pulls in
+# beautifulsoup4, which _html_to_text prefers for stripping HTML email bodies. Optional:
+# .eml parsing uses the stdlib and works without it.
+extract-msg>=0.55.0

@@ -1,0 +1,11 @@
+namespace TpdTemplate.Application.Common.Errors;
+
+public static partial class ErrorMessageTypes
+{
+    public static class ProductErrors
+    {
+        public static readonly ErrorType NotFound = new("PRODUCT_NOT_FOUND", "Product {0} does not exist.");
+        public static readonly ErrorType SkuExists = new("PRODUCT_SKU_EXISTS", "A product with SKU '{0}' already exists.");
+        public static readonly ErrorType HasPendingOrders = new("PRODUCT_HAS_PENDING_ORDERS", "Product {0} is part of a pending order and cannot be deleted.");
+    }
+}

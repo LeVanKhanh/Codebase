@@ -1,0 +1,70 @@
+// health-sweep.kql — Workflow A, in run order. Cheapest signal first. Run one query at a time.
+//
+// BLIND SPOTS for this whole file: anything below the configured log level, dropped by a telemetry
+// filter (see observability-design.md) or not yet ingested. Sampled rows are weighted by itemCount.
+
+// ── 1. Failed requests by operation, business refusals excluded ─────────────────
+// What remains: 5xx (faults), 401/403 (authentication / policy), 404, 409 (concurrency).
+requests
+| where timestamp > ago(24h)
+| where cloud_RoleName == "<role-name>"
+| where success == false and resultCode != "422"
+| summarize failures=sum(itemCount), avgMs=avg(duration), users=dcount(user_AuthenticatedId) by operation_Name, resultCode
+| top 20 by failures desc
+
+// ── 2. Refusals by operation ────────────────────────────────────────────────────
+// Not errors. A sudden jump on one operation is still worth a look (a rule or a client changed).
+// The reason for a refusal is in the response's diagnostic, not here.
+requests
+| where timestamp > ago(24h)
+| where cloud_RoleName == "<role-name>"
+| where resultCode == "422"
+| summarize refusals=sum(itemCount) by operation_Name
+| top 20 by refusals desc
+
+// ── 3. Exceptions by type ───────────────────────────────────────────────────────
+exceptions
+| where timestamp > ago(24h)
+| where cloud_RoleName == "<role-name>"
+| summarize occurrences=sum(itemCount), users=dcount(user_AuthenticatedId), firstSeen=min(timestamp), lastSeen=max(timestamp) by type, problemId
+| top 20 by occurrences desc
+
+// ── 4. Dependency failures — SQL, the exchange-rate API, any other HTTP call ────
+dependencies
+| where timestamp > ago(24h)
+| where cloud_RoleName == "<role-name>"
+| where success == false
+| summarize failures=sum(itemCount), avgMs=avg(duration) by type, target, name, resultCode
+| top 20 by failures desc
+
+// ── 5. Slowest operations by p95 ────────────────────────────────────────────────
+requests
+| where timestamp > ago(24h)
+| where cloud_RoleName == "<role-name>"
+| summarize p95=percentile(duration, 95), p50=percentile(duration, 50), calls=sum(itemCount) by operation_Name
+| top 20 by p95 desc
+
+// ── 6. Slow SQL ─────────────────────────────────────────────────────────────────
+dependencies
+| where timestamp > ago(24h)
+| where cloud_RoleName == "<role-name>"
+| where type == "SQL"
+| summarize p95=percentile(duration, 95), maxMs=max(duration), calls=sum(itemCount) by name, operation_Name
+| top 20 by p95 desc
+
+// ── 7. Error/Critical traces ────────────────────────────────────────────────────
+// severityLevel >= 3 is LogError and above.
+traces
+| where timestamp > ago(24h)
+| where cloud_RoleName == "<role-name>"
+| where severityLevel >= 3
+| summarize occurrences=sum(itemCount), firstSeen=min(timestamp), lastSeen=max(timestamp) by message, severityLevel
+| top 20 by occurrences desc
+
+// ── 8. Is this new? Compare the window with the one before it ───────────────────
+// A rate without a baseline is not a finding.
+exceptions
+| where timestamp > ago(48h)
+| where cloud_RoleName == "<role-name>"
+| summarize previous=sumif(itemCount, timestamp <= ago(24h)), current=sumif(itemCount, timestamp > ago(24h)) by type, problemId
+| order by current desc

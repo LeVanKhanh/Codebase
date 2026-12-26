@@ -1,0 +1,83 @@
+using TpdTemplate.Domain.Products;
+using static TpdTemplate.Application.Common.Errors.ErrorMessageTypes;
+
+namespace TpdTemplate.Application.Features.Products.Queries;
+
+public static class GetProductsPaged
+{
+    public sealed class Query : QueryParameter, IRequest<PagedResponse<Result>>
+    {
+        public string? Search { get; set; }
+        public int? CategoryId { get; set; }
+    }
+
+    public sealed class Result
+    {
+        public required int ProductId { get; init; }
+        public required string Sku { get; init; }
+        public required string Name { get; init; }
+        public required int StockQuantity { get; init; }
+
+        /// <summary>The price in force today.</summary>
+        public required decimal Price { get; init; }
+        public required string? Currency { get; init; }
+    }
+
+    /// <summary>Sortable columns are a closed list: a caller never reaches an arbitrary property.</summary>
+    private static readonly HashSet<string> s_sortable = new(StringComparer.OrdinalIgnoreCase)
+    {
+        nameof(Result.Name), nameof(Result.Sku), nameof(Result.StockQuantity)
+    };
+
+    public sealed class Validator : AbstractValidator<Query>
+    {
+        public Validator() =>
+            RuleFor(q => q.OrderBy)
+                .Must(orderBy => string.IsNullOrEmpty(orderBy) || s_sortable.Contains(orderBy))
+                .WithMessage(q => CommonErrors.NotSortable.Format(q.OrderBy!));
+    }
+
+    public sealed class Handler(IUnitOfWork unitOfWork, IDateTimeProvider clock) : IRequestHandler<Query, PagedResponse<Result>>
+    {
+        public async Task<PagedResponse<Result>> Handle(Query request, CancellationToken cancellationToken)
+        {
+            DateOnly today = clock.Today;
+            IQueryable<Product> products = unitOfWork.Product.Entities;
+
+            if (!string.IsNullOrWhiteSpace(request.Search))
+            {
+                string search = request.Search.Trim();
+                products = products.Where(p => p.Name.Contains(search) || p.Sku.Contains(search));
+            }
+            if (request.CategoryId is int categoryId) products = products.Where(p => p.CategoryId == categoryId);
+
+            return await Sort(products, request)
+                .Select(p => new Result
+                {
+                    ProductId = p.Id,
+                    Sku = p.Sku,
+                    Name = p.Name,
+                    StockQuantity = p.StockQuantity,
+                    Price = p.Prices.Where(v => v.EffectiveFrom <= today).OrderByDescending(v => v.EffectiveFrom)
+                        .Select(v => v.Price.Amount).FirstOrDefault(),
+                    Currency = p.Prices.Where(v => v.EffectiveFrom <= today).OrderByDescending(v => v.EffectiveFrom)
+                        .Select(v => v.Price.Currency).FirstOrDefault()
+                })
+                .ToPagedResponseAsync(request, cancellationToken);
+        }
+
+        private static IQueryable<Product> Sort(IQueryable<Product> products, Query request)
+        {
+            IOrderedQueryable<Product> ordered = (request.OrderBy?.ToUpperInvariant(), request.Descending) switch
+            {
+                ("SKU", false) => products.OrderBy(p => p.Sku),
+                ("SKU", true) => products.OrderByDescending(p => p.Sku),
+                ("STOCKQUANTITY", false) => products.OrderBy(p => p.StockQuantity),
+                ("STOCKQUANTITY", true) => products.OrderByDescending(p => p.StockQuantity),
+                (_, true) => products.OrderByDescending(p => p.Name),
+                _ => products.OrderBy(p => p.Name)
+            };
+            return ordered.ThenBy(p => p.Id);
+        }
+    }
+}

@@ -1,0 +1,41 @@
+# TpdTemplate Glossary
+
+Vocabulary bridge between what users write and what the specs say. Users ask in their own words —
+"my basket", "out of stock", "article" — while the specs use domain names such as `Order` or
+`StockQuantity`. Look a word up here before searching the specs, and search for the **Term** too.
+
+## How to edit
+
+- One row per concept. **Also known as** is a comma-separated list; each value may be several words.
+- Keep a value **specific**. A bare word such as `number` or `date` would match every question.
+- **Source** says where the meaning was verified: `spec` = stated in a spec or in code;
+  `user wording` = how users are expected to phrase it, still to be confirmed by the PO.
+- A glossary row is not a business rule. Rules stay in the specs' `BR`/`VR` lines.
+
+## Terms
+
+| Term | Also known as | Meaning | Source |
+|---|---|---|---|
+| Order | purchase, basket | What a customer bought: lines, a total in one currency and a status | spec (other wordings: user wording) |
+| Order number | order reference, `ORD-…` | Human-readable reference, `ORD-<year>-<order id on 6 digits>` | spec (order reference: user wording) |
+| Order line | item, order item | A snapshot of one product as sold: name, quantity, unit price | spec (other wordings: user wording) |
+| Pending | awaiting confirmation, not confirmed yet | `OrderStatus.Pending` = 1, the status of a new order | spec (other wordings: user wording) |
+| Confirmed | approved, accepted | `OrderStatus.Confirmed` = 2, set by an administrator | spec (other wordings: user wording) |
+| Cancelled | cancellation, canceled, revoked | `OrderStatus.Cancelled` = 3, final; the stock is given back | spec (other wordings: user wording) |
+| Batch | bulk change, several orders at once | A status change of several orders, all or nothing | spec (bulk change: user wording) |
+| Product | article, item in the catalogue | Something that can be ordered, identified by its SKU | spec (other wordings: user wording) |
+| SKU | reference, product code, article number | Stock keeping unit: unique product code, upper case | spec (other wordings: user wording) |
+| Stock | `StockQuantity`, availability, out of stock, units left | Units that can still be ordered; reserved when the order is placed | spec (other wordings: user wording) |
+| Price version | `ProductPrice`, scheduled price, future price | One price of a product with the date it starts | spec |
+| Effective date | `EffectiveFrom`, start date of the price | First day (UTC) on which a price version applies | spec |
+| Price in force | current price, today's price | The latest price version already started on a given date | spec |
+| Soft delete | `Disabled`, removed product, deleted product | A deleted product is hidden but kept, and its SKU stays reserved | spec |
+| Category | `Category`, product family | Group a product belongs to | spec (product family: user wording) |
+| Customer | client, buyer, `CustomerRegister` | A signed-in person who registered and can order | spec (client, buyer: user wording) |
+| Administrator | admin, `Policies.Admin`, role `Admin` | Maintains the catalogue, confirms orders, exports | spec |
+| Exchange rate | FX rate, conversion | Latest rate of the external provider, used when a product is priced in another currency than the order | spec |
+| Change history | `EntityChangeHistory`, audit trail | Who changed which field of an order or a product, and when | spec |
+| Diagnostic | `ValidationDiagnostic` | The numbers a rule compared when it refused a request | spec |
+| BR | business rule, business rules | Rule lines `BRn` in a spec: why the product behaves this way | spec |
+| VR | validation rule, validation rules | Rule lines `VRn` in a spec: why a request was rejected | spec |
+| Spec Map | routing index, Features README | [`Features/README.md`](../Features/README.md), the index of all specs | spec |

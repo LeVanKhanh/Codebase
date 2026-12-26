@@ -1,0 +1,58 @@
+// user-triage.kql — Workflow B. Correlate one person / one operation / one moment.
+// Run one query at a time.
+//
+// An empty result does NOT mean the user did nothing: the item may be filtered, sampled out or not
+// ingested yet, and the user column may not be stamped at all (see observability-design.md).
+
+// -- 1. What did this user hit? -------------------------------------------------
+requests
+| where timestamp between (datetime(<from-utc>) .. datetime(<to-utc>))
+| where cloud_RoleName == "<role-name>"
+| where user_AuthenticatedId == "<user-id>" or user_Id == "<user-id>"
+| project timestamp, operation_Name, resultCode, success, duration, operation_Id
+| order by timestamp desc
+
+// -- 2. No user stamped? Find it by route and entity id --------------------------
+requests
+| where timestamp between (datetime(<from-utc>) .. datetime(<to-utc>))
+| where cloud_RoleName == "<role-name>"
+| where url contains "/api/v1/orders/<order-id>"
+| project timestamp, operation_Name, resultCode, success, duration, operation_Id
+| order by timestamp desc
+
+// -- 3. The whole story of one operation ---------------------------------------
+// Take operation_Id from query 1 or 2. The single most useful query in this file.
+let opId = "<operation_Id>";
+union
+  (requests     | where operation_Id == opId | extend kind="request",    detail=strcat(resultCode, " ", operation_Name)),
+  (exceptions   | where operation_Id == opId | extend kind="exception",  detail=strcat(type, ": ", outerMessage)),
+  (dependencies | where operation_Id == opId | extend kind="dependency", detail=strcat(type, " ", target, " ", resultCode)),
+  (traces       | where operation_Id == opId | extend kind="trace",      detail=message)
+| project timestamp, kind, detail, duration
+| order by timestamp asc
+
+// -- 4. Full exception with its stack ------------------------------------------
+// `details` carries the stack — read it, name the file/method, then open that code.
+exceptions
+| where timestamp > ago(24h)
+| where cloud_RoleName == "<role-name>"
+| where problemId == "<problemId>"
+| project timestamp, type, outerMessage, operation_Name, operation_Id, details
+| take 3
+
+// -- 5. Follow it into background work -----------------------------------------
+// Notification handlers run after the commit, outside the request, and carry no user.
+traces
+| where timestamp > ago(24h)
+| where cloud_RoleName == "<role-name>"
+| where message contains "<order-id or request-id>"
+| project timestamp, message, severityLevel, operation_Name, operation_Id
+| order by timestamp asc
+
+// -- 6. Who else is affected? Blast radius before you call it a defect ----------
+exceptions
+| where timestamp > ago(7d)
+| where cloud_RoleName == "<role-name>"
+| where problemId == "<problemId>"
+| summarize occurrences=sum(itemCount), users=dcount(user_AuthenticatedId) by bin(timestamp, 1d)
+| order by timestamp asc

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <!-- For the async LINQ operators and Include only. No provider, no DbContext: those are Infrastructure's. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TpdTemplate.Domain\TpdTemplate.Domain.csproj" />
+  </ItemGroup>
+</Project>

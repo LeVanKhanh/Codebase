@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "connector": {
+      "command": "${CLAUDE_PROJECT_DIR:-.}/TpdTemplate.Agents/ConnectorAgent/.venv/Scripts/python.exe",
+      "args": ["TpdTemplate.Agents/ConnectorAgent/connector_server.py"],
+      "cwd": "${CLAUDE_PROJECT_DIR:-.}"
+    }
+  }
+}

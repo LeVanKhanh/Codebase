@@ -1,0 +1,54 @@
+// release-compare.kql — Workflow C. Before/after a deploy. Report the DELTA, never the absolute.
+// Run one query at a time, each with the two `let` lines below. The windows are equal by construction;
+// if volume is too low, say the comparison is not meaningful rather than reporting noise.
+
+let deploy = datetime(<deploy-time-utc>);
+let span   = 2h;
+
+// -- 1. Failure rate per operation, before vs after (422 refusals are not failures) --
+requests
+| where timestamp between ((deploy - span) .. (deploy + span))
+| where cloud_RoleName == "<role-name>"
+| extend isAfter = timestamp >= deploy, isFailure = success == false and resultCode != "422"
+| summarize callsBefore = sumif(itemCount, not(isAfter)), failedBefore = sumif(itemCount, not(isAfter) and isFailure),
+            callsAfter  = sumif(itemCount, isAfter),      failedAfter  = sumif(itemCount, isAfter and isFailure) by operation_Name
+| extend rateBefore = round(100.0 * failedBefore / callsBefore, 1), rateAfter = round(100.0 * failedAfter / callsAfter, 1)
+| order by failedAfter desc
+
+// -- 2. New exception types — the strongest single signal ----------------------
+let known = exceptions
+  | where timestamp between ((deploy - span) .. deploy)
+  | where cloud_RoleName == "<role-name>"
+  | distinct problemId;
+exceptions
+| where timestamp between (deploy .. (deploy + span))
+| where cloud_RoleName == "<role-name>"
+| where problemId !in (known)
+| summarize occurrences=sum(itemCount), users=dcount(user_AuthenticatedId), sample=take_any(outerMessage) by type, problemId
+| order by occurrences desc
+
+// -- 3. Latency shift per operation --------------------------------------------
+requests
+| where timestamp between ((deploy - span) .. (deploy + span))
+| where cloud_RoleName == "<role-name>"
+| summarize p95Before = percentile(iff(timestamp < deploy, duration, real(null)), 95),
+            p95After  = percentile(iff(timestamp >= deploy, duration, real(null)), 95) by operation_Name
+| extend deltaMs = p95After - p95Before
+| order by deltaMs desc
+
+// -- 4. Step change over time — makes a boundary obvious where two totals hide it --
+requests
+| where timestamp between ((deploy - span) .. (deploy + span))
+| where cloud_RoleName == "<role-name>"
+| summarize total=sum(itemCount), failed=sumif(itemCount, success == false and resultCode != "422") by bin(timestamp, 15m)
+| extend failureRate = round(100.0 * failed / total, 1)
+| order by timestamp asc
+
+// -- 5. Dependency health either side ------------------------------------------
+// External services often break on configuration rather than code — check this before blaming the diff.
+dependencies
+| where timestamp between ((deploy - span) .. (deploy + span))
+| where cloud_RoleName == "<role-name>"
+| summarize failedBefore = sumif(itemCount, timestamp < deploy and success == false),
+            failedAfter  = sumif(itemCount, timestamp >= deploy and success == false) by type, target
+| order by failedAfter desc

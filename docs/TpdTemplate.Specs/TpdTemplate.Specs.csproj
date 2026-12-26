@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Documentation-only project: the product specifications (BR/VR, scenarios), their templates and the
+         support material. No compiled code; start at Features/README.md, the Spec Map. -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="**\*.md" Exclude="bin\**;obj\**" />
+  </ItemGroup>
+
+</Project>

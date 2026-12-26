@@ -1,0 +1,133 @@
+# Spec Map
+
+The routing index of the product specifications. Every agent reaches a spec **through this file**: a spec
+that is not listed here is invisible to them. manage-specs-agent maintains it, in the same pass as the specs.
+
+- **How** the code is built is documented in
+  [`TpdTemplate.Architecture`](../../TpdTemplate.Architecture/ArchitectureDesign/README.md); this folder says **what**
+  the product does.
+- To write a spec, start from the [template](../Templates/feature-template-specs.md). To audit one, use the
+  [refine checklist](../Templates/spec-refine-checklist.md).
+- To work on a ticket, start from the [playbook](../Support/ticket-analysis-playbook.md); the
+  [glossary](../Support/glossary.md) translates users' words.
+
+## How to read a spec
+
+1. Find the row in the [routing table](#routing-table) by symptom, route or handler. Open that file only.
+2. Read the **Business Rules** (`BR`: why the product behaves this way), then the **Validation Rules** (`VR`: why a request
+   is refused, with the status, the error code and the exact message).
+3. The **Scenario Matrix** shows the rules at work. A scenario id is the tag of the scenario in the `.feature` file, and its
+   `Validates:` line names the rules it pins. **Rules without a scenario** lists what no test proves.
+4. Follow the [dependency graph](#dependency-graph) when you change a rule: it shows who else relies on it.
+
+Conventions:
+
+- `BR` and `VR` are numbered **per file** and never renumbered. From another file, cite them with the prefix of the row:
+  `PLACE:BR3`.
+- **If this map and a spec disagree, the spec wins.** If a spec and the code disagree, the code tells you what happens:
+  report the drift.
+- `[inferred-from-code]` marks a rule no PO has confirmed; `[undetermined]` marks one nobody has decided.
+  `grep -rn 'inferred-from-code\|undetermined' docs/TpdTemplate.Specs/` lists them.
+
+## Approval state — read from git, not from the file
+
+Spec files carry no `Status:` line, and neither does this map. The state of a spec is computed when it is needed:
+
+| State | Meaning |
+|---|---|
+| **Approved** | The text you are reading is the text on `origin/main`: its pull request was approved and merged |
+| **In Review** | The text differs from `origin/main`, or is absent there, and an open pull request carries it |
+| **Draft** | Anything else: uncommitted, or committed on a branch without a pull request |
+
+How to establish it, for one file:
+
+```bash
+git fetch origin main
+git diff --quiet origin/main -- docs/TpdTemplate.Specs/Features/Orders/order-place-specs.md && git cat-file -e origin/main:docs/TpdTemplate.Specs/Features/Orders/order-place-specs.md && echo Approved
+git log -1 --format='%h %s (%ad)' --date=short origin/main -- docs/TpdTemplate.Specs/Features/Orders/order-place-specs.md
+```
+
+If the first check does not print `Approved`, look for an open pull request that touches the file
+(`azdo_list_pull_requests`, or `az repos pr list --status active`): found means **In Review**, otherwise **Draft**.
+
+- Quote the evidence with the state: the commit, or the pull request id.
+- An edited working copy of an approved spec is not approved: only the text on `origin/main` is.
+- Without a repository or an `origin/main`, every spec is **Draft**.
+- A Teams message or a verbal agreement is not approval. The merge is.
+
+## Routing table
+
+| # | Subject · symptom | Spec | Key rules | API · handler | `.feature` |
+|---|---|---|---|---|---|
+| 1 | **Place an order** · "not enough stock" · currency, exchange rate · order number · confirmation e-mail | [`order-place-specs.md`](Orders/order-place-specs.md) — `PLACE:` | BR2 stock is the limit · BR3 stock reserved at once · BR4 price of the day, frozen · BR5 conversion · VR6 `ORDER_STOCK_INSUFFICIENT` · VR7 `ORDER_CURRENCY_NOT_SUPPORTED` | `POST /api/v1/orders` · `OrderPlace` | [`OrderPlace.feature`](../../../tests/TpdTemplate.Application.Tests/Features/Orders/OrderPlace.feature) (`OPL_`) |
+| 2 | **Confirm or cancel orders** · "can't cancel" · a batch refused · stock given back | [`order-change-status-specs.md`](Orders/order-change-status-specs.md) — `STATUS:` | BR1 transitions · BR2 all or nothing · BR3 admin confirms · BR5 restock · VR3 `ORDER_CONFIRM_FORBIDDEN` · VR4 `ORDER_NOT_FOUND` · VR5 `ORDER_NOT_ELIGIBLE` | `PATCH /api/v1/orders/status` · `OrdersChangeStatus` | [`OrdersChangeStatus.feature`](../../../tests/TpdTemplate.Application.Tests/Features/Orders/OrdersChangeStatus.feature) (`OCS_`) |
+| 3 | **Read, list and export orders** · "order not found" · empty list · export period | [`order-queries-specs.md`](Orders/order-queries-specs.md) — `QUERY:` | BR1 own orders, else 404 · BR3 "my orders" · BR5 paging · BR6 admin exports · BR7 dates included, UTC · VR2 366 days · VR3 `from` required | `GET /api/v1/orders/{id}` · `GetOrderById`<br>`GET /api/v1/orders` · `GetMyOrdersPaged`<br>`GET /api/v1/orders/export` · `ExportOrders` | [`OrderQueries.feature`](../../../tests/TpdTemplate.Application.Tests/Features/Orders/OrderQueries.feature) (`OGT_`, `OLS_`, `OEX_`) |
+| 4 | **Add a product** · "SKU already exists" · first price, initial stock | [`product-add-specs.md`](Products/product-add-specs.md) — `ADD:` | BR2 SKU unique, deleted ones included · BR3 first price from today · VR3 SKU taken · VR6 unknown category | `POST /api/v1/products` · `ProductAdd` | [`ProductAdd.feature`](../../../tests/TpdTemplate.Application.Tests/Features/Products/ProductAdd.feature) (`PAD_`) |
+| 5 | **Schedule a price** · price not applied yet · price change refused | [`product-price-schedule-specs.md`](Products/product-price-schedule-specs.md) — `PRICE:` | BR2 from tomorrow · BR4 one currency · BR5 price in force · VR4 `PRODUCT_PRICE_NOT_FUTURE` · VR5 `PRODUCT_PRICE_DUPLICATE` · VR6 `PRODUCT_PRICE_CURRENCY_CHANGED` | `POST /api/v1/products/{id}/prices` · `ProductPriceSchedule` | [`ProductPriceSchedule.feature`](../../../tests/TpdTemplate.Application.Tests/Features/Products/ProductPriceSchedule.feature) (`PPS_`) |
+| 6 | **Maintain and browse the catalogue, categories** · product missing · can't delete · search and sorting · "changed by someone else" | [`product-maintenance-specs.md`](Products/product-maintenance-specs.md) — `MAINT:` | BR3 soft delete · BR4 pending order blocks · BR7 sorting · BR11 no overwrite · VR4 `PRODUCT_NOT_FOUND` · VR5 `PRODUCT_HAS_PENDING_ORDERS` · VR9 category name taken · VR11 `CONCURRENCY_CONFLICT` | `PUT /api/v1/products/{id}` · `ProductUpdate`<br>`DELETE /api/v1/products/{id}` · `ProductDelete`<br>`GET /api/v1/products/{id}` · `GetProductById`<br>`GET /api/v1/products` · `GetProductsPaged`<br>`POST /api/v1/categories` · `CategoryAdd`<br>`GET /api/v1/categories` · `GetCategories` | [`ProductMaintenance.feature`](../../../tests/TpdTemplate.Application.Tests/Features/Products/ProductMaintenance.feature) (`PUP_`, `PDL_`, `PLS_`, `CAD_`, `PRD_`) |
+| 7 | **Register as a customer** · "register first" · no e-mail in the account · two accounts for one person | [`customer-register-specs.md`](Customers/customer-register-specs.md) — `CUST:` | BR1 identity from the token · BR2 once · BR3 one customer per provider · VR3 `CUSTOMER_EMAIL_MISSING` · VR4 `CUSTOMER_ALREADY_REGISTERED` · VR6 `CUSTOMER_NOT_REGISTERED` | `POST /api/v1/customers/me` · `CustomerRegister`<br>`GET /api/v1/customers/me` · `GetMyCustomer` | [`CustomerRegister.feature`](../../../tests/TpdTemplate.Application.Tests/Features/Customers/CustomerRegister.feature) (`CRG_`, `CGT_`) |
+
+No feature has a `general.md` yet: the slices share too little to need one.
+
+### Not covered
+
+Behaviour that exists in the code and has no spec of its own:
+
+- **Authentication and the default access policy** (which tokens are accepted, 401 and 403) — described in
+  [`authorization-design.md`](../../TpdTemplate.Architecture/ArchitectureDesign/authorization-design.md) and pinned by
+  `tests/TpdTemplate.Api.Tests`.
+- **The change history** as a feature: it is written (`STATUS:BR6`, `MAINT:BR12`), and nothing reads it.
+
+### Known gaps
+
+- **Every rule is `[inferred-from-code]`.** These specs describe the example implementation; no PO has confirmed them.
+- Each spec lists its own gaps under *Rules without a scenario*.
+- **Layout exception:** `product-maintenance-specs.md` groups three writes (update, delete, add a category) and three reads, because
+  they share one `.feature`. The rule is one slice per write: split it when one of them grows.
+
+## Dependency graph
+
+Derived from the `Depends on` line of each spec.
+
+```mermaid
+graph LR
+    PLACE["PLACE: place an order"]
+    STATUS["STATUS: change status"]
+    QUERY["QUERY: read and export"]
+    ADD["ADD: add a product"]
+    PRICE["PRICE: schedule a price"]
+    MAINT["MAINT: maintain and browse"]
+    CUST["CUST: register"]
+    FX[("Exchange rates and currencies")]
+    IDENTITY[("Identity in the access token")]
+
+    PLACE --> PRICE
+    PLACE --> ADD
+    PLACE --> CUST
+    PLACE -.-> FX
+    STATUS ==> PLACE
+    QUERY --> PLACE
+    QUERY --> CUST
+    ADD ==> MAINT
+    PRICE --> ADD
+    MAINT --> PRICE
+    MAINT --> PLACE
+    CUST -.-> IDENTITY
+```
+
+| Edge | Meaning |
+|---|---|
+| `A --> B` | A's rules are defined in terms of B's: change B, re-read A |
+| `A -.-> C` | A reads the shared object C |
+| `A ==> D` | A and D must stay consistent: a change in one is a change in both |
+
+## Stable ids
+
+Stored in the database: extend, never renumber. The API sends and accepts the names.
+
+| Enum | Values | Declared in |
+|---|---|---|
+| `OrderStatus` | `Pending` = 1 · `Confirmed` = 2 · `Cancelled` = 3 | `src/TpdTemplate.Domain/Enums/OrderStatus.cs` |
+
+Error codes are stable too: clients and support match on them. They are all listed in the
+[playbook](../Support/ticket-analysis-playbook.md#5-decode-the-refusal--the-fastest-root-cause).
