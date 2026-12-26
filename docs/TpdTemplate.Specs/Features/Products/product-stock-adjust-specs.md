@@ -135,6 +135,15 @@ Then it is refused with "PRODUCT_ADJUSTMENT_EXCEEDS_STOCK"
 And the diagnostic shows an adjustment of -4 on "KEYB" with 3 in stock
 ```
 
+#### PSA_ADM_STK_BR_004: An adjustment and another change at the same moment do not overwrite each other
+Validates: VR5
+```gherkin
+Given Root is signed in as administrator
+When the stock of "BOOK" is adjusted by 5 while someone else is changing the same product
+Then the one who saves last is refused with "CONCURRENCY_CONFLICT"
+And the stock of "BOOK" is 15
+```
+
 ### Limits
 
 #### PSA_ADM_STK_EC_001: The largest adjustment is accepted, up and down
@@ -163,6 +172,18 @@ Examples:
   | 2        | PRODUCT_STOCK_TOO_HIGH | 999999999  |
 ```
 
+#### PSA_ADM_STK_EC_003: Units can be taken away from a stock above the highest value
+Validates: BR4, BR9, VR4
+```gherkin
+Given Root is signed in as administrator
+And the products
+  | Sku  | Stock      | Price | Currency |
+  | HUGE | 1000000005 | 1.00  | EUR      |
+When the stock of "HUGE" is adjusted by -1
+Then it succeeds
+And the stock of "HUGE" is 1000000004
+```
+
 ### Field Validation Scenarios
 
 #### PSA_ADM_STK_FV_001: Nothing, or too much at once
@@ -173,10 +194,11 @@ When the stock of "BOOK" is adjusted by <Quantity>
 Then validation fails on "Quantity" with "Quantity must be between -10000 and 10000, and not 0."
 And the stock of "BOOK" is 10
 Examples:
-  | Quantity |
-  | 0        |
-  | 10001    |
-  | -10001   |
+  | Quantity    |
+  | 0           |
+  | 10001       |
+  | -10001      |
+  | -2147483648 |
 ```
 
 ### Not Found Scenarios
@@ -204,7 +226,6 @@ Then the resource is not found
 |---|---|
 | BR1 | The policy sits on the endpoint, so a scenario cannot reach it: an API test must show 403 for a customer, next to an administrator who is allowed. |
 | BR7, BR8 | Behaviour of the web client: component tests must show the action for an administrator only, one request for two quick clicks, and the new stock afterwards. |
-| VR5 | No scenario adjusts and orders at the same moment. The mechanism is pinned on the product aggregate by `PRD_ANY_PRD_BR_001` in [`product-maintenance-specs.md`](product-maintenance-specs.md). |
 
 ## Edge Cases
 - A product can be added with a stock above 1000000000 (`ADD:BR5` sets no upper limit). Units can still be taken away from it, not added.

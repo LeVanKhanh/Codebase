@@ -28,7 +28,7 @@ Confirmed by the requester on 2026-12-26:
 |---|---|---|---|
 | [Specs](specs/plan.md) | `manage-specs-agent` | done | approved at `8d22e71`; 101 live rules read at `067b524` |
 | [Development](development/plan.md) | `development-agent` | not started | |
-| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | not started | |
+| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | in progress: planned and approved, tests not written | 13 scenarios, 9 other automated cases, 1 by hand |
 | Review | `code-review-agent` | not started | |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.
@@ -36,6 +36,7 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 ## You must do
 
 - [x] Approve the text of the specs, with [Q4 and Q5](specs/challenge.md#questions)
+- [x] Approve the scenarios that the [testing plan](testing/plan.md) added: `PSA_ADM_STK_BR_004`, `PSA_ADM_STK_EC_003`, and one row in `PSA_ADM_STK_FV_001`
 
 ## Decisions
 
