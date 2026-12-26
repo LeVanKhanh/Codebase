@@ -46,6 +46,7 @@ dotnet test TpdTemplate.sln
 | `docs/TpdTemplate.Architecture` | How and why it is built this way: start with [ArchitectureDesign](docs/TpdTemplate.Architecture/ArchitectureDesign/README.md) | |
 | `docs/TpdTemplate.Architecture/SolutionProfile` | What an AI agent needs to know about this solution: start with the [solution profile](docs/TpdTemplate.Architecture/SolutionProfile/README.md) | |
 | `docs/TpdTemplate.Specs` | What it must do: start with the [Spec Map](docs/TpdTemplate.Specs/Features/README.md) | |
+| `docs/TpdTemplate.Ideas`, `.Wip`, `.Done` | Features on their way: from idea, through [work in progress](docs/TpdTemplate.Wip/README.md), to finished | |
 
 The complete example to copy is
 [`OrderPlace`](src/TpdTemplate.Application/Features/Orders/Commands/OrderPlace.cs): validation, a refusal with a diagnostic, an external

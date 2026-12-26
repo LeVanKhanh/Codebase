@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Documentation-only project: one folder per feature in progress. No compiled code; start at README.md. -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="**\*.md" Exclude="bin\**;obj\**" />
+  </ItemGroup>
+
+</Project>

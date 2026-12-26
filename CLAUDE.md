@@ -31,6 +31,8 @@ Warnings are errors. A red build runs zero tests, so read the build result befor
 
 - Reach specs through the [Spec Map](docs/TpdTemplate.Specs/Features/README.md). A spec missing from it is invisible to the agents.
 - Approval is read from git, not from the file: a spec is approved when its text is on `origin/main`.
+- A new feature is planned and followed in [`docs/TpdTemplate.Wip/feature-<slug>`](docs/TpdTemplate.Wip/README.md): plans and progress only, the rules go into the
+  specs. Ideas in `docs/TpdTemplate.Ideas` are not decided: never build from them. `docs/TpdTemplate.Done` is history.
 
 ## Agents
 

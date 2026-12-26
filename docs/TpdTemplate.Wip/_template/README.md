@@ -1,0 +1,35 @@
+# Feature: [name]
+
+- **Id:** `feature-<slug>` · **Tracker item:** [id, or none]
+- **From idea:** [file name in TpdTemplate.Ideas, or none]
+- **Started:** [YYYY-MM-DD] · **Outcome:** [in progress | done YYYY-MM-DD | dropped: reason]
+
+## Request
+
+[The requester's own words.]
+
+## Acceptance criteria
+
+- [ ] [Something a person can check.]
+
+**Out of scope:** [what this feature will not do]
+
+## Progress
+
+| Part | Owner | State | Evidence |
+|---|---|---|---|
+| [Specs](specs/plan.md) | `manage-specs-agent` | not started | |
+| [Development](development/plan.md) | `development-agent` | not started | |
+| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | not started | |
+| Review | `code-review-agent` | not started | |
+
+State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.
+
+## You must do
+
+- [ ] [Schema change, setting, permission or decision that needs a person.]
+
+## Decisions
+
+| Date | Decision | By |
+|---|---|---|
