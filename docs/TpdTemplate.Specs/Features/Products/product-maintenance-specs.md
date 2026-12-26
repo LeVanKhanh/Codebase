@@ -209,7 +209,7 @@ Then it is refused with "CONCURRENCY_CONFLICT"
 | BR6 | No scenario here searches or filters by category. The price in force is pinned by `PPS_ADM_PRC_HP_001` in [`product-price-schedule-specs.md`](product-price-schedule-specs.md). |
 | BR8 | Not exercised on the catalogue. The shared paging is pinned by `OLS_CUS_ORD_BR_001` in [`order-queries-specs.md`](../Orders/order-queries-specs.md). |
 | BR10 | No scenario lists the categories. |
-| BR12 | No scenario reads the history of a product. The mechanism is pinned on orders by `OCS_ADM_ORD_HP_001` in [`order-change-status-specs.md`](../Orders/order-change-status-specs.md). |
+| BR12 (partly) | The stock is pinned by `PSA_ADM_STK_HP_001` in [`product-stock-adjust-specs.md`](product-stock-adjust-specs.md). No scenario reads the history of a name, a category or a deletion; the mechanism is also pinned on orders by `OCS_ADM_ORD_HP_001` in [`order-change-status-specs.md`](../Orders/order-change-status-specs.md). |
 | VR1, VR2, VR3 | No scenario updates with an invalid name or category. VR3 is pinned for `ProductAdd` by `PAD_ADM_PRD_FV_002`. |
 | VR7, VR8, VR10 | No scenario adds a category with a missing or too long text; none adds a valid one either (only the API tests do). |
 | BR2 (partly) | No scenario moves a product to another category. |
@@ -227,4 +227,4 @@ Then it is refused with "CONCURRENCY_CONFLICT"
 ### System Integration Points
 - A deleted product still gets its stock back when an order is cancelled (`STATUS:BR5`).
 - An order placed while a product is being deleted cannot slip through: both change the product, so one of them is refused with VR11.
-- There is no endpoint to rename or delete a category, to restore a product or to adjust the stock.
+- There is no endpoint to rename or delete a category, or to restore a product. The stock has its own path: [`product-stock-adjust-specs.md`](product-stock-adjust-specs.md).

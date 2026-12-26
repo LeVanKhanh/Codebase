@@ -80,8 +80,10 @@ git cat-file -e <approved>:$SPEC && git diff --quiet <approved> -- $SPEC && echo
 | 5 | **Schedule a price** · price not applied yet · price change refused | [`product-price-schedule-specs.md`](Products/product-price-schedule-specs.md) — `PRICE:` | BR2 from tomorrow · BR4 one currency · BR5 price in force · VR4 `PRODUCT_PRICE_NOT_FUTURE` · VR5 `PRODUCT_PRICE_DUPLICATE` · VR6 `PRODUCT_PRICE_CURRENCY_CHANGED` | `POST /api/v1/products/{id}/prices` · `ProductPriceSchedule` | [`ProductPriceSchedule.feature`](../../../tests/TpdTemplate.Application.Tests/Features/Products/ProductPriceSchedule.feature) (`PPS_`) |
 | 6 | **Maintain and browse the catalogue, categories** · product missing · can't delete · search and sorting · "changed by someone else" | [`product-maintenance-specs.md`](Products/product-maintenance-specs.md) — `MAINT:` | BR3 soft delete · BR4 pending order blocks · BR7 sorting · BR11 no overwrite · VR4 `PRODUCT_NOT_FOUND` · VR5 `PRODUCT_HAS_PENDING_ORDERS` · VR9 category name taken · VR11 `CONCURRENCY_CONFLICT` | `PUT /api/v1/products/{id}` · `ProductUpdate`<br>`DELETE /api/v1/products/{id}` · `ProductDelete`<br>`GET /api/v1/products/{id}` · `GetProductById`<br>`GET /api/v1/products` · `GetProductsPaged`<br>`POST /api/v1/categories` · `CategoryAdd`<br>`GET /api/v1/categories` · `GetCategories` | [`ProductMaintenance.feature`](../../../tests/TpdTemplate.Application.Tests/Features/Products/ProductMaintenance.feature) (`PUP_`, `PDL_`, `PLS_`, `CAD_`, `PRD_`) |
 | 7 | **Register as a customer** · "register first" · no e-mail in the account · two accounts for one person | [`customer-register-specs.md`](Customers/customer-register-specs.md) — `CUST:` | BR1 identity from the token · BR2 once · BR3 one customer per provider · VR3 `CUSTOMER_EMAIL_MISSING` · VR4 `CUSTOMER_ALREADY_REGISTERED` · VR6 `CUSTOMER_NOT_REGISTERED` | `POST /api/v1/customers/me` · `CustomerRegister`<br>`GET /api/v1/customers/me` · `GetMyCustomer` | [`CustomerRegister.feature`](../../../tests/TpdTemplate.Application.Tests/Features/Customers/CustomerRegister.feature) (`CRG_`, `CGT_`) |
-| 8 | **Sign in** · back on the sign-in page · "Google sign-in could not be loaded" · asked to sign in again | [`sign-in-specs.md`](Auth/sign-in-specs.md) — `SIGNIN:` | BR1 Google only · BR2 back to the wanted page · BR3 never to another site · BR4 one tab, until the token expires · BR5 no development form in production · BR7 the page · VR1 Google blocked · VR2 not connected | none: page `/sign-in` of the web client | none: tests of the web client (`SIN_`), to be created |
-| 9 | **The identity of the shop** · name, welcome text, picture, colours · taking the site over | [`shop-identity-specs.md`](Shop/shop-identity-specs.md) — `SHOP:` | BR2 set in one place · BR3 wood and green on every page · BR4 easy to read · BR6 a picture others may use | none: web client | none: tests of the web client (`SHP_`), to be created |
+| 8 | **Adjust the stock** · goods arrived, broken or counted wrong · "only … in stock" for an administrator | [`product-stock-adjust-specs.md`](Products/product-stock-adjust-specs.md) — `STOCK:` | BR1 admin only · BR2 adds or takes away, never a new total · BR3 never below 0 · BR4 at most 10000 at once · BR5 recorded · VR3 `PRODUCT_ADJUSTMENT_EXCEEDS_STOCK` · VR4 `PRODUCT_STOCK_TOO_HIGH` | `POST /api/v1/products/{id}/stock-adjustments` · `ProductStockAdjust` | [`ProductStockAdjust.feature`](../../../tests/TpdTemplate.Application.Tests/Features/Products/ProductStockAdjust.feature) (`PSA_`) |
+| 9 | **Know who is signed in** · an administrator does not see an action | [`user-current-specs.md`](Users/user-current-specs.md) — `USER:` | BR1 about themselves only · BR2 same answer as the API uses · BR3 no need to be a customer | `GET /api/v1/users/me` · `GetCurrentUser` | [`GetCurrentUser.feature`](../../../tests/TpdTemplate.Application.Tests/Features/Users/GetCurrentUser.feature) (`UGT_`) |
+| 10 | **Sign in** · back on the sign-in page · "Google sign-in could not be loaded" · asked to sign in again | [`sign-in-specs.md`](Auth/sign-in-specs.md) — `SIGNIN:` | BR1 Google only · BR2 back to the wanted page · BR3 never to another site · BR4 one tab, until the token expires · BR5 no development form in production · BR7 the page · VR1 Google blocked · VR2 not connected | none: page `/sign-in` of the web client | none: tests of the web client (`SIN_`), to be created |
+| 11 | **The identity of the shop** · name, welcome text, picture, colours · taking the site over | [`shop-identity-specs.md`](Shop/shop-identity-specs.md) — `SHOP:` | BR2 set in one place · BR3 wood and green on every page · BR4 easy to read · BR6 a picture others may use | none: web client | none: tests of the web client (`SHP_`), to be created |
 
 No feature has a `general.md` yet: the slices share too little to need one.
 
@@ -97,7 +99,7 @@ Behaviour that exists in the code and has no spec of its own:
 
 ### Known gaps
 
-- **Every rule is `[inferred-from-code]`, except those of `SHOP:` and most of `SIGNIN:`.** The others describe the example implementation; no PO has confirmed them.
+- **Every rule is `[inferred-from-code]`, except those of `STOCK:`, `USER:` and `SHOP:`, and most of `SIGNIN:`.** The others describe the example implementation; no PO has confirmed them.
 - Each spec lists its own gaps under *Rules without a scenario*.
 - **Layout exception:** `product-maintenance-specs.md` groups three writes (update, delete, add a category) and three reads, because
   they share one `.feature`. The rule is one slice per write: split it when one of them grows.
@@ -116,6 +118,8 @@ graph LR
     PRICE["PRICE: schedule a price"]
     MAINT["MAINT: maintain and browse"]
     CUST["CUST: register"]
+    STOCK["STOCK: adjust the stock"]
+    USER["USER: who is signed in"]
     SIGNIN["SIGNIN: sign in"]
     SHOP["SHOP: identity of the shop"]
     FX[("Exchange rates and currencies")]
@@ -133,6 +137,12 @@ graph LR
     MAINT --> PRICE
     MAINT --> PLACE
     CUST -.-> IDENTITY
+    STOCK ==> PLACE
+    STOCK ==> STATUS
+    STOCK --> ADD
+    STOCK --> MAINT
+    STOCK --> USER
+    USER -.-> IDENTITY
     SIGNIN --> SHOP
     SIGNIN -.-> IDENTITY
 ```

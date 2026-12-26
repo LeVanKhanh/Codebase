@@ -125,6 +125,17 @@ public class ScenarioContextBase : IDisposable
         static IUnitOfWork UnitOfWorkOf(AsyncServiceScope scope) => scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
     });
 
+    /// <summary>Someone loads the product, <paramref name="meanwhile"/> saves its own change of it, then the first one saves.</summary>
+    public Task ChangeStockWhile(string sku, Func<Task> meanwhile) => Catch(async () =>
+    {
+        await using AsyncServiceScope scope = _serviceProvider.CreateAsyncScope();
+        IUnitOfWork unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+        Product product = await unitOfWork.Product.Entities.SingleAsync(p => p.Sku == sku);
+        await meanwhile();
+        product.Restock(1);
+        await unitOfWork.SaveChangesAsync(CancellationToken.None);
+    });
+
     public void Dispose()
     {
         _serviceProvider.Dispose();

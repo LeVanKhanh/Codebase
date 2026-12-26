@@ -47,8 +47,14 @@ public sealed class ProductsController(IMediator mediator) : ControllerBase
         return NoContent();
     }
 
+    [HttpPost("{id:int}/stock-adjustments"), Authorize(Policy = Policies.Admin)]
+    public Task<ProductStockAdjust.Result> AdjustStock(int id, StockAdjustmentBody body, CancellationToken cancellationToken) =>
+        mediator.Send(new ProductStockAdjust.Command(id, body.Quantity), cancellationToken);
+
     /// <summary>The id comes from the route only: a body type without it leaves no second value to disagree.</summary>
     public sealed record UpdateBody(string Name, int CategoryId);
 
     public sealed record PriceBody(decimal Price, string Currency, DateOnly EffectiveFrom);
+
+    public sealed record StockAdjustmentBody(int Quantity);
 }

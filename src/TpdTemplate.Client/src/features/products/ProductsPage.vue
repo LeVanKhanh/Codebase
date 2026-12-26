@@ -4,7 +4,9 @@ import { watchDebounced } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useCartStore } from '@/features/cart/cart'
+import { useCurrentUser } from '@/features/users/queries'
 import ErrorAlert from '@/shared/ui/ErrorAlert.vue'
+import AdjustStockModal from './AdjustStockModal.vue'
 import { PRODUCTS_PER_PAGE, type Product, type ProductFilters } from './api'
 import { parseFilters } from './filters'
 import ProductTable from './ProductTable.vue'
@@ -19,8 +21,9 @@ const cart = useCartStore()
 
 // The URL owns the filters, so a filtered list can be shared, reloaded and reached with the Back button.
 const filters = computed(() => parseFilters(route.query))
-const { data, error, isFetching, refetch } = useProducts(filters)
+const { data, error, isFetching, fetchStatus, refetch } = useProducts(filters)
 const { data: categories } = useCategories()
+const { data: currentUser } = useCurrentUser()
 
 function applyFilters(change: Partial<ProductFilters>): void {
   // Any other change starts again from the first page.
@@ -47,6 +50,20 @@ function addToCart(product: Product): void {
   cart.add(product)
   toast.add({ title: `${product.name} added to the cart`, color: 'success', icon: 'i-lucide-check' })
 }
+
+const adjusting = ref<Product>()
+// Paused, without a connection, is not idle either: the stock on screen may be old.
+const isStockLoading = computed(() => fetchStatus.value !== 'idle')
+const currentStock = computed(() =>
+  isStockLoading.value || error.value
+    ? undefined
+    : data.value?.items.find((product) => product.productId === adjusting.value?.productId)?.stockQuantity,
+)
+
+function onAdjusted(product: Product, stockQuantity: number): void {
+  adjusting.value = undefined
+  toast.add({ title: `${product.name}: ${stockQuantity} in stock`, color: 'success', icon: 'i-lucide-check' })
+}
 </script>
 
 <template>
@@ -66,7 +83,7 @@ function addToCart(product: Product): void {
 
     <ErrorAlert v-if="error" :error="error" @retry="refetch()" />
     <template v-else>
-      <ProductTable :products="data?.items ?? []" :loading="isFetching" @add="addToCart" />
+      <ProductTable :products="data?.items ?? []" :loading="isFetching" :can-adjust="currentUser?.isAdmin" @add="addToCart" @adjust="adjusting = $event" />
       <UPagination
         v-if="data && data.totalPages > 1"
         :page="filters.page"
@@ -75,5 +92,16 @@ function addToCart(product: Product): void {
         @update:page="applyFilters({ page: $event })"
       />
     </template>
+
+    <!-- Outside the list, so that it stays open when reading the stock again fails. -->
+    <AdjustStockModal
+      v-if="adjusting"
+      :product="adjusting"
+      :stock="currentStock"
+      :loading-stock="isStockLoading"
+      @close="adjusting = undefined"
+      @adjusted="onAdjusted(adjusting, $event)"
+      @reload-stock="refetch()"
+    />
   </section>
 </template>
