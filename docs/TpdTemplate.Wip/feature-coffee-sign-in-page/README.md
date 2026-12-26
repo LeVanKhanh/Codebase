@@ -37,8 +37,8 @@ Confirmed by the requester on 2026-12-26: "Đồng ý, bắt đầu".
 | Part | Owner | State | Evidence |
 |---|---|---|---|
 | [Specs](specs/plan.md) | `manage-specs-agent` | done | `a219f22` |
-| [Development](development/plan.md) | `development-agent` | not started | |
-| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | not started | |
+| [Development](development/plan.md) | `development-agent` | done | `5852ea0`; lint, type check and build green, 2026-12-26 |
+| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | in progress | 64 unit and 9 browser tests green, 2026-12-26; two checks by hand open |
 | Review | `code-review-agent` | not started | |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.
@@ -46,7 +46,7 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 ## You must do
 
 - [x] Answer Q1 to Q3 in [challenge.md](specs/challenge.md) and approve the specs.
-- [ ] Provide a coffee picture, tall, at least about 1000 × 1300, that others may reuse: your own, or CC0. Until then the page has a stand-in.
+- [x] Provide a coffee picture, tall, at least about 1000 × 1300, that others may reuse: your own, or CC0. Given on 2026-12-26: own design, 1100 × 1429.
 
 ## Decisions
 
