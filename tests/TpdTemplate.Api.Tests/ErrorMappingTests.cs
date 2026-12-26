@@ -47,6 +47,31 @@ public sealed class ErrorMappingTests(ApiFactory factory) : IClassFixture<ApiFac
         (await admin.PatchAsJsonAsync("/api/v1/orders/status", new { orderIds, status = "Confirmed" })).StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
     }
 
+    [Fact]
+    public async Task A_stock_adjustment_over_http()
+    {
+        HttpClient admin = factory.CreateClientWith(TestTokens.Local("root", isAdmin: true));
+        int categoryId = (await Body(await admin.PostAsJsonAsync("/api/v1/categories", new { name = "Stock" }))).GetProperty("categoryId").GetInt32();
+        int productId = (await Body(await admin.PostAsJsonAsync("/api/v1/products",
+            new { sku = "STOCK", name = "Stock", categoryId, stockQuantity = 3, price = 10, currency = "EUR" }))).GetProperty("productId").GetInt32();
+        string url = $"/api/v1/products/{productId}/stock-adjustments";
+
+        HttpResponseMessage adjusted = await admin.PostAsJsonAsync(url, new { quantity = 5 });
+        adjusted.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await Body(adjusted)).GetProperty("stockQuantity").GetInt32().Should().Be(8);
+
+        HttpResponseMessage refused = await admin.PostAsJsonAsync(url, new { quantity = -9 });
+        refused.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+        JsonElement body = await Body(refused);
+        body.GetProperty("errorCode").GetString().Should().Be("PRODUCT_ADJUSTMENT_EXCEEDS_STOCK");
+        JsonElement diagnostic = body.GetProperty("diagnostic");
+        diagnostic.GetProperty("kind").GetString().Should().Be("AdjustmentExceedsStock");
+        diagnostic.GetProperty("data").GetProperty("productId").GetInt32().Should().Be(productId);
+        diagnostic.GetProperty("data").GetProperty("sku").GetString().Should().Be("STOCK");
+        diagnostic.GetProperty("data").GetProperty("adjustment").GetInt32().Should().Be(-9);
+        diagnostic.GetProperty("data").GetProperty("availableQuantity").GetInt32().Should().Be(8);
+    }
+
     private static Task<HttpResponseMessage> Order(HttpClient client, int productId, int quantity) =>
         client.PostAsJsonAsync("/api/v1/orders", new { currency = "EUR", lines = new[] { new { productId, quantity } } });
 

@@ -3,8 +3,13 @@ import type { TableColumn } from '@nuxt/ui'
 import { formatMoney } from '@/shared/format'
 import type { Product } from './api'
 
-defineProps<{ products: Product[]; loading?: boolean }>()
-const emit = defineEmits<{ add: [product: Product] }>()
+defineProps<{
+  products: Product[]
+  loading?: boolean
+  /** Offers the administrator's action on the stock. */
+  canAdjust?: boolean
+}>()
+const emit = defineEmits<{ add: [product: Product]; adjust: [product: Product] }>()
 
 const columns: TableColumn<Product>[] = [
   { accessorKey: 'name', header: 'Product' },
@@ -36,7 +41,18 @@ const canOrder = (product: Product) => product.stockQuantity > 0 && product.curr
       <template v-else>{{ row.original.stockQuantity }}</template>
     </template>
     <template #actions-cell="{ row }">
-      <div class="flex justify-end">
+      <div class="flex flex-col items-end gap-2 sm:flex-row sm:justify-end">
+        <UButton
+          v-if="canAdjust"
+          icon="i-lucide-package-plus"
+          size="sm"
+          color="neutral"
+          variant="soft"
+          :aria-label="`Adjust the stock of ${row.original.name}`"
+          @click="emit('adjust', row.original)"
+        >
+          <span class="hidden sm:inline">Adjust</span>
+        </UButton>
         <UButton
           icon="i-lucide-plus"
           size="sm"

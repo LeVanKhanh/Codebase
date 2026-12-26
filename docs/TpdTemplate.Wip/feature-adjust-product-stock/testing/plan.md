@@ -11,19 +11,19 @@ says how each one is proven.
 
 | Scenario id | Title | Validates | Proven by | State |
 |---|---|---|---|---|
-| `PSA_ADM_STK_HP_001` | Units are added or taken away, and the change is recorded | `STOCK:BR2`, `BR5` | automated | planned |
-| `PSA_ADM_STK_BR_001` | The stock never goes below zero | `STOCK:BR3`, `VR3` | automated | planned |
-| `PSA_ADM_STK_BR_002` | Units sold in the meantime stay sold | `STOCK:BR2` | automated | planned |
-| `PSA_ADM_STK_BR_003` | The refusal carries the numbers | `STOCK:VR3` | automated | planned |
-| `PSA_ADM_STK_BR_004` (new) | An adjustment and another change at the same moment | `STOCK:VR5` | automated | planned |
-| `PSA_ADM_STK_EC_001` | The largest adjustment is accepted, up and down | `STOCK:BR4`, `VR1` | automated | planned |
-| `PSA_ADM_STK_EC_002` | The stock has a highest value | `STOCK:BR9`, `VR4` | automated | planned |
-| `PSA_ADM_STK_EC_003` (new) | Units can be taken away from a stock above it | `STOCK:BR4`, `BR9`, `VR4` | automated | planned |
-| `PSA_ADM_STK_FV_001` (one row added) | Nothing, or too much at once | `STOCK:BR4`, `VR1` | automated | planned |
-| `PSA_ADM_STK_NF_001` | An unknown product cannot be adjusted | `STOCK:VR2` | automated | planned |
-| `PSA_ADM_STK_NF_002` | A deleted product cannot be adjusted | `STOCK:BR6`, `VR2` | automated | planned |
-| `UGT_ADM_USR_HP_001` | An administrator who is not a customer is recognised | `USER:BR1`, `BR3` | automated | planned |
-| `UGT_ANY_USR_HP_001` | Anyone else is not an administrator | `USER:BR1` | automated | planned |
+| `PSA_ADM_STK_HP_001` | Units are added or taken away, and the change is recorded | `STOCK:BR2`, `BR5` | automated | green |
+| `PSA_ADM_STK_BR_001` | The stock never goes below zero | `STOCK:BR3`, `VR3` | automated | green |
+| `PSA_ADM_STK_BR_002` | Units sold in the meantime stay sold | `STOCK:BR2` | automated | green |
+| `PSA_ADM_STK_BR_003` | The refusal carries the numbers | `STOCK:VR3` | automated | green |
+| `PSA_ADM_STK_BR_004` (new) | An adjustment and another change at the same moment | `STOCK:VR5` | automated | green |
+| `PSA_ADM_STK_EC_001` | The largest adjustment is accepted, up and down | `STOCK:BR4`, `VR1` | automated | green |
+| `PSA_ADM_STK_EC_002` | The stock has a highest value | `STOCK:BR9`, `VR4` | automated | green |
+| `PSA_ADM_STK_EC_003` (new) | Units can be taken away from a stock above it | `STOCK:BR4`, `BR9`, `VR4` | automated | green |
+| `PSA_ADM_STK_FV_001` (one row added) | Nothing, or too much at once | `STOCK:BR4`, `VR1` | automated | green |
+| `PSA_ADM_STK_NF_001` | An unknown product cannot be adjusted | `STOCK:VR2` | automated | green |
+| `PSA_ADM_STK_NF_002` | A deleted product cannot be adjusted | `STOCK:BR6`, `VR2` | automated | green |
+| `UGT_ADM_USR_HP_001` | An administrator who is not a customer is recognised | `USER:BR1`, `BR3` | automated | green |
+| `UGT_ANY_USR_HP_001` | Anyone else is not an administrator | `USER:BR1` | automated | green |
 
 ### Rules a scenario cannot reach
 
@@ -31,15 +31,15 @@ The ids below exist in this plan only. They are not scenario ids and never becom
 
 | Case | What must be shown | Validates | Proven by | State |
 |---|---|---|---|---|
-| A1 | `POST /api/v1/products/{id}/stock-adjustments` answers 403 to a customer: one more row in `AuthenticationTests.Administration_is_closed_to_everybody_else` | `STOCK:BR1` | API | planned |
-| A2 | The same call answers 200 to an administrator, with the new `stockQuantity`. Taking away too much answers 422 with the code and the diagnostic | `STOCK:BR1`, `VR3` | API | planned |
-| A3 | For an administrator's token `GET /api/v1/users/me` says `isAdmin: true` and an administrator endpoint accepts it; for a customer's token it says `false` and the same endpoint answers 403. Without a token: 401 | `USER:BR2` | API | planned |
-| W1 | The action is there for an administrator, and absent for anyone else, while the answer is not known yet, and when asking fails | `STOCK:BR7` | web component | planned |
-| W2 | Two quick clicks send one request; the action is locked until the answer arrives | `STOCK:BR8` | web component | planned |
-| W3 | After a success the new stock is shown | `STOCK:BR8` | web component | planned |
-| W4 | A refusal is shown: the message for `Quantity` on its field, the one for too few units in the form. The stock shown does not change | shows `STOCK:VR1`, `VR3` | web component | planned |
-| W5 | The connection fails: nothing is sent again, the user is told that the adjustment may have been saved, and the current stock is loaded | `STOCK:BR8` | web component | planned |
-| W6 | An administrator adds 5 units in the product list, sees the new stock, and takes them away again, so the test can run twice on one database | first acceptance criterion | web journey, `e2e/` | planned |
+| A1 | `POST /api/v1/products/{id}/stock-adjustments` answers 403 to a customer: one more row in `AuthenticationTests.Administration_is_closed_to_everybody_else` | `STOCK:BR1` | API | green |
+| A2 | The same call answers 200 to an administrator, with the new `stockQuantity`. Taking away too much answers 422 with the code and the diagnostic | `STOCK:BR1`, `VR3` | API | green |
+| A3 | For an administrator's token `GET /api/v1/users/me` says `isAdmin: true` and an administrator endpoint accepts it; for a customer's token it says `false` and the same endpoint answers 403. Without a token: 401 | `USER:BR2` | API | green |
+| W1 | The action is there for an administrator, and absent for anyone else, while the answer is not known yet, and when asking fails | `STOCK:BR7` | web component | green |
+| W2 | Two quick clicks send one request; the action is locked until the answer arrives | `STOCK:BR8` | web component | green |
+| W3 | After a success the new stock is shown | `STOCK:BR8` | web component | green |
+| W4 | A refusal is shown: the message for `Quantity` on its field, the one for too few units in the form. The stock shown does not change | shows `STOCK:VR1`, `VR3` | web component | green |
+| W5 | The connection fails: nothing is sent again, the user is told that the adjustment may have been saved, and the current stock is loaded | `STOCK:BR8` | web component | green |
+| W6 | An administrator adds 5 units in the product list, sees the new stock, and takes them away again, so the test can run twice on one database | first acceptance criterion | web journey, `e2e/stock.spec.ts` | green |
 | M1 | The action works with the keyboard only, and at phone width | conventions of the web client | by hand | planned |
 
 ### Must stay green
@@ -76,9 +76,23 @@ The feature moves the same stock as orders do: `OrderPlace.feature`, `OrdersChan
 - [x] Every rule in scope has a case above or a named gap
 - [x] The Scenario Matrix in the spec is complete
 - [x] The requester approved the two new scenarios and the added row
-- [ ] Automated tests written and green
+- [x] Automated tests written and green
 - [ ] Live or manual checks done
 
 ## Result
 
-Nothing has run yet: the code does not exist.
+Automated tests, 2026-12-26, on the working tree of `feature/adjust-product-stock`:
+
+| Run | Result |
+|---|---|
+| `dotnet test`, `TpdTemplate.Application.Tests` | 83 passed, 20 of them new: 13 scenarios with their rows |
+| `dotnet test`, `TpdTemplate.Api.Tests` | 60 passed, 5 of them new: A1, A2, A3 |
+| `npm test` | 39 passed, 10 of them new: W1 to W5, in `ProductsPage.test.ts` |
+| `npm run e2e`, in the installed Edge, on `TpdTemplate_E2E` | 4 passed, 1 of them new: W6 |
+| `npm run lint`, `npm run build` | clean |
+
+**The tests can fail.** In a throwaway copy, the product was broken on purpose: 19 ways in the back end, 12 in the web client. Each one turned the test it was
+aimed at red, and every new scenario was red at least once. W6 was not checked this way.
+
+**Not proven by these tests:** SQL Server itself (the scenarios run on SQLite; the simultaneous adjustments were tried by hand on SQL Server, see the
+[development plan](../development/plan.md)), a real Google sign-in, and M1, which `testing-agent` records.

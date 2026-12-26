@@ -8,6 +8,9 @@ public sealed class Product : AggregateRoot, ITrackingHistoryEntity
     public const int SkuMaxLength = 32;
     public const int NameMaxLength = 128;
 
+    /// <summary>Far below the largest int, so that a cancelled order can always give its units back.</summary>
+    public const int MaxAdjustedStock = 1_000_000_000;
+
     private readonly List<ProductPrice> _prices = [];
 
     private Product() { }     // EF Core
@@ -73,6 +76,20 @@ public sealed class Product : AggregateRoot, ITrackingHistoryEntity
         EnsurePositive(quantity);
         StockQuantity += quantity;
         MarkChanged();
+    }
+
+    /// <summary>Adds units, or takes them away when negative. Never sets a total: units ordered in the meantime still count.</summary>
+    public void AdjustStock(int quantity)
+    {
+        if (quantity < 0)
+        {
+            ReserveStock(-quantity);
+            return;
+        }
+
+        if (quantity > MaxAdjustedStock - StockQuantity)
+            throw new DomainException("PRODUCT_STOCK_TOO_HIGH", $"The stock of {Sku} would become too high.");
+        Restock(quantity);
     }
 
     /// <summary>The past is read-only: a price in force is never edited, a new version is scheduled after today.</summary>

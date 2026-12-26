@@ -27,9 +27,9 @@ Confirmed by the requester on 2026-12-26:
 | Part | Owner | State | Evidence |
 |---|---|---|---|
 | [Specs](specs/plan.md) | `manage-specs-agent` | done | approved at `267cd16`; 101 live rules read at `067b524` |
-| [Development](development/plan.md) | `development-agent` | not started | |
-| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | in progress: planned and approved, tests not written | 13 scenarios, 9 other automated cases, 1 by hand |
-| Review | `code-review-agent` | not started | |
+| [Development](development/plan.md) | `development-agent` | done, waiting for review | API and web client; build and all tests green |
+| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | automated tests green; M1 by hand to record | 13 scenarios, 9 other automated cases, 1 by hand |
+| Review | `code-review-agent` | not done | merged into `main` without it, on the requester's word |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.
 
@@ -46,3 +46,4 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 | 2026-12-26 | An adjustment adds or takes away units; it does not set a new total | requester |
 | 2026-12-26 | No reason is asked; at most 10000 units at once; the web client locks the action while it sends | requester |
 | 2026-12-26 | An adjustment of 0 is refused; adding units stops at 1000000000 | requester |
+| 2026-12-26 | Merge into `main` before the review | requester |
