@@ -1,63 +1,53 @@
 <script setup lang="ts">
-import type { FormSubmitEvent } from '@nuxt/ui'
-import { useMutation } from '@tanstack/vue-query'
-import { reactive } from 'vue'
+import { defineAsyncComponent } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { z } from 'zod'
-import ErrorAlert from '@/shared/ui/ErrorAlert.vue'
-import { issueDevelopmentToken } from './api'
+import { shop } from '@/shared/shop/shop'
 import GoogleSignInButton from './GoogleSignInButton.vue'
 import { useSessionStore } from './session'
+import { wantedPage } from './wantedPage'
 
-const schema = z.object({
-  email: z.email('Enter a valid e-mail address.'),
-  name: z.string().trim().min(1, 'Enter a name.'),
-  isAdmin: z.boolean(),
-})
-
-// The development form is removed from a production build.
-const isDevelopment = import.meta.env.DEV
+// Imported on this condition, so that a production build does not contain the form at all.
+const DevelopmentSignInForm = import.meta.env.DEV
+  ? defineAsyncComponent(() => import('./DevelopmentSignInForm.vue'))
+  : undefined
 const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
 
 const route = useRoute()
 const router = useRouter()
 const session = useSessionStore()
 
-const state = reactive({ email: 'user@example.com', name: 'Test User', isAdmin: false })
-const { mutate, error, isPending } = useMutation({
-  mutationFn: issueDevelopmentToken,
-  onSuccess: ({ accessToken }) => completeSignIn(accessToken),
-})
-
 function completeSignIn(token: string) {
   session.signIn(token)
-  // router.push only navigates inside the app, so a crafted ?redirect= cannot lead to another site.
-  return router.push(typeof route.query.redirect === 'string' ? route.query.redirect : '/')
+  return router.push(wantedPage(route))
 }
-
-const onSubmit = (event: FormSubmitEvent<z.output<typeof schema>>) => mutate(event.data)
 </script>
 
 <template>
-  <UCard class="mx-auto mt-12 max-w-sm">
-    <template #header>
-      <h1 class="text-lg font-semibold text-highlighted">Sign in</h1>
-    </template>
+  <main class="grid min-h-dvh place-items-center bg-[color-mix(in_oklab,var(--shop-background)_85%,var(--ui-primary))] p-2 sm:p-6">
+    <div
+      class="relative grid w-full max-w-6xl gap-2 rounded-3xl bg-linear-to-br from-(--shop-background) to-(--shop-background-end) p-2 shadow-xl sm:p-3 lg:min-h-160 lg:grid-cols-2"
+    >
+      <!-- Decoration: it says nothing that the text does not say. -->
+      <div class="relative h-40 overflow-hidden rounded-2xl bg-primary/20 sm:h-56 lg:order-last lg:h-auto">
+        <img :src="shop.picture" alt="" class="absolute inset-0 size-full object-cover" />
+      </div>
+      <UColorModeButton class="absolute top-4 right-4 z-10 rounded-full bg-default sm:top-6 sm:right-6" />
 
-    <GoogleSignInButton v-if="googleClientId" :client-id="googleClientId" @signed-in="completeSignIn" />
-    <USeparator v-if="googleClientId && isDevelopment" label="or" class="my-4" />
-    <UForm v-if="isDevelopment" :schema="schema" :state="state" class="space-y-4" @submit="onSubmit">
-      <p class="text-sm text-muted">Development only: the API signs a token for any identity you enter.</p>
-      <ErrorAlert v-if="error" :error="error" />
-      <UFormField label="E-mail" name="email" required>
-        <UInput v-model="state.email" type="email" class="w-full" />
-      </UFormField>
-      <UFormField label="Name" name="name" required>
-        <UInput v-model="state.name" class="w-full" />
-      </UFormField>
-      <UCheckbox v-model="state.isAdmin" label="Administrator" />
-      <UButton type="submit" block :loading="isPending">Sign in</UButton>
-    </UForm>
-    <p v-else-if="!googleClientId" class="text-muted">No sign-in provider is configured yet.</p>
-  </UCard>
+      <div class="flex flex-col gap-4 px-2 py-3 sm:gap-6 sm:px-6 sm:py-4">
+        <p class="max-w-full self-start rounded-full border border-accented px-4 py-1.5 wrap-anywhere text-highlighted">{{ shop.name }}</p>
+
+        <div class="m-auto w-full max-w-xs space-y-6 pb-4 lg:pb-14">
+          <div class="space-y-2 text-center">
+            <h1 class="text-3xl font-semibold text-highlighted">Sign in</h1>
+            <p class="text-balance text-toned">{{ shop.welcomeText }}</p>
+          </div>
+
+          <GoogleSignInButton v-if="googleClientId" :client-id="googleClientId" @signed-in="completeSignIn" />
+          <USeparator v-if="googleClientId && DevelopmentSignInForm" label="or" />
+          <DevelopmentSignInForm v-if="DevelopmentSignInForm" @signed-in="completeSignIn" />
+          <p v-else-if="!googleClientId" class="text-center text-toned">No sign-in provider is configured yet.</p>
+        </div>
+      </div>
+    </div>
+  </main>
 </template>

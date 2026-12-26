@@ -1,0 +1,43 @@
+/* The colours of the shop. How to replace them: README.md in this folder. */
+@theme static {
+  /* Primary: the main action of a page. */
+  --color-shop-primary-500: #7a4a2b; /* light mode, with white text on it */
+  --color-shop-primary-400: #d2a679; /* dark mode, with dark text on it */
+
+  /* Secondary: links and small accents. */
+  --color-shop-secondary-500: #3f6b3a; /* light mode */
+  --color-shop-secondary-400: #8fbf85; /* dark mode */
+}
+
+/* The background of the sign-in page: a gradient between two colours. */
+:root {
+  --shop-background: #f6eee3;
+  --shop-background-end: #dfe8d3;
+}
+.dark {
+  --shop-background: #1f140d;
+  --shop-background-end: #1c2417;
+}
+
+/* Nothing to change below: Nuxt UI wants eleven shades of a colour, and these follow from the ones above. */
+@theme static {
+  --color-shop-primary-50: color-mix(in oklab, var(--color-shop-primary-400) 12%, white);
+  --color-shop-primary-100: color-mix(in oklab, var(--color-shop-primary-400) 25%, white);
+  --color-shop-primary-200: color-mix(in oklab, var(--color-shop-primary-400) 50%, white);
+  --color-shop-primary-300: color-mix(in oklab, var(--color-shop-primary-400) 75%, white);
+  --color-shop-primary-600: color-mix(in oklab, var(--color-shop-primary-500) 85%, black);
+  --color-shop-primary-700: color-mix(in oklab, var(--color-shop-primary-500) 70%, black);
+  --color-shop-primary-800: color-mix(in oklab, var(--color-shop-primary-500) 55%, black);
+  --color-shop-primary-900: color-mix(in oklab, var(--color-shop-primary-500) 40%, black);
+  --color-shop-primary-950: color-mix(in oklab, var(--color-shop-primary-500) 25%, black);
+
+  --color-shop-secondary-50: color-mix(in oklab, var(--color-shop-secondary-400) 12%, white);
+  --color-shop-secondary-100: color-mix(in oklab, var(--color-shop-secondary-400) 25%, white);
+  --color-shop-secondary-200: color-mix(in oklab, var(--color-shop-secondary-400) 50%, white);
+  --color-shop-secondary-300: color-mix(in oklab, var(--color-shop-secondary-400) 75%, white);
+  --color-shop-secondary-600: color-mix(in oklab, var(--color-shop-secondary-500) 85%, black);
+  --color-shop-secondary-700: color-mix(in oklab, var(--color-shop-secondary-500) 70%, black);
+  --color-shop-secondary-800: color-mix(in oklab, var(--color-shop-secondary-500) 55%, black);
+  --color-shop-secondary-900: color-mix(in oklab, var(--color-shop-secondary-500) 40%, black);
+  --color-shop-secondary-950: color-mix(in oklab, var(--color-shop-secondary-500) 25%, black);
+}

@@ -1,11 +1,15 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { useSessionStore } from '@/features/auth/session'
+import { wantedPage } from '@/features/auth/wantedPage'
+import { shop } from '@/shared/shop/shop'
 
 declare module 'vue-router' {
   interface RouteMeta {
     title: string
     /** Like the API: a route that says nothing requires a signed-in user. */
     allowAnonymous?: boolean
+    /** The page fills the window and brings its own frame: no header, no menu. */
+    fullPage?: boolean
   }
 }
 
@@ -16,7 +20,7 @@ const routes: RouteRecordRaw[] = [
     path: '/sign-in',
     name: 'sign-in',
     component: () => import('@/features/auth/SignInPage.vue'),
-    meta: { title: 'Sign in', allowAnonymous: true },
+    meta: { title: 'Sign in', allowAnonymous: true, fullPage: true },
   },
   {
     path: '/products',
@@ -55,11 +59,14 @@ export function createAppRouter(history = createWebHistory(import.meta.env.BASE_
   const router = createRouter({ history, routes })
 
   router.beforeEach((to) => {
-    if (to.meta.allowAnonymous || useSessionStore().getAccessToken()) return true
+    const isSignedIn = useSessionStore().getAccessToken() !== undefined
+    // The sign-in page has no menu, so it would be a dead end for somebody who is already signed in.
+    if (to.name === 'sign-in' && isSignedIn) return wantedPage(to)
+    if (to.meta.allowAnonymous || isSignedIn) return true
     return { name: 'sign-in', query: { redirect: to.fullPath } }
   })
   router.afterEach((to) => {
-    document.title = `${to.meta.title} · TpdTemplate`
+    document.title = `${to.meta.title} · ${shop.name}`
   })
   return router
 }

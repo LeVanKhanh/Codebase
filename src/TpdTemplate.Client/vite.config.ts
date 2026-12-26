@@ -1,21 +1,42 @@
 import { fileURLToPath } from 'node:url'
 import ui from '@nuxt/ui/vite'
 import vue from '@vitejs/plugin-vue'
+import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
+import { shop } from './src/shared/shop/shop.ts'
 
 // The browser only talks to Vite, which forwards these paths to the API: no CORS set-up in development.
 const target = process.env.API_PROXY_TARGET ?? 'https://localhost:7180'
 // The ASP.NET Core development certificate is self-signed.
 const proxy = Object.fromEntries(['/api', '/dev/token'].map((path) => [path, { target, secure: false }]))
 
+// The tab shows the name of the shop from the start, before the router adds the title of the page.
+const shopTitle: Plugin = {
+  name: 'shop-title',
+  transformIndexHtml: () => [
+    { tag: 'title', children: shop.name.replaceAll('&', '&amp;').replaceAll('<', '&lt;'), injectTo: 'head' },
+  ],
+}
+
 export default defineConfig({
   plugins: [
     vue(),
+    shopTitle,
     ui({
       // Components are registered on use; functions are imported explicitly, so a reader sees where they come from.
       autoImport: false,
       // Icons used in the source go into the bundle instead of being fetched from a public service at runtime.
       icon: { clientBundle: { scan: true } },
+      ui: {
+        // Defined in src/shared/shop/colors.css.
+        colors: { primary: 'shop-primary', secondary: 'shop-secondary' },
+        // The standard hover shade (75 %) makes the text on the button hard to read.
+        button: {
+          compoundVariants: [
+            { color: 'primary', variant: 'solid', class: 'hover:bg-primary/90 active:bg-primary/90' },
+          ],
+        },
+      },
     }),
   ],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },

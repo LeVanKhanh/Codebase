@@ -89,6 +89,7 @@ function onAdjusted(product: Product, stockQuantity: number): void {
         :page="filters.page"
         :total="data.totalItems"
         :items-per-page="PRODUCTS_PER_PAGE"
+        active-color="secondary"
         @update:page="applyFilters({ page: $event })"
       />
     </template>

@@ -35,7 +35,7 @@ const columns: TableColumn<OrderSummary>[] = [
     <template v-else>
       <UTable :data="data?.items ?? []" :columns="columns" :loading="isFetching" empty="You have no orders yet.">
         <template #number-cell="{ row }">
-          <ULink :to="{ name: 'order', params: { id: row.original.orderId } }" class="font-medium text-primary">
+          <ULink :to="{ name: 'order', params: { id: row.original.orderId } }" class="font-medium text-secondary">
             {{ row.original.number ?? `#${row.original.orderId}` }}
           </ULink>
         </template>
@@ -48,6 +48,7 @@ const columns: TableColumn<OrderSummary>[] = [
         v-model:page="page"
         :total="data.totalItems"
         :items-per-page="ORDERS_PER_PAGE"
+        active-color="secondary"
       />
     </template>
   </section>

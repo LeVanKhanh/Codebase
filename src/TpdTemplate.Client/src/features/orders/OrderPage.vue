@@ -13,7 +13,7 @@ const { mutate: cancel, error: cancelError, isPending: isCancelling } = useCance
 
 <template>
   <section class="space-y-6">
-    <UButton to="/orders" icon="i-lucide-arrow-left" color="neutral" variant="link" class="px-0">My orders</UButton>
+    <UButton to="/orders" icon="i-lucide-arrow-left" color="secondary" variant="link" class="px-0">My orders</UButton>
 
     <ErrorAlert v-if="error" :error="error" @retry="refetch()" />
     <USkeleton v-else-if="!order" class="h-40" />
