@@ -11,6 +11,10 @@ export default defineConfig({
   retries: isCi ? 1 : 0,
   // Each test signs in as its own user, so they can share one database.
   fullyParallel: true,
+  // One browser at a time: it shares the computer with the Vite dev server, the API and SQL Server.
+  // With two on 4 cores the page froze for up to 15 seconds, and the longest test ran out of time.
+  // On a stronger computer: npm run e2e -- --workers=2
+  workers: 1,
   reporter: isCi ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: CLIENT_URL, trace: 'retain-on-failure' },
   // PLAYWRIGHT_CHANNEL=msedge or chrome uses an installed browser instead of the downloaded one.
