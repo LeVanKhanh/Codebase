@@ -25,7 +25,7 @@ function completeSignIn(token: string) {
 <template>
   <main class="grid min-h-dvh place-items-center bg-[color-mix(in_oklab,var(--shop-background)_85%,var(--ui-primary))] p-2 sm:p-6">
     <div
-      class="relative grid w-full max-w-6xl gap-2 rounded-3xl bg-linear-to-br from-(--shop-background) to-(--shop-background-end) p-2 shadow-xl sm:p-3 lg:min-h-160 lg:grid-cols-2"
+      class="relative grid w-full max-w-6xl gap-2 rounded-3xl bg-linear-to-br from-(--shop-background) to-(--shop-background-end) p-2 shadow-xl sm:p-3 lg:min-h-[min(40rem,100dvh-3rem)] lg:grid-cols-2"
     >
       <!-- Decoration: it says nothing that the text does not say. -->
       <div class="relative h-40 overflow-hidden rounded-2xl bg-primary/20 sm:h-56 lg:order-last lg:h-auto">

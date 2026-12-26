@@ -1,4 +1,6 @@
 <script setup lang="ts">
+// Imported by hand: only this form uses it, so a build would take it out of components.d.ts and the dev server put it back.
+import UCheckbox from '@nuxt/ui/components/Checkbox.vue'
 import type { FormSubmitEvent } from '@nuxt/ui'
 import { useMutation } from '@tanstack/vue-query'
 import { reactive } from 'vue'
