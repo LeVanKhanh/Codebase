@@ -2,7 +2,7 @@
 
 - **Outcome for the user:** a visitor signs in on a page that looks like a coffee shop
 - **From idea:** `coffee-sign-in-page.md` · **Depends on:** none
-- **Branch:** `feature/coffee-sign-in-page` · **Specs approved:** not yet
+- **Branch:** `feature/coffee-sign-in-page` · **Specs approved:** `a219f22`, 2026-12-26, "Duyệt spec và Q1–Q3"
 - **Started:** 2026-12-26 · **State:** in progress
 
 ## Request
@@ -36,7 +36,7 @@ Confirmed by the requester on 2026-12-26: "Đồng ý, bắt đầu".
 
 | Part | Owner | State | Evidence |
 |---|---|---|---|
-| [Specs](specs/plan.md) | `manage-specs-agent` | in progress: drafted, waiting for approval | |
+| [Specs](specs/plan.md) | `manage-specs-agent` | done | `a219f22` |
 | [Development](development/plan.md) | `development-agent` | not started | |
 | [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | not started | |
 | Review | `code-review-agent` | not started | |

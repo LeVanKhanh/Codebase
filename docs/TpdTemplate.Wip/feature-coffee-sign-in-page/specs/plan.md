@@ -39,4 +39,4 @@ State: `to do`, `drafted` or `approved`.
 - [x] Write or change each file above
 - [x] Update the Spec Map
 - [x] Challenge the drafts again, as the developer and as the tester
-- [ ] Approval, recorded in [README.md](../README.md)
+- [x] Approval, recorded in [README.md](../README.md)
