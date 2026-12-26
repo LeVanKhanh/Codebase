@@ -3,9 +3,12 @@
 The index an AI agent opens first. The agents' method is generic and lives outside this repo; everything specific to TpdTemplate is
 here, in the specs and in the architecture documents. An agent asks for a **slot** and finds the file or command that fills it.
 
-**This is a generic template.** It has no tracker, pipeline, cloud, telemetry store or deployed environment, so those slots say `none`. A product
-started from it fills them in, in its own repo: write a document next to this one, link it from the slot, and add the connector it needs there. Nothing
-specific to one product, customer or environment belongs in the template. Never write a secret here.
+**This is a sample coffee-shop website, to take over**: see [product.md](../../TpdTemplate.Specs/product.md). Coffee-shop content belongs here. What identifies the shop
+stays easy to replace, as `SHOP:BR2` says, and pictures must be free for others to use, as `SHOP:BR6` says.
+
+**It has no environment of its own**: no tracker, pipeline, cloud, telemetry store or deployment, so those slots say `none`. Whoever takes the site over fills them in, in
+their own repo: write a document next to this one, link it from the slot, and add the connector it needs there. Nothing specific to a real customer or environment
+belongs here. Never write a secret here.
 
 ## Identity
 

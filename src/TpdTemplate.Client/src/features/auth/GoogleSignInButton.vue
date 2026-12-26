@@ -5,7 +5,7 @@ import { ref, useTemplateRef } from 'vue'
 /** The part of Google Identity Services used here: https://developers.google.com/identity/gsi/web/reference/js-reference */
 interface GoogleIdentity {
   initialize(options: { client_id: string; callback: (response: { credential: string }) => void }): void
-  renderButton(parent: HTMLElement, options: { type: 'standard'; theme: 'outline'; size: 'large'; width: number }): void
+  renderButton(parent: HTMLElement, options: { type: 'standard'; theme: 'outline'; size: 'large'; shape: 'pill'; width: number }): void
 }
 
 const { clientId } = defineProps<{ clientId: string }>()
@@ -23,11 +23,11 @@ function renderButton(): void {
   const identity = (window as { google?: { accounts: { id: GoogleIdentity } } }).google?.accounts.id
   if (!identity || !container.value) return
   identity.initialize({ client_id: clientId, callback: ({ credential }) => emit('signedIn', credential) })
-  identity.renderButton(container.value, { type: 'standard', theme: 'outline', size: 'large', width: 320 })
+  identity.renderButton(container.value, { type: 'standard', theme: 'outline', size: 'large', shape: 'pill', width: 320 })
 }
 </script>
 
 <template>
-  <p v-if="isBlocked" class="text-sm text-muted">Google sign-in could not be loaded. Check your connection or your ad blocker.</p>
+  <p v-if="isBlocked" class="text-sm text-toned">Google sign-in could not be loaded. Check your connection or your ad blocker.</p>
   <div v-else ref="container" class="flex min-h-11 justify-center" />
 </template>

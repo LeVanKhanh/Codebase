@@ -85,7 +85,7 @@ function close(): void {
           <template v-else-if="loadingStock">Loading the stock…</template>
           <template v-else>
             The stock could not be loaded.
-            <UButton variant="link" class="p-0" @click="emit('reloadStock')">Load it again</UButton>
+            <UButton color="secondary" variant="link" class="p-0" @click="emit('reloadStock')">Load it again</UButton>
           </template>
         </p>
 

@@ -47,6 +47,10 @@ To be an administrator, add your address to `Authentication:AdminEmails` of the 
 The end-to-end run starts the API and the client itself, on their own ports and on the database `TpdTemplate_E2E`. Install the browser
 once with `npx playwright install chromium`, or use an installed one: `PLAYWRIGHT_CHANNEL=msedge` (or `chrome`).
 
+## Make it your shop
+
+The name, the welcome text, the picture and the colours are in one folder: follow [`src/shared/shop/README.md`](src/shared/shop/README.md).
+
 ## Change it
 
 The layout, the rules, what to copy and how to test are in the [front-end quick guide](../../docs/TpdTemplate.Architecture/FrontEnd/quick-guide.md).

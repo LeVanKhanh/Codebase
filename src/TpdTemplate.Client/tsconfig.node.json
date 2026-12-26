@@ -7,5 +7,5 @@
     "lib": ["ES2023", "DOM"],
     "types": ["node", "vite/client"]
   },
-  "include": ["*.config.ts", ".storybook/*.ts", "e2e/**/*.ts"]
+  "include": ["*.config.ts", ".storybook/*.ts", "e2e/**/*.ts", "src/shared/shop/shop.ts"]
 }
