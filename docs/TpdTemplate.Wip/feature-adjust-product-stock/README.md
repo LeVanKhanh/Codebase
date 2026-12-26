@@ -2,7 +2,7 @@
 
 - **Outcome for the user:** an administrator corrects the stock of a product in the web client
 - **From idea:** none · **Depends on:** none
-- **Branch:** `feature/adjust-product-stock` · **Specs approved:** `8d22e71`, 2026-12-26, "Duyệt và commit"
+- **Branch:** `feature/adjust-product-stock` · **Specs approved:** `267cd16`, 2026-12-26, "Duyệt và commit" (first approved at `8d22e71`; two scenarios and one row added since)
 - **Started:** 2026-12-26 · **State:** in progress
 
 ## Request
@@ -26,7 +26,7 @@ Confirmed by the requester on 2026-12-26:
 
 | Part | Owner | State | Evidence |
 |---|---|---|---|
-| [Specs](specs/plan.md) | `manage-specs-agent` | done | approved at `8d22e71`; 101 live rules read at `067b524` |
+| [Specs](specs/plan.md) | `manage-specs-agent` | done | approved at `267cd16`; 101 live rules read at `067b524` |
 | [Development](development/plan.md) | `development-agent` | not started | |
 | [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | in progress: planned and approved, tests not written | 13 scenarios, 9 other automated cases, 1 by hand |
 | Review | `code-review-agent` | not started | |
