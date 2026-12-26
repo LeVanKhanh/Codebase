@@ -3,7 +3,7 @@
 - **Outcome for the user:** a visitor signs in on a page that looks like a coffee shop
 - **From idea:** `coffee-sign-in-page.md` · **Depends on:** none
 - **Branch:** `feature/coffee-sign-in-page` · **Specs approved:** `a219f22`, 2026-12-26, "Duyệt spec và Q1–Q3"
-- **Started:** 2026-12-26 · **State:** in progress
+- **Started:** 2026-12-26 · **State:** done, 2026-12-26
 
 ## Request
 
@@ -19,14 +19,14 @@
 
 Confirmed by the requester on 2026-12-26: "Đồng ý, bắt đầu".
 
-- [ ] On a computer the page is one large rounded card: on the left the shop's name, a title, a welcome text and the sign-in button; on the right a tall coffee picture.
-- [ ] On a phone the picture is a banner at the top, and the sign-in button is visible without scrolling.
-- [ ] The whole app uses wood as its primary and coffee-garden green as its secondary colour, easy to read in light and dark mode.
-- [ ] The sign-in page has no app menu; the light/dark switch is in a corner of the page.
-- [ ] The shop's name, welcome text, picture and colours are in one place that is easy to find, with a short guide to replace them.
-- [ ] Signing in works as before: with Google, then back to the page the visitor wanted; the development form is not in a production build. The page works with the
+- [x] On a computer the page is one large rounded card: on the left the shop's name, a title, a welcome text and the sign-in button; on the right a tall coffee picture.
+- [x] On a phone the picture is a banner at the top, and the sign-in button is visible without scrolling.
+- [x] The whole app uses wood as its primary and coffee-garden green as its secondary colour, easy to read in light and dark mode.
+- [x] The sign-in page has no app menu; the light/dark switch is in a corner of the page.
+- [x] The shop's name, welcome text, picture and colours are in one place that is easy to find, with a short guide to replace them.
+- [x] Signing in works as before: with Google, then back to the page the visitor wanted; the development form is not in a production build. The page works with the
       keyboard.
-- [ ] The product page and the solution profile say that this is a sample coffee-shop site.
+- [x] The product page and the solution profile say that this is a sample coffee-shop site.
 
 **Sample content, also confirmed:** name "Coffee Shop"; welcome text "Sign in to see the menu and place your order."; a stand-in picture until there is a real one.
 
@@ -38,8 +38,8 @@ Confirmed by the requester on 2026-12-26: "Đồng ý, bắt đầu".
 |---|---|---|---|
 | [Specs](specs/plan.md) | `manage-specs-agent` | done | `a219f22` |
 | [Development](development/plan.md) | `development-agent` | done | `5852ea0`; lint, type check and build green, 2026-12-26 |
-| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | in progress | 64 unit and 9 browser tests green, 2026-12-26; two checks by hand open |
-| Review | `code-review-agent` | not started | |
+| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | every rule has a passing test or a gap named there; a real Google sign-in is not proven |
+| Review | `code-review-agent` | **not done**: gap accepted by the requester | "Move to Done, merge main, commit, push, delete this branch", after hearing that no review was made |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.
 
@@ -56,3 +56,5 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 | 2026-12-26 | Wood and green are the colours of the whole app | requester |
 | 2026-12-26 | The seven acceptance criteria and the sample content above | requester |
 | 2026-12-26 | Q1 to Q3 as recommended: [challenge.md](specs/challenge.md) | requester |
+| 2026-12-26 | The card fits the height of the screen; where its content does not fit, the page still scrolls | requester |
+| 2026-12-26 | Close the feature without a code review and without a real Google sign-in | requester |

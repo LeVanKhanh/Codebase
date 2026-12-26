@@ -35,11 +35,11 @@
 - **Handler:** none. The page is `/sign-in` of the web client, open to everybody.
 
 ## Code Files (Dev input Context)
-- **Page:** `src/TpdTemplate.Client/src/features/auth/SignInPage.vue` · `src/TpdTemplate.Client/src/features/auth/GoogleSignInButton.vue`
+- **Page:** `src/TpdTemplate.Client/src/features/auth/SignInPage.vue` · `src/TpdTemplate.Client/src/features/auth/GoogleSignInButton.vue` · `src/TpdTemplate.Client/src/features/auth/DevelopmentSignInForm.vue`
 - **Session:** `src/TpdTemplate.Client/src/features/auth/session.ts`
-- **Access to pages:** `src/TpdTemplate.Client/src/app/router.ts`
+- **Access to pages:** `src/TpdTemplate.Client/src/app/router.ts` · `src/TpdTemplate.Client/src/features/auth/wantedPage.ts`
 - **App menu:** `src/TpdTemplate.Client/src/app/App.vue`
-- **Tests:** `src/TpdTemplate.Client/src/features/auth/GoogleSignInButton.test.ts` · `src/TpdTemplate.Client/src/features/auth/session.test.ts` · `src/TpdTemplate.Client/src/app/router.test.ts` · `src/TpdTemplate.Client/e2e/order.spec.ts`
+- **Tests:** `src/TpdTemplate.Client/src/app/App.test.ts` · `src/TpdTemplate.Client/src/features/auth/SignInPage.test.ts` · `src/TpdTemplate.Client/src/features/auth/wantedPage.test.ts` · `src/TpdTemplate.Client/e2e/sign-in.spec.ts` · `src/TpdTemplate.Client/src/features/auth/GoogleSignInButton.test.ts` · `src/TpdTemplate.Client/src/features/auth/session.test.ts` · `src/TpdTemplate.Client/src/app/router.test.ts` · `src/TpdTemplate.Client/e2e/order.spec.ts`
 
 ## Domain Dependencies
 None: signing in stores nothing. Becoming a customer is a step of its own, `CUST:BR1`.

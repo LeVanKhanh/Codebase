@@ -31,10 +31,10 @@
 - **Handler:** none
 
 ## Code Files (Dev input Context)
-- **The one place with the details of the shop, its picture:** *to be created*
+- **The one place with the details of the shop, its picture:** `src/TpdTemplate.Client/src/shared/shop/`: `shop.ts`, `colors.css`, `picture.webp`, and the guide in `README.md`
 - **Colours:** `src/TpdTemplate.Client/vite.config.ts`, `src/TpdTemplate.Client/src/app/main.css`
 - **Header and tab title:** `src/TpdTemplate.Client/src/app/App.vue`, `src/TpdTemplate.Client/src/app/router.ts`, `src/TpdTemplate.Client/index.html`
-- **Tests:** *to be created*, in the web client
+- **Tests:** `src/TpdTemplate.Client/src/app/App.test.ts` · `src/TpdTemplate.Client/e2e/sign-in.spec.ts`
 
 ## Domain Dependencies
 None.
@@ -47,7 +47,7 @@ All are required. The values are those of the sample shop.
 
 - **Name:** text - "Coffee Shop"
 - **Welcome text:** text - "Sign in to see the menu and place your order."
-- **Picture:** tall, at least about 1000 × 1300 pixels - a stand-in until there is a real coffee picture
+- **Picture:** tall, at least about 1000 × 1300 pixels - coffee beans in a sack, in front of a coffee garden
 - **Primary colour, wood:** `#7A4A2B` in light mode, with white text on it; `#D2A679` in dark mode, with dark text on it
 - **Secondary colour, coffee-garden green:** `#3F6B3A` in light mode, `#8FBF85` in dark mode
 - **Background of the sign-in page:** cream `#F6EEE3` in light mode, with a soft gradient towards pale green; dark roast `#1F140D` in dark mode

@@ -76,7 +76,8 @@ Files are under `src/TpdTemplate.Client`.
 
 **Open points**
 
-- **Not run:** `order.spec.ts` and `stock.spec.ts`: Vite allows one development server per project, and one was running. A real sign-in with Google: it needs a client id.
+- **Not run:** a real sign-in with Google: it needs a client id.
 - The background and grey tones of Nuxt UI are bluish. In dark mode the app is navy, next to wood and green. `stone` as neutral colour would be warmer; no rule asks for it.
 - For the owner of the front-end quick guide: §1 has no row for the details of the shop (`shared/shop/`) or for `meta.fullPage`.
-- For `manage-specs-agent`: the *Code Files* of both specs can now name the new files.
+- On a wide screen the page does not scroll when the window is at least about 620 pixels high with the development form, or 450 with the Google button only
+  (lower was not tried). No rule says this.
