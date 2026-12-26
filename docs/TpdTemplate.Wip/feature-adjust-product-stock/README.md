@@ -1,0 +1,47 @@
+# Feature: Adjust the stock of a product
+
+- **Outcome for the user:** an administrator corrects the stock of a product in the web client
+- **From idea:** none · **Depends on:** none
+- **Branch:** `feature/adjust-product-stock` · **Specs approved:** not yet
+- **Started:** 2026-12-26 · **State:** in progress
+
+## Request
+
+"cho phép admin chỉnh tồn kho của sản phẩm" (let an administrator adjust the stock of a product)
+
+## Acceptance criteria
+
+Confirmed by the requester on 2026-12-26:
+
+- [ ] In the product list, an administrator adds units to a product or takes units away, and then sees the new stock.
+- [ ] Taking away more than there is gets refused with a clear message, and the stock does not change. Taking away exactly what is left gives 0.
+- [ ] An order placed while the administrator has the screen open is not undone: 10 in stock, 3 sold meanwhile, `+5` gives 12.
+- [ ] Someone who is not an administrator does not see the action, and the API refuses them.
+- [ ] Each adjustment is in the change history: old stock, new stock, who and when.
+- [ ] A deleted product cannot be adjusted.
+
+**Out of scope:** showing the stock history; adjusting several products at once; importing from a file; the other administrator tasks in the web client.
+
+## Progress
+
+| Part | Owner | State | Evidence |
+|---|---|---|---|
+| [Specs](specs/plan.md) | `manage-specs-agent` | done | 101 live rules read at `067b524` |
+| [Development](development/plan.md) | `development-agent` | not started | |
+| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | not started | |
+| Review | `code-review-agent` | not started | |
+
+State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.
+
+## You must do
+
+- [x] Approve the text of the specs, with [Q4 and Q5](specs/challenge.md#questions)
+
+## Decisions
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-26 | One feature, API and web client together | requester |
+| 2026-12-26 | An adjustment adds or takes away units; it does not set a new total | requester |
+| 2026-12-26 | No reason is asked; at most 10000 units at once; the web client locks the action while it sends | requester |
+| 2026-12-26 | An adjustment of 0 is refused; adding units stops at 1000000000 | requester |

@@ -17,7 +17,7 @@ What the business wants to reach with it, and how that is measured: `[undetermin
 |---|---|---|
 | **Signed-in user** | browses the catalogue, registers as a customer | orders before registering |
 | **Customer** | places, follows and cancels their own orders | sees or touches another customer's order |
-| **Administrator** | keeps products, prices and categories; confirms, cancels and exports orders | orders for someone else |
+| **Administrator** | keeps products, prices, stock and categories; confirms, cancels and exports orders | orders for someone else |
 
 Everything needs a sign-in, except the health check.
 
@@ -26,7 +26,7 @@ Everything needs a sign-in, except the health check.
 | Object | From start to end | Rules |
 |---|---|---|
 | **Order** | `Pending` → `Confirmed` or `Cancelled`; `Confirmed` → `Cancelled`; `Cancelled` is final | `STATUS:BR1` |
-| **Stock** | set when the product is added → taken when an order is placed → given back when it is cancelled | `ADD:BR5`, `PLACE:BR3`, `STATUS:BR5` |
+| **Stock** | set when the product is added → taken when an order is placed → given back when it is cancelled; an administrator adds or takes away units | `ADD:BR5`, `PLACE:BR3`, `STATUS:BR5`, `STOCK:BR2` |
 | **Price** | scheduled → in force on its date → replaced by the next one, and kept | `PRICE:BR2`, `PRICE:BR5` |
 | **Product** | added → name and category may change → hidden when deleted, never removed | `MAINT:BR2`, `MAINT:BR3` |
 | **Customer** | registered once per identity | `CUST:BR2`, `CUST:BR3` |
@@ -36,11 +36,11 @@ Everything needs a sign-in, except the health check.
 A request that breaks one of these is challenged first, whatever else it brings.
 
 1. **Who you are comes from your sign-in**, never from what a request says. `CUST:BR1`, `PLACE:BR1`
-2. **The shop never sells what it does not have**, even when two people order at once. `PLACE:BR2`, `PLACE:BR9`
+2. **The shop never sells what it does not have**, even when two people order at once. `PLACE:BR2`, `PLACE:BR9`, `STOCK:BR3`
 3. **All or nothing.** A refused order or batch changes nothing. `PLACE:BR3`, `STATUS:BR2`
 4. **What was sold stays as it was sold.** Later changes of a name or price do not touch an order. `PLACE:BR4`
 5. **The past is not edited.** A price that has started stays; a new one starts tomorrow at the earliest. `PRICE:BR2`
-6. **Nobody overwrites someone else's change unseen.** `MAINT:BR11`, `PLACE:VR9`, `STATUS:VR6`, `PRICE:VR7`
+6. **Nobody overwrites someone else's change unseen.** `MAINT:BR11`, `PLACE:VR9`, `STATUS:VR6`, `PRICE:VR7`, `STOCK:BR2`
 7. **Someone else's order does not exist for you**: "not found", not "forbidden". `QUERY:BR1`, `STATUS:BR4`
 8. **A SKU means one product for ever**, deleted ones included. `ADD:BR2`, `MAINT:BR3`
 9. **A day is a UTC day.** `PLACE:BR4`, `PRICE:BR2`, `QUERY:BR7`
@@ -51,5 +51,5 @@ Not in the product today; whether it should be is `[undetermined]`:
 
 - payment, invoices, delivery and refunds: after `Confirmed` an order can only be cancelled;
 - changing an order after it was placed: cancel it and order again;
-- correcting the stock of an existing product: only orders and cancellations move it;
+- showing who changed a stock, a status or a product, although it is recorded;
 - changing or deleting a category.

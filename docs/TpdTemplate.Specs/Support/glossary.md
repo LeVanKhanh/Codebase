@@ -26,6 +26,7 @@ Vocabulary bridge between what users write and what the specs say. Users ask in 
 | Product | article, item in the catalogue | Something that can be ordered, identified by its SKU | spec (other wordings: user wording) |
 | SKU | reference, product code, article number | Stock keeping unit: unique product code, upper case | spec (other wordings: user wording) |
 | Stock | `StockQuantity`, availability, out of stock, units left | Units that can still be ordered; reserved when the order is placed | spec (other wordings: user wording) |
+| Stock adjustment | stock correction, stock in, stock out | Units an administrator adds to the stock or takes away | spec (other wordings: user wording) |
 | Price version | `ProductPrice`, scheduled price, future price | One price of a product with the date it starts | spec |
 | Effective date | `EffectiveFrom`, start date of the price | First day (UTC) on which a price version applies | spec |
 | Price in force | current price, today's price | The latest price version already started on a given date | spec |
