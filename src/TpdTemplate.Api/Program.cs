@@ -1,6 +1,5 @@
 using System.Text.Json.Serialization;
-using TpdTemplate.Api.Middleware;
-using TpdTemplate.Api.Observability;
+using TpdTemplate.Api.ErrorHandling;
 using TpdTemplate.Api.OpenApi;
 using TpdTemplate.Application;
 using TpdTemplate.Infrastructure;
@@ -10,8 +9,9 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddObservability(builder.Configuration);
 
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ExpectedExceptionHandler>();
 builder.Services.AddControllers()
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services
@@ -31,7 +31,7 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
 
 WebApplication app = builder.Build();
 
-app.UseMiddleware<ExceptionHandlingMiddleware>();
+app.UseExceptionHandler();
 app.UseHttpsRedirection();
 
 if (app.Environment.IsDevelopment())

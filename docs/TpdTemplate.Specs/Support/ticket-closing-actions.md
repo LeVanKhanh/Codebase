@@ -4,8 +4,7 @@ What to **do and send** once [`ticket-analysis-playbook.md`](ticket-analysis-pla
 a root cause. Every ticket ends with a named outcome, an owner, and a condition under which it may be
 closed — never with "investigated".
 
-Primary reader: the **users-support-agent** (manual:
-[`SKILL.md`](../../../TpdTemplate.Agents/UsersSupportAgent/SKILL.md)) — this is the detail behind its
+Primary reader: the **users-support-agent** — this is the detail behind its
 *Resolve & suggest closing actions → Escalate/file → Report* steps.
 
 **Prerequisite:** a root cause (playbook §7) **and** a confidence label (playbook §8). If the cause is
@@ -35,8 +34,7 @@ them**.
 8. Cross-check     : how support confirms field 6 without API/code access (§4)
 ```
 
-Sharing outside support (e.g. with a PO) is **on explicit request only** — a short summary via
-`teams_post_message`, outcome and next step, not the raw evidence trail.
+Sharing outside support (e.g. with a PO) is **on explicit request only** — a short summary: outcome and next step, not the raw evidence trail.
 
 ---
 
@@ -89,7 +87,7 @@ traps that make a ticket bounce back.
 
 | | |
 |---|---|
-| **Actions** | 1. **Confirm with the requester of this investigation before creating anything.** 2. File an Azure DevOps Bug with the §6 template. 3. Link the ticket and the work item both ways. 4. Hand to development-agent. 5. Tell the requester it's raised, with the reference — and give a workaround if one exists. |
+| **Actions** | 1. **Confirm with the requester of this investigation before creating anything.** 2. File a defect with the §6 template. 3. Link the ticket and the work item both ways. 4. Hand to development-agent. 5. Tell the requester it's raised, with the reference — and give a workaround if one exists. |
 | **Owner** | TpdTemplate engineering (development-agent) |
 | **Artifact** | Bug id |
 | **Close when** | The fix is released **and** the original scenario re-verified against live data. |
@@ -302,10 +300,10 @@ registered with.}
 
 ---
 
-## 6. Azure DevOps Bug template
+## 6. Defect template
 
-Only after confirming a real defect — and after confirming with the requester of the investigation. The
-organization and project come from the connector's settings.
+Only after confirming a real defect — and after confirming with the requester of the investigation. Where to file it
+is in the `work-tracking` slot of the [solution profile](../../TpdTemplate.Architecture/SolutionProfile/README.md).
 
 ```
 Title: [TpdTemplate] {feature} — {observed behaviour} contradicts {BR/VR}

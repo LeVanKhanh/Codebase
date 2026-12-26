@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-/** The error body of the API (ExceptionHandlingMiddleware), and of ASP.NET Core's own ProblemDetails. */
+/** The error body of the API (ExpectedExceptionHandler): Problem Details with our own fields, absent when ASP.NET Core answers by itself. */
 const errorBodySchema = z.object({
   title: z.string().optional(),
   detail: z.string().nullish(),
@@ -37,8 +37,8 @@ export class ApiError extends Error {
     return new ApiError(
       response.status,
       title,
-      // With errors present, the detail only says that there are some.
-      Object.values(errors ?? {}).flat().join(' ') || detail || title,
+      // A 400 of ASP.NET Core's own model binding has errors and no detail.
+      detail || Object.values(errors ?? {}).flat().join(' ') || title,
       errorCode ?? undefined,
       errors ?? {},
       diagnostic,

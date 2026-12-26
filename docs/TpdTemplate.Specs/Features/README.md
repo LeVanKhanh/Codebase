@@ -48,12 +48,12 @@ git log -1 --format='%h %s (%ad)' --date=short origin/main -- docs/TpdTemplate.S
 ```
 
 If the first check does not print `Approved`, look for an open pull request that touches the file
-(`azdo_list_pull_requests`, or `az repos pr list --status active`): found means **In Review**, otherwise **Draft**.
+(on the repository's host): found means **In Review**, otherwise **Draft**.
 
 - Quote the evidence with the state: the commit, or the pull request id.
 - An edited working copy of an approved spec is not approved: only the text on `origin/main` is.
 - Without a repository or an `origin/main`, every spec is **Draft**.
-- A Teams message or a verbal agreement is not approval. The merge is.
+- A chat message or a verbal agreement is not approval. The merge is.
 
 ## Routing table
 

@@ -13,7 +13,7 @@ binding and `Send`, and the response contract it advertises.
 
 A controller is a **transport adapter**: bind the request, `Send`, return. It holds no business rule,
 no data access and no `try/catch` —
-[`ExceptionHandlingMiddleware`](../../../src/TpdTemplate.Api/Middleware/ExceptionHandlingMiddleware.cs)
+[`ExpectedExceptionHandler`](../../../src/TpdTemplate.Api/ErrorHandling/ExpectedExceptionHandler.cs)
 translates every failure for the whole API.
 
 The test of a correct action: deleting it and sending the same request through `IMediator` loses
@@ -119,7 +119,7 @@ only `FullName`.
 | `Task<IActionResult>` + `NoContent()` | an update, a status change, a delete |
 
 Declare the **success** status whenever it is not 200, and declare what is really returned. Failures are
-the same everywhere and come from the middleware:
+the same everywhere and come from the exception handler:
 
 | Status | Produced by |
 |---|---|
@@ -164,7 +164,7 @@ More: [authorization-design](../ArchitectureDesign/authorization-design.md).
 | Don't | Do |
 |---|---|
 | business logic, or an `if` on domain state | put it in the handler (§1) |
-| `try/catch` to shape errors | throw a typed exception; the middleware maps it (§4) |
+| `try/catch` to shape errors | throw a typed exception; the exception handler maps it (§4) |
 | inject anything but `IMediator` | one dependency (§2) |
 | re-declare `Page` / `Limit` / `OrderBy` | bind the `Query` (§3.1) |
 | accept an id in both route and body | a body record without the id (§3.1) |

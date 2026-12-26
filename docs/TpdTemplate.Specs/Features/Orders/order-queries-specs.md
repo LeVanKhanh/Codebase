@@ -1,7 +1,7 @@
 # Feature: Read and export orders
 
 ## Spec Links
-- **Source Feature (Azure DevOps):** none (template example)
+- **Source Feature:** none (template example)
 - **Backlog items:** none (template example)
 - **Existing Test Cases:** none (template example)
 - **Depends on:** [`order-place-specs.md`](order-place-specs.md) (the lines and prices shown are its snapshot) · [`customer-register-specs.md`](../Customers/customer-register-specs.md) (whose orders are "mine")

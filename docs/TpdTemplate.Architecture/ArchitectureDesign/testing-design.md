@@ -2,8 +2,8 @@
 
 **Scope:** the two test projects, what each one proves, and what neither can.
 
-**Open this document before writing a test.** How scenarios are designed and numbered is described in the
-[testing-agent](../../../TpdTemplate.Agents/TestingAgent/SKILL.md) and [unit-test-agent](../../../TpdTemplate.Agents/UnitTestAgent/SKILL.md) manuals.
+**Open this document before writing a test.** How scenarios are shaped, numbered and written is described in
+[test-conventions](../SolutionProfile/test-conventions.md).
 
 ---
 

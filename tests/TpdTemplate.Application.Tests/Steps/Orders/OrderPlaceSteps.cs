@@ -30,7 +30,7 @@ public sealed class OrderPlaceSteps(ScenarioContextBase context)
     public void ThenOutcome(string outcome)
     {
         if (outcome == "success") context.Error.Should().BeNull();
-        else context.Error.Should().BeAssignableTo<CustomException>().Which.Code.Should().Be(outcome);
+        else context.Error.Should().BeAssignableTo<AppException>().Which.Code.Should().Be(outcome);
     }
 
     [Then("the order total is {decimal} {string}")]

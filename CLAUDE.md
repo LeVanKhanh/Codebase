@@ -1,6 +1,6 @@
 # TpdTemplate
 
-.NET 10 API template: Clean Architecture, DDD, CQRS vertical slices, BDD tests, a Vue 3 client, and ten spec-driven agents.
+.NET 10 API template: Clean Architecture, DDD, CQRS vertical slices, BDD tests, and a Vue 3 client.
 `README.md` says how to run, test and extend it. `docs/TpdTemplate.Architecture` explains the design.
 
 ```bash
@@ -34,22 +34,10 @@ Warnings are errors. A red build runs zero tests, so read the build result befor
 
 ## Agents
 
-Each agent's manual is `TpdTemplate.Agents/<Name>Agent/SKILL.md`, the only source of its instructions. `.claude/agents/*.md` holds the
-registration and the tool grants. See [the catalog](TpdTemplate.Agents/README.md).
-
-| Need | Command |
-|---|---|
-| the whole lifecycle of one work item | `/tpd-orchestrate <id>` |
-| specs · backlog · code · tests | `/tpd-specs` · `/tpd-backlog` · `/tpd-develop` · `/tpd-unit-test` |
-| review · coverage · build and deploy | `/tpd-review` · `/tpd-testing` · `/tpd-devops` |
-| telemetry · user tickets | `/tpd-observability` · `/tpd-support` |
+This repo holds no agent instructions: the agents are generic and are kept outside it. What an agent must know about this solution
+(commands, tracker, pipelines, telemetry, conventions) is indexed in the
+[solution profile](docs/TpdTemplate.Architecture/SolutionProfile/README.md).
 
 - No agent commits or pushes on its own initiative: a person reviews the diff.
 - Report red as red, with the real output. "Not run" and "passing" are different answers.
 - The web client is `src/TpdTemplate.Client` (Vue 3). Its [README](src/TpdTemplate.Client/README.md) holds its rules. No agent implements it yet.
-
-After changing an agent, a command or a spec link:
-
-```bash
-python eng/verify-agents.py --verbose
-```

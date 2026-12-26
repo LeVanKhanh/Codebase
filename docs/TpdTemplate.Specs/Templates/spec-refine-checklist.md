@@ -85,7 +85,7 @@ as the rule, and record the drift as a finding.
 
 ## 6 · Dangling references
 
-- [ ] Every link to another spec resolves (`python eng/verify-agents.py` checks this).
+- [ ] Every link to another spec resolves.
 - [ ] Every referenced `BR`/`VR` number exists in the spec it points at.
 - [ ] Every `.feature` path in the Spec Map resolves.
 

@@ -5,8 +5,7 @@ the rule of record and the live API as the evidence. The companion file
 [`ticket-closing-actions.md`](ticket-closing-actions.md) turns that root cause into **actions that
 close the ticket**.
 
-Primary reader: the **users-support-agent** (manual:
-[`SKILL.md`](../../../TpdTemplate.Agents/UsersSupportAgent/SKILL.md)) — this is the detail behind its
+Primary reader: the **users-support-agent** — this is the detail behind its
 *Triage → Ground → Reproduce → Decode the diagnostic → Diagnose* steps. Also usable by a human
 support agent.
 
@@ -76,19 +75,19 @@ Two grounding rules:
 
 ## 4. Pull live evidence — the real-time data matrix
 
-Reproduce with real data every time; never assert a stock, status or price from memory. All calls go
-through the `connector` MCP server. It reads **one** environment, the one `APP_BASE_URL` points at: run
-`app_token_status` first and check its `base_url`. An invalid token is fixed, never worked around.
+Reproduce with real data every time; never assert a stock, status or price from memory. All calls are
+reads (GET) of **one** environment: name it, and check it is the one the ticket is about. How to reach it is in
+the `live-system` slot of the [solution profile](../../TpdTemplate.Architecture/SolutionProfile/README.md). An invalid token is fixed, never worked around.
 
 | Question you need answered | Call | Read these fields |
 |---|---|---|
-| What exactly is this order? | `app_api_get /api/v1/orders/{id}` | `status`, `placedDate`, `total`, `currency`, `lines` (`productId`, `productName`, `quantity`, `unitPrice`) |
-| Which orders does this account have? | `app_api_get /api/v1/orders` `{status, page, limit}` | `items`, `totalItems` — **of the token's owner**, never of the requester |
-| What is the stock now? | `app_api_get /api/v1/products/{id}` | `stockQuantity` — now, not at the time of the refusal: that number is in the diagnostic (§5) |
-| Which price applied on a date? | `app_api_get /api/v1/products/{id}` | `prices`: the latest `effectiveFrom` that is not after the date |
-| Is the product in the catalogue, at which price today? | `app_api_get /api/v1/products` `{search, categoryId, orderBy, descending, page, limit}` | `items`, `price`, `currency` |
-| Which categories exist? | `app_api_get /api/v1/categories` | `categoryId`, `name` |
-| Is this account a customer? | `app_api_get /api/v1/customers/me` | 404 `CUSTOMER_NOT_REGISTERED` = not registered — again for the token's owner |
+| What exactly is this order? | `GET /api/v1/orders/{id}` | `status`, `placedDate`, `total`, `currency`, `lines` (`productId`, `productName`, `quantity`, `unitPrice`) |
+| Which orders does this account have? | `GET /api/v1/orders` `{status, page, limit}` | `items`, `totalItems` — **of the token's owner**, never of the requester |
+| What is the stock now? | `GET /api/v1/products/{id}` | `stockQuantity` — now, not at the time of the refusal: that number is in the diagnostic (§5) |
+| Which price applied on a date? | `GET /api/v1/products/{id}` | `prices`: the latest `effectiveFrom` that is not after the date |
+| Is the product in the catalogue, at which price today? | `GET /api/v1/products` `{search, categoryId, orderBy, descending, page, limit}` | `items`, `price`, `currency` |
+| Which categories exist? | `GET /api/v1/categories` | `categoryId`, `name` |
+| Is this account a customer? | `GET /api/v1/customers/me` | 404 `CUSTOMER_NOT_REGISTERED` = not registered — again for the token's owner |
 
 - **Statuses are names on the wire** (`Pending`, `Confirmed`, `Cancelled`), numbers in the database.
 - **The order id is in its number:** `ORD-2026-000123` is order 123.
@@ -98,7 +97,7 @@ through the `connector` MCP server. It reads **one** environment, the one `APP_B
   engineering to read `EntityChangeHistory`.
 - `GET /api/v1/orders/export` returns a spreadsheet, not JSON: ask an administrator to download it.
 
-**Reproducing a refusal.** The connector only reads, so you cannot re-submit the request that failed. Ask for
+**Reproducing a refusal.** Your access is read-only, so you cannot re-submit the request that failed. Ask for
 the full error payload (§5), or rebuild the case from the rule (§3) and the data.
 
 ---
@@ -109,7 +108,7 @@ Every refusal decided by the application has the same body:
 
 ```json
 {
-  "title": "Validation Failure", "status": 422, "detail": "One or more validation errors occurred.",
+  "type": "…", "title": "Validation Failure", "status": 422, "traceId": "…", "detail": "Not enough stock for: KEYB.",
   "errorCode": "ORDER_STOCK_INSUFFICIENT",
   "errors": { "ORDER_STOCK_INSUFFICIENT": ["Not enough stock for: KEYB."] },
   "diagnostic": { "schemaVersion": "1.0", "requestType": "Order", "kind": "StockInsufficient",
@@ -127,14 +126,14 @@ How to read it:
 3. **400 without `errorCode`** → the framework could not read the request (missing field, wrong type, unknown
    status name). The client sent something malformed.
 4. **401 / 403 without a body** → the sign-in or the endpoint's policy: Pattern G.
-5. **500 "An unexpected error occurred."** → not a refusal: an unhandled failure. Take the time to observability-agent.
+5. **500 without `errorCode`** → not a refusal: an unhandled failure. Take the `traceId` and the time to observability-agent.
 
-For most 422s `detail` is the generic sentence above; the useful text is in `errors`.
+`detail` says why in one line. For a 422 it is every message of `errors`, joined; `errors` also says which field or code each one belongs to.
 
 ### 5.1 Refusals with a diagnostic
 
 Contract: `src/TpdTemplate.Application/Common/Exceptions/ValidationDiagnosticCatalog.cs` (codes, kinds, payloads),
-serialized by `ExceptionHandlingMiddleware`. **A new diagnostic code needs its row here.**
+serialized by `ExpectedExceptionHandler`. **A new diagnostic code needs its row here.**
 
 | `errorCode` | `requestType` / `kind` | `diagnostic.data` | How to read it |
 |---|---|---|---|
@@ -226,7 +225,7 @@ Pick the **deepest applicable** category — it determines the closing action
 | **Configuration** | Missing or incorrect setting: identity provider, e-mail provider, external service address, connection string | the setting read by its owner | a configuration change by its owner |
 | **Source data** | Wrong product, price, stock or category; wrong rate from the provider | the data disagrees with reality, the rule was applied correctly | the owner of the data |
 | **Access / permission** | Identity or role prevents the action | 401 / 403, the role claim, the provider used | the identity administrator |
-| **Real defect** | Correct inputs, correct configuration, **output still contradicts the BR/VR** | a reproduction that contradicts the cited rule | an Azure DevOps Bug and a fix |
+| **Real defect** | Correct inputs, correct configuration, **output still contradicts the BR/VR** | a reproduction that contradicts the cited rule | a defect in the tracker and a fix |
 | **Pending decision / feature request** | The behaviour isn't settled, or the capability doesn't exist | no BR covers it, or the spec is unapproved | a product decision — never a promise |
 | **Missing spec** | The feature ships but has no spec (Spec Map *Not covered*) | error and code only | a spec from manage-specs-agent |
 | **Out of scope** | Another product, infrastructure outside TpdTemplate, a withdrawn ticket | — | redirection |

@@ -1,0 +1,85 @@
+# Solution profile: TpdTemplate
+
+The index an AI agent opens first. The agents' method is generic and lives outside this repo; everything specific to TpdTemplate is
+here, in the specs and in the architecture documents. An agent asks for a **slot** and finds the file or command that fills it.
+
+**This is a generic template.** It has no tracker, pipeline, cloud, telemetry store or deployed environment, so those slots say `none`. A product
+started from it fills them in, in its own repo: write a document next to this one, link it from the slot, and add the connector it needs there. Nothing
+specific to one product, customer or environment belongs in the template. Never write a secret here.
+
+## Identity
+
+| Part | Stack | Agent that may change it |
+|---|---|---|
+| `src/TpdTemplate.Domain`, `.Application`, `.Infrastructure`, `.Api` | .NET 10, Clean Architecture, DDD, CQRS | `development-agent` |
+| `src/TpdTemplate.Client` | Vue 3, TypeScript, Vite, Nuxt UI | none yet. Name the screen part as owed by a person when a change is visible to users |
+| `tests/**` | Reqnroll on xUnit; API and architecture tests | `unit-test-agent` |
+| `docs/TpdTemplate.Specs/**` | product specs | `manage-specs-agent`; `testing-agent` for the Scenario Matrix only |
+| `docs/TpdTemplate.Architecture/**` | design documents | a person; agents report drift |
+
+Start with the [repo README](../../../README.md) and [CLAUDE.md](../../../CLAUDE.md). No agent commits or pushes on its own.
+
+## Slots
+
+| Slot | Where | Note |
+|---|---|---|
+| `identity` | [above](#identity) | |
+| `spec-index` | [Spec Map](../../TpdTemplate.Specs/Features/README.md) | routing table, dependency graph, behaviour without a spec |
+| `spec-layout` | [spec-layout](../../TpdTemplate.Specs/Templates/spec-layout.md) | one file per action; ids and prefixes |
+| `spec-templates` | [template](../../TpdTemplate.Specs/Templates/feature-template-specs.md), [audit checklist](../../TpdTemplate.Specs/Templates/spec-refine-checklist.md) | |
+| `spec-approval` | [Approval state](../../TpdTemplate.Specs/Features/README.md#approval-state--read-from-git-not-from-the-file) | the text on `origin/main`. Without that branch every spec is `Draft` |
+| `architecture-index` | [ArchitectureDesign](../ArchitectureDesign/README.md), [CodeFlow](../CodeFlow/README.md), [ExternalServices](../ExternalServices/README.md) | routers: open only what they select |
+| `code-conventions` | [code-conventions](code-conventions.md) | the client: [its README](../../../src/TpdTemplate.Client/README.md) |
+| `test-conventions` | [test-conventions](test-conventions.md) | |
+| `review-checklist` | [review-checklist](review-checklist.md) | |
+| `build-and-test` | [below](#build-and-test) | |
+| `work-tracking` | none | the work item is the text of the request. Questions go to the requester. A product adds: tracker, item types, fields, status words, tools |
+| `version-control` | [below](#version-control) | Git |
+| `delivery` | none | a product adds: pipelines, environments, approvals, rollback, log access |
+| `telemetry` | none | what the code emits is in [observability-design](../ArchitectureDesign/observability-design.md). A product adds: the store, identity per environment, how to query |
+| `live-system` | none | nothing is deployed. Run it locally: [repo README](../../../README.md). A product adds: addresses, access, test personas |
+| `support` | [playbook](../../TpdTemplate.Specs/Support/ticket-analysis-playbook.md), [closing actions](../../TpdTemplate.Specs/Support/ticket-closing-actions.md), [glossary](../../TpdTemplate.Specs/Support/glossary.md) | |
+| `run-output` | [below](#run-output) | |
+| `repo-checks` | none | no script. Check by hand: links resolve, every spec is in the Spec Map, every scenario has a `Validates:` line |
+
+## Build and test
+
+Run from the repo root. Warnings are errors, and a red build runs zero tests, so read the build result first.
+
+```bash
+dotnet build TpdTemplate.sln
+```
+
+```bash
+dotnet test TpdTemplate.sln
+```
+
+One slice, by handler name or by scenario id:
+
+```bash
+dotnet test tests/TpdTemplate.Application.Tests/TpdTemplate.Application.Tests.csproj --filter "FullyQualifiedName~OrderPlace"
+```
+
+```bash
+dotnet test tests/TpdTemplate.Application.Tests/TpdTemplate.Application.Tests.csproj --filter "Category=OPL_CUS_ORD_HP_001"
+```
+
+The client's commands are in [its README](../../../src/TpdTemplate.Client/README.md).
+
+## Version control
+
+- Main branch: `main`. A change is approved when it is merged there.
+- Branch: `feature/<item id or subject>-<short-slug>`; for specs `feature/specs-<subject>`. Commit: `[#<id>] <what changed>`, or without the id when
+  there is none.
+- Agents commit, push and open a pull request only when the requester confirms.
+- Diff to review: working tree `git diff HEAD` plus untracked files; branch `git diff main...<branch>`; pull request, after `git fetch origin`,
+  `git diff origin/<target>...origin/<source>`.
+- A pull request states: the item and its acceptance criteria · spec files and BR/VR ids · route, verb and policy of each new endpoint · migration and
+  new settings · test results · spec drift · findings out of scope.
+
+## Run output
+
+| What | Where | Committed? |
+|---|---|---|
+| Reports of one run | `artifacts/agent-runs/<agent>_<subject>_<yyyyMMddHHmm>.md` | no: `artifacts/` is ignored |
+| Saved telemetry queries, UI locator maps | none: they belong to a product | |

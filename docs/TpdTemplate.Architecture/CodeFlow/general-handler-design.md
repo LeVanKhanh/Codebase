@@ -113,7 +113,7 @@ Consequences:
 - A sub-request sent from a handler goes through the same pipeline, in the **same DI scope**: same
   `DbContext`, same transaction.
 - Behaviors have no error handling. Exceptions reach
-  [`ExceptionHandlingMiddleware`](../../../src/TpdTemplate.Api/Middleware/ExceptionHandlingMiddleware.cs)
+  [`ExpectedExceptionHandler`](../../../src/TpdTemplate.Api/ErrorHandling/ExpectedExceptionHandler.cs)
   unchanged.
 - A new cross-cutting behavior is one class for each `IPipelineBehavior` interface (with and without a
   response) and two lines in `MediatorDependencyInjection`.
@@ -225,7 +225,7 @@ publisher's id is on `notification.UserId`.
 
 Throw; never return a status or a message string. Expected failures come from an `ErrorType` in the
 feature's catalog — `throw ProductErrors.NotFound.NotFoundException(request.ProductId)` — or from an
-aggregate as a `DomainException`. The middleware maps each type to a status once.
+aggregate as a `DomainException`. The exception handler maps each type to a status once.
 
 Mechanisms and catalog: [validation-workflow-design](validation-workflow-design.md). Mapping and body:
 [exceptions-design](../ArchitectureDesign/exceptions-design.md).

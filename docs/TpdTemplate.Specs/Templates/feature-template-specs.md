@@ -3,10 +3,10 @@
 ## Spec Links
 > Maintained by **manage-specs-agent**. This block carries no `Status:` line: a spec is approved when its
 > text is on `origin/main` ([approval state](../Features/README.md#approval-state--read-from-git-not-from-the-file)),
-> and a Teams or verbal ack is not approval. The same Source Feature id can appear on more than one spec:
-> one Azure DevOps Feature can be a cross-cutting requirement (e.g. "pay in another currency" touches
+> and a chat message or verbal ack is not approval. The same Source Feature id can appear on more than one spec:
+> one Feature can be a cross-cutting requirement (e.g. "pay in another currency" touches
 > placing an order and scheduling a price). That is expected, not a duplication bug.
-- **Source Feature (Azure DevOps):** [#ID — the Feature work item whose materials (or whose child Backlog Items/Tasks/Defects) this spec was authored or updated from]
+- **Source Feature:** [#ID — the Feature work item whose materials (or whose child Backlog Items/Tasks/Defects) this spec was authored or updated from]
 - **Backlog items:** [Story/Task #IDs — populated by manage-backlog-agent after creation]
 - **Existing Test Cases:** [#ID — Title, … — Test Cases found via `TestedBy` links on the Backlog Items above; empty if none. Plan/Suite membership is testing-agent's to resolve, not tracked here.]
 - **Depends on:** [other specs this one's rules are defined in terms of, and the shared config/reference objects it reads — this is the source of the Spec Map's dependency graph edges. Write `—` only if genuinely nothing.]
@@ -102,7 +102,7 @@
 
 ## Scenario Matrix (Tester input)
 
-> **Format — required, and enforced by `eng/verify-agents.py`.** Every scenario carries **two** things
+> **Format — required.** Every scenario carries **two** things
 > besides its steps:
 >
 > - a **stable id** in the heading — `#### <SCENARIO_ID>: <title>` — using the repo convention

@@ -1,7 +1,7 @@
 # Exceptions Design
 
 **Scope:** how a refusal or a failure is raised, and how it becomes an HTTP response: the exception
-hierarchy, the error catalogue, the middleware, `ValidationDiagnostic`.
+hierarchy, the error catalogue, the exception handler, `ValidationDiagnostic`.
 
 **Open this document when the change introduces a new way to say no.** Where the rule itself belongs is
 [validation-workflow-design](../CodeFlow/validation-workflow-design.md).
@@ -10,7 +10,7 @@ hierarchy, the error catalogue, the middleware, `ValidationDiagnostic`.
 
 ## 1. Responsibility
 
-An expected failure is an exception with a stable code. Application and Domain throw it; one middleware, and
+An expected failure is an exception with a stable code. Application and Domain throw it; one exception handler, and
 nothing else, turns it into a status and a body. A handler therefore never knows about HTTP, and a controller
 never contains a `try`.
 
@@ -20,41 +20,45 @@ never contains a `try`.
 
 ### 2.1 The hierarchy
 
-[`CustomException.cs`](../../../src/TpdTemplate.Application/Common/Exceptions/CustomException.cs), in Application
-because use cases throw it:
+[`AppException.cs`](../../../src/TpdTemplate.Application/Common/Exceptions/AppException.cs), in Application
+because use cases throw it. Each subclass has its own file next to it:
 
 ```csharp
-/// <summary>Base of every expected failure. The API middleware maps each subclass to one HTTP status.</summary>
-public abstract class CustomException(string? code, string title, string message, Exception? innerException = null)
-    : Exception(message, innerException)
+public abstract class AppException(string? code, string message, Exception? innerException = null) : Exception(message, innerException)
 ```
+
+It says what happened, never which HTTP status or title that is: the API decides. There is one subclass per **kind of outcome**, not per
+error; the code tells the errors apart.
 
 `DomainException` stands apart, in Domain, which references nothing.
 
-### 2.2 The middleware
+### 2.2 The handler
 
-[`ExceptionHandlingMiddleware.cs`](../../../src/TpdTemplate.Api/Middleware/ExceptionHandlingMiddleware.cs):
+[`ExpectedExceptionHandler.cs`](../../../src/TpdTemplate.Api/ErrorHandling/ExpectedExceptionHandler.cs) is an ASP.NET Core
+`IExceptionHandler`, called by the framework's exception middleware:
 
 ```csharp
-private static int GetStatusCode(Exception exception) => exception switch
-{
-    BadRequestException => StatusCodes.Status400BadRequest,
-    ForbiddenException => StatusCodes.Status403Forbidden,
-    NotFoundException => StatusCodes.Status404NotFound,
-    AppConcurrencyException => StatusCodes.Status409Conflict,
-    ValidatorException or DomainException => StatusCodes.Status422UnprocessableEntity,
-    ExternalServiceException => StatusCodes.Status502BadGateway,
-    _ => StatusCodes.Status500InternalServerError
-};
+if (ToProblem(exception) is not { } problem) return false;
 ```
 
-The body is `{ title, status, detail, errorCode, errors, diagnostic }`. For an unexpected exception it is a
-fixed text: the details are in the logs, since they may name tables, hosts or users. Statuses from 500 up are
-logged as errors, refusals as information. A request cancelled by the client ends as 499.
+`ToProblem` is one `switch`: a line per exception type, giving the status, the title and the body. The framework does the rest:
 
-Two responses do not come from this middleware and have another shape: the automatic 400 of `[ApiController]`
-when the body cannot be bound (`ValidationProblemDetails`), and the 401 or 403 of an authentication or policy
-failure (no body).
+| Failure | Who answers | Log |
+|---|---|---|
+| expected, below 500 | `ExpectedExceptionHandler` | information |
+| `ExternalServiceException` (502) | `ExpectedExceptionHandler` | error |
+| anything else: a bug | ASP.NET Core: a generic 500, without `errorCode` | error, with the exception |
+| the client went away | ASP.NET Core: 499 | debug |
+
+The body is Problem Details (RFC 9457, `application/problem+json`): `{ type, title, status, detail, traceId }` plus our own
+`errorCode`, `errors` and `diagnostic`. `detail` always says why: for a 422 it is the messages of `errors`, joined, and the log line
+carries the same text. So a message holds no personal data. A 500 never carries the message of its exception: it may name tables, hosts or users.
+
+The handler writes with `TypedResults.Problem`, not with `IProblemDetailsService` directly: the service writes nothing when the client's
+`Accept` header excludes JSON, and the refusal would end as a 500. `TypedResults.Problem` falls back to JSON.
+
+Two responses do not come from this handler: the automatic 400 of `[ApiController]` when the body cannot be bound
+(`ValidationProblemDetails`, without `errorCode`), and the 401 or 403 of an authentication or policy failure (no body).
 
 ### 2.3 Throwing a plain refusal
 
@@ -90,7 +94,7 @@ if (shortages.Count > 0)
 
 | Situation | Throw | HTTP |
 |---|---|---|
-| the request makes no sense, whatever the data | `BadRequestException` | 400 |
+| the body cannot be read: malformed JSON, a missing field | nothing: `[ApiController]` answers | 400 |
 | authenticated, but this action is not for them | `ForbiddenException` | 403 |
 | does not exist, **or belongs to someone else** | `NotFoundException` | 404 |
 | someone else changed it first | nothing: `UnitOfWork` throws `AppConcurrencyException` | 409 |
@@ -146,7 +150,7 @@ rule cannot carry one: `ValidationBehavior` only collects messages per property.
 | rename or reuse an error code | add a new one: clients and support match on it |
 | inline text in a `throw` or in `WithMessage` | an `ErrorType` |
 | one code for two causes | one each |
-| `try/catch` in a handler to return a status | let it reach the middleware |
+| `try/catch` in a handler to return a status | let it reach the exception handler |
 | throw `Exception` for an expected refusal | it becomes a 500 and wakes someone up |
 | return the message of an unexpected exception | it is logged; the caller gets a fixed text |
 
@@ -154,12 +158,13 @@ rule cannot carry one: `ValidationBehavior` only collects messages per property.
 
 ## 7. Registration
 
-`app.UseMiddleware<ExceptionHandlingMiddleware>()`, first in the pipeline of
-[`Program.cs`](../../../src/TpdTemplate.Api/Program.cs), so that it covers everything after it. A new exception type
-needs a line in `GetStatusCode`, otherwise it is a 500.
+In [`Program.cs`](../../../src/TpdTemplate.Api/Program.cs): `AddProblemDetails()`, `AddExceptionHandler<ExpectedExceptionHandler>()`, and
+`app.UseExceptionHandler()` first in the pipeline, so that it covers everything after it. Without the last one the handler is never called. A new
+exception type needs a line in `ToProblem`, otherwise it is a 500.
 
 ## 8. Testing
 
 Scenarios assert the code (`Then it is refused with "ORDER_STOCK_INSUFFICIENT"`) and the numbers of the diagnostic.
-The status mapping is proven once per exception type, over HTTP, in the API tests. See
+The status mapping is proven once per exception type, over HTTP, in
+[`ExceptionResponseTests.cs`](../../../tests/TpdTemplate.Api.Tests/ExceptionResponseTests.cs): a new type needs its line there. See
 [testing-design](testing-design.md).

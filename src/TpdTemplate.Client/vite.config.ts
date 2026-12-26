@@ -19,7 +19,8 @@ export default defineConfig({
     }),
   ],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  server: { port: 5173, strictPort: true, proxy },
+  // Google's sign-in button needs this policy on http://localhost.
+  server: { port: 5173, strictPort: true, proxy, headers: { 'Referrer-Policy': 'no-referrer-when-downgrade' } },
   // The entry holds Vue, the router and the Nuxt UI shell (about 170 kB gzipped); pages are separate chunks.
   build: { chunkSizeWarningLimit: 600 },
   test: { environment: 'jsdom', include: ['src/**/*.test.ts'], restoreMocks: true, unstubGlobals: true },

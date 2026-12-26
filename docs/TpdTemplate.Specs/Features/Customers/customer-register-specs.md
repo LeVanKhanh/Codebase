@@ -1,7 +1,7 @@
 # Feature: Register as a customer
 
 ## Spec Links
-- **Source Feature (Azure DevOps):** none (template example)
+- **Source Feature:** none (template example)
 - **Backlog items:** none (template example)
 - **Existing Test Cases:** none (template example)
 - **Depends on:** the identity in the access token (`ICurrentUser`)

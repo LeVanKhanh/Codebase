@@ -1,7 +1,7 @@
 # Feature: Maintain and browse the catalogue
 
 ## Spec Links
-- **Source Feature (Azure DevOps):** none (template example)
+- **Source Feature:** none (template example)
 - **Backlog items:** none (template example)
 - **Existing Test Cases:** none (template example)
 - **Depends on:** [`product-add-specs.md`](product-add-specs.md) (must stay consistent: same rules on name and category, and a deleted product keeps its SKU) · [`product-price-schedule-specs.md`](product-price-schedule-specs.md) (the price in force) · [`order-place-specs.md`](../Orders/order-place-specs.md) (a pending order blocks a deletion)

@@ -39,7 +39,7 @@ public sealed class CommonSteps(ScenarioContextBase context)
     {
         string? actual = context.Error switch
         {
-            CustomException e => e.Code,
+            AppException e => e.Code,
             DomainException e => e.Code,
             _ => null
         };

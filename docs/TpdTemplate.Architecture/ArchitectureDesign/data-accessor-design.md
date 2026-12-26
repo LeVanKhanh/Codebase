@@ -117,8 +117,7 @@ is a `ComplexProperty`. Decimals are `(18, 2)` and dates are read back as UTC by
 5. Read the generated file. A rename is often generated as a drop and an add, which loses data.
 
 **The schema is managed in this repository.** In development the API migrates its database at startup.
-Deployed databases are migrated by the pipeline (a step to fill in, in
-[`deploy-stage.yaml`](../../../.azuredevops/templates/deploy-stage.yaml)), never by the API: write migrations
+Deployed databases are migrated by the product's own deployment pipeline, never by the API: write migrations
 that the version still running can live with. `dotnet tool restore` installs the pinned `dotnet-ef`.
 
 ---

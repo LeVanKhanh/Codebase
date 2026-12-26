@@ -52,7 +52,7 @@ describe('request', () => {
         {
           title: 'Validation Failure',
           status: 422,
-          detail: 'One or more validation errors occurred.',
+          detail: 'Not enough stock for: HW-KEYB.',
           errorCode: 'ORDER_STOCK_INSUFFICIENT',
           errors,
           diagnostic,

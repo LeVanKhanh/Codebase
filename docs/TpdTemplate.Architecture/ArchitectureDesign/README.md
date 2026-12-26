@@ -18,6 +18,7 @@ reads it before writing a line.
 | Document | Open it when you are touching… |
 |---|---|
 | **README.md** (this file) | anything: the code map and the decision tree |
+| [SolutionProfile](../SolutionProfile/README.md) | what an AI agent needs to find: commands, tracker, delivery, telemetry, test and review conventions |
 | [CodeFlow](../CodeFlow/README.md) | controllers, commands, queries, handlers, validators, mapping: the request path |
 | [domain-design](domain-design.md) | aggregates, value objects, invariants, domain events, enums |
 | [data-accessor-design](data-accessor-design.md) | `IUnitOfWork`, `IRepository<T>`, EF configuration, migrations, transactions, audit and history |
@@ -29,7 +30,7 @@ reads it before writing a line.
 | [exceptions-design](exceptions-design.md) | refusals, HTTP status mapping, `ValidationDiagnostic` |
 | [authorization-design](authorization-design.md) | **adding an endpoint**, JWT checking, sign-in providers, policies, row-level visibility |
 | [import-export-design](import-export-design.md) | `.xlsx` export; the recommended shape for an import or an upload |
-| [observability-design](observability-design.md) | Application Insights and logging conventions |
+| [observability-design](observability-design.md) | logging conventions, correlation, health, and where a product adds its monitoring tool |
 | [testing-design](testing-design.md) | Reqnroll scenarios, API tests, architecture tests |
 
 ---
@@ -48,7 +49,7 @@ TpdTemplate.Api ──► TpdTemplate.Infrastructure ──► TpdTemplate.Appli
 | [`src/TpdTemplate.Domain`](../../../src/TpdTemplate.Domain) | aggregates, value objects, enums, domain events, invariants, persistence **contracts** | any package or project reference |
 | [`src/TpdTemplate.Application`](../../../src/TpdTemplate.Application) | use cases, validators, notifications, domain event handlers, exceptions, and the **ports** in `Abstractions/` | HTTP types, a `DbContext`, a Refit client |
 | [`src/TpdTemplate.Infrastructure`](../../../src/TpdTemplate.Infrastructure) | EF Core, the mediator implementation, external services, storage, JWT checking, the notification queue | business rules |
-| [`src/TpdTemplate.Api`](../../../src/TpdTemplate.Api) | controllers, middleware, OpenAPI, telemetry set-up, the composition root | business rules, EF queries |
+| [`src/TpdTemplate.Api`](../../../src/TpdTemplate.Api) | controllers, error handling, OpenAPI, the composition root | business rules, EF queries |
 
 Four decisions to know before you start:
 
@@ -78,7 +79,7 @@ Infrastructure code it needs.
 ```
 src/TpdTemplate.Api/
   Controllers/<Feature>Controller.cs            thin: bind, mediator.Send, return
-  Middleware/ExceptionHandlingMiddleware.cs     the only place where a failure becomes a response
+  ErrorHandling/ExpectedExceptionHandler.cs     the only place where a failure becomes a response
 
 src/TpdTemplate.Application/
   Abstractions/<Concern>/                       ports
@@ -191,7 +192,6 @@ outbox instead.
 
 | Throw | HTTP | For |
 |---|---|---|
-| `BadRequestException` | 400 | the request is not well-formed |
 | `ForbiddenException` | 403 | authenticated, not allowed |
 | `NotFoundException` | 404 | does not exist, or the caller may not know that it does |
 | `AppConcurrencyException` | 409 | someone else changed the data first (thrown by `UnitOfWork`) |

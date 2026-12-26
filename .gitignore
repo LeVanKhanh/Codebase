@@ -329,9 +329,6 @@ paket-files/
 # Python Tools for Visual Studio (PTVS)
 __pycache__/
 
-# TpdTemplate SDD connector — Python venv + local env (generated; never commit)
-TpdTemplate.Agents/ConnectorAgent/.venv/
-TpdTemplate.Agents/ConnectorAgent/.env
 *.pyc
 
 # Cake - Uncomment if you are using it
@@ -487,11 +484,3 @@ src/.idea/*
 .idea/
 .idea/*
 /src/qodana.yaml
-
-# TestingAgent E2E run reports (local evidence, one file per run)
-/TpdTemplate.Agents/TestingAgent/TestRunResults/*
-!/TpdTemplate.Agents/TestingAgent/TestRunResults/.gitkeep
-
-# ObservabilityAgent run reports (local evidence, one file per pass)
-/TpdTemplate.Agents/ObservabilityAgent/Findings/*
-!/TpdTemplate.Agents/ObservabilityAgent/Findings/.gitkeep

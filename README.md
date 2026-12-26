@@ -1,7 +1,7 @@
 # TpdTemplate
 
 A .NET 10 code base to start a product from: Clean Architecture, domain-driven design, vertical slices with CQRS, and behaviour-driven
-tests, plus the spec-driven agent suite that builds on it. A small shop (categories, products, customers, orders) shows every pattern in use.
+tests. A small shop (categories, products, customers, orders) shows every pattern in use.
 
 ## Run it
 
@@ -44,8 +44,8 @@ dotnet test TpdTemplate.sln
 | `src/TpdTemplate.Api` | Controllers, error mapping, composition root | all |
 | `src/TpdTemplate.Client` | The [web client](src/TpdTemplate.Client/README.md): Vue 3, TypeScript, Nuxt UI. Not part of the .NET solution: it builds with npm | the API, over HTTP |
 | `docs/TpdTemplate.Architecture` | How and why it is built this way: start with [ArchitectureDesign](docs/TpdTemplate.Architecture/ArchitectureDesign/README.md) | |
+| `docs/TpdTemplate.Architecture/SolutionProfile` | What an AI agent needs to know about this solution: start with the [solution profile](docs/TpdTemplate.Architecture/SolutionProfile/README.md) | |
 | `docs/TpdTemplate.Specs` | What it must do: start with the [Spec Map](docs/TpdTemplate.Specs/Features/README.md) | |
-| `TpdTemplate.Agents`, `.claude` | The [agent suite](TpdTemplate.Agents/README.md) and its `/tpd-*` commands | |
 
 The complete example to copy is
 [`OrderPlace`](src/TpdTemplate.Application/Features/Orders/Commands/OrderPlace.cs): validation, a refusal with a diagnostic, an external
@@ -73,7 +73,6 @@ dotnet ef migrations add <Name> -p src/TpdTemplate.Infrastructure -s src/TpdTemp
 | Setting | Meaning |
 |---|---|
 | `ConnectionStrings:Default` | SQL Server. Outside Development, nothing is migrated at startup: apply migrations from your deployment |
-| `ApplicationInsights:ConnectionString` | Turns Application Insights on. Empty: console logs only |
 | `Authentication:Providers:<Name>` | One accepted token issuer. A wrong setup stops the application at startup |
 | `Authentication:AdminEmails` | Verified e-mail addresses that get the Admin role |
 | `Cors:AllowedOrigins` | Origins of the web client |
@@ -97,7 +96,9 @@ Never enable the `Local` provider outside Development: whoever holds its key can
 
 - Replace `LoggingEmailSender`, which only logs. Post-commit notifications live in memory and are lost if the process stops: add an outbox if
   one must never be missed.
-- Replace the deploy step in `.azuredevops/templates/deploy-stage.yaml`, which fails on purpose until you do, and apply the migrations there. The pipelines
-  have not run yet.
-- Connect the web client to your sign-in provider: its form works in development only.
-- Rename: replace `TpdTemplate` in file names and contents, and `tpdtemplate` in the settings and pipelines.
+- Choose a monitoring tool and register it in `Program.cs`: the template only logs to the console. See
+  [observability-design](docs/TpdTemplate.Architecture/ArchitectureDesign/observability-design.md).
+- Add the build and deployment pipeline for your platform, and apply the migrations there. The template has none. Then fill in the empty slots of the
+  [solution profile](docs/TpdTemplate.Architecture/SolutionProfile/README.md).
+- Connect the web client to your sign-in provider (Google is ready, see its [README](src/TpdTemplate.Client/README.md)): its form works in development only.
+- Rename: replace `TpdTemplate` in file names and contents, and `tpdtemplate` in the settings.

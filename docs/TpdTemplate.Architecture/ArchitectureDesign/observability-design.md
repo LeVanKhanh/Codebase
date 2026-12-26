@@ -1,53 +1,45 @@
 # Observability Design
 
-**Scope:** telemetry (Application Insights), logging, correlation, health.
+**Scope:** logging, correlation, health, and where a product adds its telemetry.
 
-**Open this document when you add a log line, a background process, or wonder why something is not in the telemetry.**
+**Open this document when you add a log line, a background process, or connect a monitoring tool.**
 
 ---
 
 ## 1. Responsibility
 
 Operators must be able to answer "what failed, for which request, and why" without a debugger. Application code only uses `ILogger<T>`
-and never depends on a telemetry SDK. The SDK is one line in the composition root, and can be replaced there.
+and never depends on a telemetry SDK. A product adds one in the composition root, and can replace it there.
 
 ---
 
 ## 2. Wiring
 
-[`ObservabilityDependencyInjection.cs`](../../../src/TpdTemplate.Api/Observability/ObservabilityDependencyInjection.cs):
+The template ships no telemetry SDK: **the application only logs to the console**, through the default ASP.NET Core logging. The monitoring tool
+depends on where a product runs, so the product chooses it:
 
-```csharp
-string? connectionString = configuration["ApplicationInsights:ConnectionString"];
-if (string.IsNullOrWhiteSpace(connectionString)) return services;
-
-services.AddApplicationInsightsTelemetry(options => options.ConnectionString = connectionString);
-```
-
-Enabled by its connection string alone: `ApplicationInsights:ConnectionString`, or the environment variable
-`ApplicationInsights__ConnectionString`. **Without one, the application only logs to the console.** One resource per environment.
-
-The package is version 3, which is built on OpenTelemetry. Requests, outgoing HTTP calls, SQL calls and `ILogger` entries are collected without code.
-Samples written for version 2 (`ITelemetryInitializer`, `ITelemetryProcessor`) do not apply.
+1. add its package to the API project, with the version in [`Directory.Packages.props`](../../../Directory.Packages.props);
+2. register it in [`Program.cs`](../../../src/TpdTemplate.Api/Program.cs), enabled by a setting, so that development runs without it;
+3. register the activity source of the background work (§5);
+4. fill in the `telemetry` slot of the [solution profile](../SolutionProfile/README.md).
 
 ---
 
-## 3. What reaches the telemetry
+## 3. What is logged
 
 | Filter | Set in |
 |---|---|
 | log level: `Information`, but `Warning` for ASP.NET Core, EF Core and `HttpClient` | `Logging:LogLevel` in [`appsettings.json`](../../../src/TpdTemplate.Api/appsettings.json) |
-| sampling | `TracesPerSecond` or `SamplingRatio` in the options of `AddApplicationInsightsTelemetry`; the SDK's default applies today |
 
 There is no custom filter. **Expected refusals are not errors**: the
-[exception middleware](exceptions-design.md) logs a 4xx as information and only statuses from 500 up as errors. An alert on errors therefore means something. A
+[exception handler](exceptions-design.md) logs a 4xx as information and only statuses from 500 up as errors. An alert on errors therefore means something. A
 502 is an error too: another system failed, and someone should know.
 
 ---
 
 ## 4. Who made the request
 
-The telemetry does not record the user. When an investigation needs it, log `ICurrentUser.Id`, which is a technical id and not an address. For changes to data, the
+The logs do not record the user. When an investigation needs it, log `ICurrentUser.Id`, which is a technical id and not an address. For changes to data, the
 audit columns and `EntityChangeHistory` already say who did what ([data-accessor-design §6](data-accessor-design.md)).
 
 ---
@@ -61,8 +53,8 @@ A notification is handled after the request has ended. To keep both in one trace
 using Activity? activity = s_activitySource.StartActivity(name, ActivityKind.Consumer, notification.TraceParent);
 ```
 
-The SDK only exports the activity sources it is told about: `AddObservability` registers this one. A new source needs its own
-`AddSource` line there, or `StartActivity` returns null.
+Nothing listens to this source in the template, so `StartActivity` returns null and the code allows for it. A telemetry SDK only exports the sources it is
+told about: register `Setup.NotificationsActivitySource`, and every new source, where the SDK is registered.
 
 Any new background process does the same: one activity per unit of work, one scope, and a `catch` that logs. An exception that escapes a `BackgroundService` stops the host.
 
@@ -89,9 +81,9 @@ Any new background process does the same: one activity per unit of work, one sco
 
 | Don't | Do |
 |---|---|
-| log and rethrow | let the middleware log once |
-| log every refusal in the handler | the middleware does |
-| log the start and end of each handler | the request is already in the telemetry |
+| log and rethrow | let the exception handler log once |
+| log every refusal in the handler | the exception handler does |
+| log the start and end of each handler | a monitoring tool records requests by itself |
 | `TelemetryClient` in Application | `ILogger` |
 | swallow an exception without a log | log it with its context |
 
@@ -99,9 +91,9 @@ Any new background process does the same: one activity per unit of work, one sco
 
 ## 8. Registration
 
-`builder.Services.AddObservability(builder.Configuration)` in [`Program.cs`](../../../src/TpdTemplate.Api/Program.cs). `/health` is public and checks the database
+Nothing to register for logging. `/health` is public and checks the database
 connection; use it for the platform's probe.
 
 ## 9. Testing
 
-Telemetry has no automated test. After a deployment, call an endpoint, then find the request in Application Insights together with its SQL dependency.
+Logging has no automated test. In a product with a monitoring tool: after a deployment, call an endpoint, then find the request there with its SQL call.

@@ -1,7 +1,7 @@
 # Feature: Schedule a product price
 
 ## Spec Links
-- **Source Feature (Azure DevOps):** none (template example)
+- **Source Feature:** none (template example)
 - **Backlog items:** none (template example)
 - **Existing Test Cases:** none (template example)
 - **Depends on:** [`product-add-specs.md`](product-add-specs.md) (the first price and the currency of the product)

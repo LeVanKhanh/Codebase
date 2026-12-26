@@ -1,7 +1,7 @@
 # Prompts — driving a slice from spec to test
 
-Ready-made requests for working on one slice by hand. The slash commands (`/tpd-specs`, `/tpd-develop`,
-`/tpd-unit-test`) run the same steps through the agents; prefer them for a whole Backlog Item.
+Ready-made requests for working on one slice by hand. The delivery agents (`manage-specs-agent`,
+`development-agent`, `unit-test-agent`) run the same steps; prefer them for a whole Backlog Item.
 
 Replace the names in the examples. One slice is always the same chain:
 `order-place-specs.md` → `OrderPlace.cs` → `OrderPlace.feature` → `OrderPlaceSteps.cs`.
