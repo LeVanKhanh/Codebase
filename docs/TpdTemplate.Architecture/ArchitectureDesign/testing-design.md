@@ -2,8 +2,8 @@
 
 **Scope:** the two test projects, what each one proves, and what neither can.
 
-**Open this document before writing a test.** How scenarios are shaped, numbered and written is described in
-[test-conventions](../SolutionProfile/test-conventions.md).
+**To write a test, read [test-conventions](../SolutionProfile/test-conventions.md) instead**: it is short and usually enough. Come here for how the test host
+works and why, for API tests, and for what the suite cannot prove.
 
 ---
 
@@ -30,7 +30,7 @@ dotnet test TpdTemplate.sln
 | who may see or change a row | a scenario |
 | an endpoint's policy, route or status code | an API test |
 | that a token is refused | an API test |
-| a pure calculation with many cases, or a cache base class | a plain xUnit test |
+| an infrastructure class, or a calculation that no BR or VR names | a plain xUnit test |
 | that layers point inwards | already in [`ArchitectureTests`](../../../tests/TpdTemplate.Api.Tests/ArchitectureTests.cs); add a rule there |
 
 Default to a scenario. Do not write a second test that mocks `IUnitOfWork` to prove what a scenario already proves.

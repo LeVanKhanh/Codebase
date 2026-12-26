@@ -161,5 +161,5 @@ mediator scan.
 ## 9. Testing
 
 Most invariants are exercised through the use case that reaches them, in a Reqnroll scenario asserting
-the code (`Then it is refused with "PRODUCT_PRICE_NOT_FUTURE"`). A pure calculation with many cases may
+the code (`Then it is refused with "PRODUCT_PRICE_NOT_FUTURE"`). A calculation that no BR or VR names may
 have a plain xUnit test, with no mock. See [testing-design](testing-design.md).

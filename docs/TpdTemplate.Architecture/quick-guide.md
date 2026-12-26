@@ -67,7 +67,7 @@ A schema change ships its migration:
 dotnet ef migrations add <Name> --project src/TpdTemplate.Infrastructure --startup-project src/TpdTemplate.Api --output-dir DataAccessor/Migrations
 ```
 
-Tests are written from the spec and run through `IMediator.Send`: `Handler.Handle` would skip the `Validator`. Hand over every refusal code, route, policy,
+Tests follow the [test conventions](SolutionProfile/test-conventions.md): they are written from the spec and run through `IMediator.Send`: `Handler.Handle` would skip the `Validator`. Hand over every refusal code, route, policy,
 migration and new setting.
 
 ## 4. When this is not enough
