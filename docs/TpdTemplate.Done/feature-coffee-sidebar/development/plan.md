@@ -54,7 +54,7 @@ Paths are under `src/TpdTemplate.Client/src`. Nothing here refuses a request, so
 
 - **Schema or data:** none
 - **Settings and permissions:** none
-- **Parts no agent owns:** the front-end quick guide says that the menu is in `app/App.vue`; it will be in `app/AppMenu.vue`
+- **Parts no agent owns:** the front-end quick guide named `app/App.vue` for the menu; corrected to `app/AppMenu.vue`, with the requester's yes
 
 ## Contract for the tests
 
@@ -82,4 +82,3 @@ Paths are under `src/TpdTemplate.Client/src`. Nothing here refuses a request, so
   became semantic classes; `app/AppMenu.stories.ts` shows the states of the menu. Type check, lint, build and Storybook build: exit code 0.
 - M1, with the keyboard only, on a wide screen (full and narrow) and on a phone: everything can be reached, the focus can be seen, an open menu on a phone keeps it, and
   signing out works. Once, the menu on the name was still open a second after Escape; five more tries closed it, and the cause is not known.
-- For a person: the row "a page" of the front-end quick guide still names `app/App.vue` for the menu.

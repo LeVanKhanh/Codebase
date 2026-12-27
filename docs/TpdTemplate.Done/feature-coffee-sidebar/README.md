@@ -2,8 +2,8 @@
 
 - **Outcome for the user:** customers and visitors find every page in a sidebar that fits the shop
 - **From idea:** `coffee-sidebar.md` · **Depends on:** none
-- **Branch:** `feature/coffee-sidebar` · **Specs approved:** `e7a9c2e`, 2026-12-27: "Duyệt spec", "Duyệt, bắt đầu" for `NAV:BR17`, "Đồng ý, làm đi" for Q8 to Q10
-- **Started:** 2026-12-27 · **State:** in progress
+- **Branch:** `feature/coffee-sidebar` · **Specs approved:** `e171453`, 2026-12-27: "Duyệt spec", "Duyệt, bắt đầu" for `NAV:BR17`, "Đồng ý, làm đi" for Q8 to Q10, "Đồng ý, đóng feature" for the last two texts
+- **Started:** 2026-12-27 · **State:** done, 2026-12-27
 
 ## Request
 
@@ -35,23 +35,23 @@ The second message, of 2026-12-27, came with the original design, an interactive
 
 Confirmed by the requester on 2026-12-27, together with the specs: "Duyệt spec".
 
-- [ ] The site starts on Home, which everybody may open. It is empty apart from its title: it is designed later.
-- [ ] On a wide screen (1024 pixels or more) every page except the sign-in page has a sidebar on the left. The item of the current page stands out in caramel.
-- [ ] A visitor sees the group "Shop": Home, Menu, My bag. A signed-in user also sees the group "My account": My orders.
-- [ ] The top of the sidebar has "Welcome!" and a "Sign in" button for a visitor; for a signed-in user their initials and name, "Administrator" if they are one, and a menu
+- [x] The site starts on Home, which everybody may open. It is empty apart from its title: it is designed later.
+- [x] On a wide screen (1024 pixels or more) every page except the sign-in page has a sidebar on the left. The item of the current page stands out in caramel.
+- [x] A visitor sees the group "Shop": Home, Menu, My bag. A signed-in user also sees the group "My account": My orders.
+- [x] The top of the sidebar has "Welcome!" and a "Sign in" button for a visitor; for a signed-in user their initials and name, "Administrator" if they are one, and a menu
       with "Sign out".
-- [ ] The name of the shop is not in the sidebar. It is at the top of every page, on every screen, with the light/dark switch.
-- [ ] A button switches between the full sidebar and a narrow bar with icons only, where each icon still tells its name. The browser remembers the choice.
-- [ ] On a narrower screen the menu button is next to the name of the shop. The menu slides in from the left, and closes after a choice, a tap beside it or Escape.
-- [ ] Each item has an icon in its own soft colour and is at least 48 pixels high.
-- [ ] "My bag" shows the number of units in it, and a dot on its icon when the sidebar is narrow.
-- [ ] A visitor who chooses a page that needs a sign-in gets the sign-in page, and then the page they chose. Whoever signs out is on Home.
-- [ ] The sidebar is espresso in light and in dark mode; the pages have the background of the shop, cream or dark roast. Text has a contrast of at least 4.5 to 1, the icons
+- [x] The name of the shop is not in the sidebar. It is at the top of every page, on every screen, with the light/dark switch.
+- [x] A button switches between the full sidebar and a narrow bar with icons only, where each icon still tells its name. The browser remembers the choice.
+- [x] On a narrower screen the menu button is next to the name of the shop. The menu slides in from the left, and closes after a choice, a tap beside it or Escape.
+- [x] Each item has an icon in its own soft colour and is at least 48 pixels high.
+- [x] "My bag" shows the number of units in it, and a dot on its icon when the sidebar is narrow.
+- [x] A visitor who chooses a page that needs a sign-in gets the sign-in page, and then the page they chose. Whoever signs out is on Home.
+- [x] The sidebar is espresso in light and in dark mode; the pages have the background of the shop, cream or dark roast. Text has a contrast of at least 4.5 to 1, the icons
       of the menu at least 3 to 1.
-- [ ] The colours of the sidebar, its icons and the pages, and the words "Menu" and "My bag", are set in the same place as the name of the shop, and the guide there says how
+- [x] The colours of the sidebar, its icons and the pages, and the words "Menu" and "My bag", are set in the same place as the name of the shop, and the guide there says how
       to replace them.
-- [ ] "Menu" and "My bag" replace "Products" and "Cart" as the names of the pages. Messages use neither word.
-- [ ] The menu works with the keyboard and does not slide for people who asked their device for less motion. The sign-in page still has no menu.
+- [x] "Menu" and "My bag" replace "Products" and "Cart" as the names of the pages. Messages use neither word.
+- [x] The menu works with the keyboard and does not slide for people who asked their device for less motion. The sign-in page still has no menu.
 
 **Out of scope:** the group "Admin", which comes with its first page (feature "Manage orders"); the design of Home; visitors who see products or articles, or buy; a page
 with the profile of the customer; pictures and descriptions of products; new addresses for the pages.
@@ -60,9 +60,9 @@ with the profile of the customer; pictures and descriptions of products; new add
 
 | Part | Owner | State | Evidence |
 |---|---|---|---|
-| [Specs](specs/plan.md) | `manage-specs-agent` | done | `e7a9c2e` |
-| [Development](development/plan.md) | `development-agent` | done | type check, lint and build green, 2026-12-27; not committed |
-| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | Vitest 106 of 106, Playwright 39 of 39 and M1 by hand, 2026-12-27 |
+| [Specs](specs/plan.md) | `manage-specs-agent` | done | `e171453` |
+| [Development](development/plan.md) | `development-agent` | done | type check, lint and build green, 2026-12-27: `741781e` |
+| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | Vitest 106 of 106, Playwright 39 of 39 and M1 by hand; back end 143 of 143, 2026-12-27 |
 | Review | `code-review-agent` | done | Approve, 2026-12-27, at the fourth look; its last remark, a line in the console, is done |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.
@@ -90,3 +90,4 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 | 2026-12-27 | The specs and the acceptance criteria are approved | requester: "Duyệt spec" |
 | 2026-12-27 | Q6: signing out leads to Home. Q7: how visitors pay is a later feature; this one is about the sidebar | requester |
 | 2026-12-27 | Q8: with an expired sign-in, Home opens as for a visitor. Q9: the text of a button that cannot be used is exempt from `SHOP:BR4`. Q10: a line without a quantity has no units | requester: "Đồng ý, làm đi" |
+| 2026-12-27 | The feature is complete. Not checked, and known: a real screen reader, a real phone, browsers other than Edge and Chromium, a real Google sign-in | requester: "Đồng ý, đóng feature" |

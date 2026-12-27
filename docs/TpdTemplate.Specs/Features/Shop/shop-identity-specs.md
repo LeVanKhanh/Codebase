@@ -34,7 +34,7 @@
 ## Code Files (Dev input Context)
 - **The one place with the details of the shop, its picture:** `src/TpdTemplate.Client/src/shared/shop/`: `shop.ts`, `colors.css`, `picture.webp`, and the guide in `README.md`
 - **Menu and names of the pages:** see [`app-navigation-specs.md`](../Navigation/app-navigation-specs.md)
-- **Texts that use the old words "Products" and "Cart":** `src/TpdTemplate.Client/src/features/products/ProductsPage.vue`, `src/TpdTemplate.Client/src/features/products/ProductTable.vue`, `src/TpdTemplate.Client/src/features/cart/CartPage.vue`, `src/TpdTemplate.Client/src/app/router.ts`
+- **Where the two words are used:** `src/TpdTemplate.Client/src/app/AppMenu.vue`, `src/TpdTemplate.Client/src/features/products/ProductsPage.vue`, `src/TpdTemplate.Client/src/features/products/ProductTable.vue`, `src/TpdTemplate.Client/src/features/cart/CartPage.vue`, `src/TpdTemplate.Client/src/app/router.ts`
 - **Colours:** `src/TpdTemplate.Client/vite.config.ts`, `src/TpdTemplate.Client/src/app/main.css`
 - **Header and tab title:** `src/TpdTemplate.Client/src/app/App.vue`, `src/TpdTemplate.Client/src/app/router.ts`, `src/TpdTemplate.Client/index.html`
 - **Tests:** `src/TpdTemplate.Client/src/app/App.test.ts` · `src/TpdTemplate.Client/e2e/sign-in.spec.ts`

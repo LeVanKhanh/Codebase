@@ -1,6 +1,6 @@
 # Idea: A coffee sidebar as the menu of the app
 
-- **Status:** split into features
+- **Status:** split into features; feature 1 is done, 2026-12-27
 - **Date:** 2026-12-27
 
 ## Idea
@@ -129,9 +129,31 @@ Measured in the picture. All text and icons pass, on dark brown:
 | 1 | Coffee sidebar | A signed-in user finds every page in a sidebar that fits the shop | the menu of the app: **new spec**; the identity of the shop: changed | | `feature-coffee-sidebar` |
 | 2 | Manage orders | An administrator handles the orders of every customer on the site | read orders: changed, with a new list; confirm or cancel: used as it is; the menu: changed | 1 | |
 | 3 | Manage products | An administrator maintains the catalogue on the site | add a product, schedule a price, maintain the catalogue, perhaps adjust the stock | 1 | |
+| 4 | Visitors see products | A visitor sees what the shop sells without signing in | read the catalogue: changed, `MAINT:BR1`; the menu | 1 | |
+| 5 | Visitors buy | A visitor chooses products, sees the total and pays at the counter or with a member of the staff | to be split; perhaps `PLACE:BR1` | 4 | |
+| 6 | Home | The first page shows the shop | Home: changed, `NAV:BR1` | 1 | |
 
 - The sidebar goes first: it changes the web client only, and the others need a place for their items.
 - The group *Admin*, and the rule who sees it, come with feature 2, the first page for administrators. Until then an administrator sees the same items as a customer.
 - Feature 2 is worth most: today nobody can confirm an order on the site.
 - Feature 3 is probably more than one. Split it when its turn comes.
 - Left out: the page "Menu" in the picture. A product has no picture and no description today, so that page is a separate idea that starts in the API.
+
+## Visitors: what was said while the sidebar was built
+
+Features 4 to 6 come from these answers of 2026-12-27. They are not split or agreed as features yet.
+
+> Tạo trang home trống mình sẽ thiết kế sau. KHách vãng lai vẫn có thể xem sản phẩm, bài viết, mua hàng....
+
+> Khách hàng có lựa chọn thanh toán tại Quầy hoặc nhân viên hỗ trợ thanh toán không cần login. Vậy Khách có thể chọn món, Thành tổng tiền rồi liên hệ nhân viên. Khi
+> login thì có thêm lựa chọn thanh toán online. Nhưng nó chưa phải làm bây giờ, phiên này tập trung vào side bar
+
+To settle when their turn comes (findings and suggestions of the agent):
+
+- **What a visitor sees of a product.** The list gives the exact stock and the detail the future prices (`MAINT:BR5`). Suggestion: name, category, price of today,
+  available or not.
+- **Is a visitor's choice an order?** Then `PLACE:BR1` changes, and the first line of *Always true* in `product.md`. Or it is only shown to the staff with its total; then
+  neither changes.
+- The bag shows no total today, it is emptied whenever the sign-in changes, and the product has no payment of any kind.
+- The welcome text "Sign in to see the menu and place your order." is wrong as soon as visitors see the products.
+- Articles do not exist in the product: a separate idea.

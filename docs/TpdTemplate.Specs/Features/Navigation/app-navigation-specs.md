@@ -45,14 +45,15 @@
 - **Handler:** none. The menu is part of the web client, and Home is its page `/`. The other pages keep their addresses.
 
 ## Code Files (Dev input Context)
-- **Menu and top of the page:** `src/TpdTemplate.Client/src/app/App.vue`, and parts *to be created*
-- **Home:** *to be created*
+- **Menu and top of the page:** `src/TpdTemplate.Client/src/app/App.vue` · `src/TpdTemplate.Client/src/app/AppMenu.vue` · `src/TpdTemplate.Client/src/app/AppMenuUser.vue`
+- **Home:** `src/TpdTemplate.Client/src/app/HomePage.vue`
 - **Pages and who may open them:** `src/TpdTemplate.Client/src/app/router.ts`
 - **Name and sign-out:** `src/TpdTemplate.Client/src/features/auth/session.ts` · `src/TpdTemplate.Client/src/main.ts`
 - **Administrator:** `src/TpdTemplate.Client/src/features/users/queries.ts`
 - **Units in the bag:** `src/TpdTemplate.Client/src/features/cart/cart.ts`
 - **Colours and words:** `src/TpdTemplate.Client/src/shared/shop/`
-- **Tests:** *to be created*
+- **Expired sign-in:** `src/TpdTemplate.Client/src/app/router.ts` · `src/TpdTemplate.Client/src/app/expiredSignIn.ts`
+- **Tests:** `src/TpdTemplate.Client/src/app/AppMenu.test.ts` · `src/TpdTemplate.Client/src/app/expiredSignIn.test.ts` · `src/TpdTemplate.Client/e2e/menu.spec.ts`
 
 ## Domain Dependencies
 None.
