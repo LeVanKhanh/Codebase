@@ -2,7 +2,7 @@
 
 - **Outcome for the user:** customers and visitors find every page in a sidebar that fits the shop
 - **From idea:** `coffee-sidebar.md` · **Depends on:** none
-- **Branch:** `feature/coffee-sidebar` · **Specs approved:** not yet
+- **Branch:** `feature/coffee-sidebar` · **Specs approved:** `46b493d`, 2026-12-27, "Duyệt spec"
 - **Started:** 2026-12-27 · **State:** in progress
 
 ## Request
@@ -33,7 +33,7 @@ The second message, of 2026-12-27, came with the original design, an interactive
 
 ## Acceptance criteria
 
-**Proposed on 2026-12-27, changed the same day after the answers to Q1 to Q5. To be confirmed together with the specs.**
+Confirmed by the requester on 2026-12-27, together with the specs: "Duyệt spec".
 
 - [ ] The site starts on Home, which everybody may open. It is empty apart from its title: it is designed later.
 - [ ] On a wide screen (1024 pixels or more) every page except the sign-in page has a sidebar on the left. The item of the current page stands out in caramel.
@@ -60,7 +60,7 @@ with the profile of the customer; pictures and descriptions of products; new add
 
 | Part | Owner | State | Evidence |
 |---|---|---|---|
-| [Specs](specs/plan.md) | `manage-specs-agent` | in progress | drafted, wait for approval |
+| [Specs](specs/plan.md) | `manage-specs-agent` | done | `46b493d` |
 | [Development](development/plan.md) | `development-agent` | not started | |
 | [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | not started | |
 | Review | `code-review-agent` | not started | |
@@ -69,7 +69,7 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 
 ## You must do
 
-- [ ] Confirm the acceptance criteria and approve the specs in [specs/plan.md](specs/plan.md).
+- [x] Confirm the acceptance criteria and approve the specs in [specs/plan.md](specs/plan.md).
 - [ ] Answer Q6 and Q7 in [specs/challenge.md](specs/challenge.md). They do not block this feature.
 
 ## Decisions
@@ -84,3 +84,4 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 | 2026-12-27 | Q4: an empty Home comes with this feature; visitors who see and buy things come later | requester |
 | 2026-12-27 | Q5: the colours are those of the shop, not of a design from elsewhere, in light and in dark mode | requester |
 | 2026-12-27 | The site starts on Home. A visitor sees the menu of the shop and a sign-in button; signing in adds the menus of the person | requester |
+| 2026-12-27 | The specs and the acceptance criteria are approved | requester: "Duyệt spec" |

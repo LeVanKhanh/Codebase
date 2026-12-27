@@ -29,12 +29,12 @@ Conflict: the old and the new cannot both hold, so it is a question in [challeng
 
 | # | File under `TpdTemplate.Specs` | New or change | What and why | Rules added or superseded | State |
 |---|---|---|---|---|---|
-| 1 | `Features/Navigation/app-navigation-specs.md` | new | Home, the sidebar, the top of the page, the user menu, for users and visitors | `NAV:BR1`–`BR16` | drafted |
-| 2 | `Features/Shop/shop-identity-specs.md` | change | more details of the shop; scenarios `HP_003`, `EC_001` changed, `HP_004`, `HP_005` new | `SHOP:BR1`, `BR3` | drafted |
-| 3 | `Features/Auth/sign-in-specs.md` | change | Home is the start page; scenarios `HP_002`, `BR_003` changed | `SIGNIN:BR2`, `BR6` | drafted |
-| 4 | `Features/README.md` | change | row 12, graph, layout exception | | drafted |
-| 5 | `product.md` | change | Home is open to visitors; what the shop owner sets | | drafted |
-| 6 | `Support/glossary.md` | change | "Menu", "My bag", "Home", "Visitor" | | drafted |
+| 1 | `Features/Navigation/app-navigation-specs.md` | new | Home, the sidebar, the top of the page, the user menu, for users and visitors | `NAV:BR1`–`BR16` | approved |
+| 2 | `Features/Shop/shop-identity-specs.md` | change | more details of the shop; scenarios `HP_003`, `EC_001` changed, `HP_004`, `HP_005` new | `SHOP:BR1`, `BR3` | approved |
+| 3 | `Features/Auth/sign-in-specs.md` | change | Home is the start page; scenarios `HP_002`, `BR_003` changed | `SIGNIN:BR2`, `BR6` | approved |
+| 4 | `Features/README.md` | change | row 12, graph, layout exception | | approved |
+| 5 | `product.md` | change | Home is open to visitors; what the shop owner sets | | approved |
+| 6 | `Support/glossary.md` | change | "Menu", "My bag", "Home", "Visitor" | | approved |
 
 **Collision:** none, no other feature is in progress.
 
@@ -44,8 +44,8 @@ State: `to do`, `drafted` or `approved`.
 
 - [x] Read the product page and all live rules
 - [x] Challenge the request: [challenge.md](challenge.md)
-- [ ] The requester confirmed this list of files, together with the text
+- [x] The requester confirmed this list of files, together with the text
 - [x] Write or change each file above
 - [x] Update the Spec Map
 - [x] Challenge the drafts again, as the developer and as the tester
-- [ ] Approval, recorded in [README.md](../README.md)
+- [x] Approval, recorded in [README.md](../README.md)
