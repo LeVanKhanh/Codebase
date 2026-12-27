@@ -2,7 +2,7 @@
 
 - **Outcome for the user:** customers and visitors find every page in a sidebar that fits the shop
 - **From idea:** `coffee-sidebar.md` · **Depends on:** none
-- **Branch:** `feature/coffee-sidebar` · **Specs approved:** `46b493d`, 2026-12-27, "Duyệt spec"
+- **Branch:** `feature/coffee-sidebar` · **Specs approved:** `283bccc`, 2026-12-27, "Duyệt spec", then "Duyệt, bắt đầu" for `NAV:BR17`
 - **Started:** 2026-12-27 · **State:** in progress
 
 ## Request
@@ -60,7 +60,7 @@ with the profile of the customer; pictures and descriptions of products; new add
 
 | Part | Owner | State | Evidence |
 |---|---|---|---|
-| [Specs](specs/plan.md) | `manage-specs-agent` | in progress | `46b493d` approved; `NAV:BR17`, added after it, waits for approval |
+| [Specs](specs/plan.md) | `manage-specs-agent` | done | `283bccc` |
 | [Development](development/plan.md) | `development-agent` | not started | |
 | [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | not started | |
 | Review | `code-review-agent` | not started | |
@@ -71,7 +71,7 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 
 - [x] Confirm the acceptance criteria and approve the specs in [specs/plan.md](specs/plan.md).
 - [x] Answer Q6 and Q7 in [specs/challenge.md](specs/challenge.md).
-- [ ] Approve `NAV:BR17`.
+- [x] Approve `NAV:BR17`.
 
 ## Decisions
 
