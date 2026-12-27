@@ -1,19 +1,17 @@
 import { expect, test, type Page } from '@playwright/test'
+import { effectiveBackground, measureColours, signIn } from './testing'
 
 // What only a real browser can show: places, colours and tabs. The rules of signing in are in src/app/App.test.ts.
 
-async function signIn(page: Page): Promise<void> {
-  await page.getByLabel('E-mail').fill('e2e-sign-in@example.com')
-  await page.getByLabel('Name', { exact: true }).fill('E2E User')
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
-}
-
 /** The page as it is when connected to Google, with a stand-in for the button that Google draws. */
 async function connectGoogle(page: Page): Promise<void> {
-  // Vite adds a time to the address of a file that has changed since it started.
-  await page.route(/\/SignInPage\.vue(\?t=\d+)?$/, async (route) => {
+  // The page as the dev server sends it, or as a build in development mode has it. Vite adds a time to the address of a file that has
+  // changed since it started.
+  await page.route(/\/SignInPage(\.vue|-[\w-]+\.js)(\?t=\d+)?$/, async (route) => {
     const response = await route.fetch()
-    const body = (await response.text()).replaceAll('import.meta.env.VITE_GOOGLE_CLIENT_ID', '"e2e"')
+    const body = (await response.text())
+      .replaceAll('import.meta.env.VITE_GOOGLE_CLIENT_ID', '"e2e"')
+      .replace('googleClientId:void 0', 'googleClientId:"e2e"')
     await route.fulfill({ response, body })
   })
   await page.route('https://accounts.google.com/gsi/client', (route) =>
@@ -27,55 +25,6 @@ async function connectGoogle(page: Page): Promise<void> {
       } } } }`,
     }),
   )
-}
-
-/** The lowest contrast of a text that is in a colour of the shop, or on one, and how many there are. */
-function shopContrast(page: Page): Promise<{ lowest: number; text: string; count: number }> {
-  return page.evaluate(() => {
-    const canvas = document.createElement('canvas')
-    canvas.width = canvas.height = 1
-    const context = canvas.getContext('2d', { willReadFrequently: true })!
-    // Lets the browser mix the layers, whatever notation a colour has.
-    const paint = (layers: string[]) => {
-      context.clearRect(0, 0, 1, 1)
-      for (const layer of layers) {
-        context.fillStyle = layer
-        context.fillRect(0, 0, 1, 1)
-      }
-      return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
-    }
-    const luminance = (rgb: number[]) => {
-      const [r, g, b] = rgb.map((value) => (value / 255 <= 0.04045 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4))
-      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
-    }
-    const root = getComputedStyle(document.documentElement)
-    const colour = (name: string) => root.getPropertyValue(name).trim()
-    const shop = ['--ui-primary', '--ui-secondary'].map((name) => String(paint([colour(name)])))
-
-    const found: { contrast: number; text: string }[] = []
-    for (const element of document.querySelectorAll<HTMLElement>('body *')) {
-      const text = [...element.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE).map((node) => node.textContent!.trim()).join('')
-      if (!text || !element.checkVisibility() || element.matches('script, style')) continue
-      const layers: string[] = []
-      let onGradient = false
-      for (let parent: HTMLElement | null = element; parent && !onGradient; parent = parent.parentElement) {
-        const style = getComputedStyle(parent)
-        layers.unshift(style.backgroundColor)
-        onGradient = style.backgroundImage.includes('gradient')
-      }
-      const textColour = getComputedStyle(element).color
-      const isShop = onGradient || shop.includes(String(paint([textColour]))) || layers.some((layer) => shop.includes(String(paint(['white', layer]))))
-      if (!isShop) continue
-      // On the gradient, the end where the text is harder to read counts.
-      const bases = onGradient ? [colour('--shop-background'), colour('--shop-background-end')] : [colour('--ui-bg') || 'white']
-      for (const base of bases) {
-        const [light, dark] = [luminance(paint([base, ...layers])), luminance(paint([base, ...layers, textColour]))].sort((a, b) => b - a)
-        found.push({ contrast: (light! + 0.05) / (dark! + 0.05), text })
-      }
-    }
-    const worst = found.sort((a, b) => a.contrast - b.contrast)[0]
-    return { lowest: worst?.contrast ?? 0, text: worst?.text ?? '', count: found.length }
-  })
 }
 
 test.describe('the sign-in page', () => {
@@ -138,18 +87,62 @@ test.describe('the colours of the shop', () => {
   })
 
   test('SHP_ANY_SIT_HP_003: one change of the primary colour reaches every page', async ({ page }) => {
+    // The two shades an owner replaces: of light and of dark mode. The menu is dark in both.
     await page.addInitScript(() => {
-      const useBlue = () => document.documentElement?.style.setProperty('--color-shop-primary-500', 'rgb(0, 0, 255)')
-      document.addEventListener('DOMContentLoaded', useBlue)
+      document.addEventListener('DOMContentLoaded', () => {
+        document.documentElement.style.setProperty('--color-shop-primary-500', 'rgb(0, 0, 255)')
+        document.documentElement.style.setProperty('--color-shop-primary-400', 'rgb(0, 0, 255)')
+      })
     })
     const blue = 'rgb(0, 0, 255)'
+    /** The elements that still have the wood of the sample shop, #7A4A2B or #D2A679. */
+    const inWood = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('body, body *')]
+          .filter((element) => {
+            const { color, backgroundColor, borderTopColor } = getComputedStyle(element)
+            return [color, backgroundColor, borderTopColor].some((value) => ['rgb(122, 74, 43)', 'rgb(210, 166, 121)'].includes(value))
+          })
+          .map((element) => element.outerHTML.slice(0, 200)),
+      )
+    const menu = page.getByRole('navigation', { name: 'Main' })
+
     await page.goto('/sign-in')
     await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toHaveCSS('background-color', blue)
+    expect(await inWood()).toEqual([])
+
     await signIn(page)
-    await expect(page.getByRole('button', { name: 'Add Domain-Driven Design to cart' })).toHaveCSS('color', blue)
+    await menu.getByRole('link', { name: 'Menu' }).click()
+    await expect(page.getByRole('button', { name: 'Add Domain-Driven Design' })).toHaveCSS('color', blue)
+    await expect(menu.getByRole('link', { name: 'Menu' })).toHaveCSS('color', blue)
+    expect(await inWood()).toEqual([])
+
+    await menu.getByRole('link', { name: 'My orders' }).click()
+    await expect(page.getByRole('heading', { name: 'My orders' })).toBeVisible()
+    await expect(menu.getByRole('link', { name: 'My orders' })).toHaveCSS('color', blue)
+    expect(await inWood()).toEqual([])
   })
 
   for (const colorScheme of ['light', 'dark'] as const) {
+    test(`SHP_ANY_SIT_HP_005: the page, the menu and an icon have their own colours in ${colorScheme} mode`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme })
+      await page.addInitScript(() => {
+        document.addEventListener('DOMContentLoaded', () => {
+          document.documentElement.style.setProperty('--shop-background', 'rgb(1, 2, 3)')
+          document.documentElement.style.setProperty('--shop-menu-background', 'rgb(4, 5, 6)')
+          document.documentElement.style.setProperty('--shop-icon-home', 'rgb(7, 8, 9)')
+        })
+      })
+      await page.goto('/')
+      const title = page.getByRole('heading', { name: 'Home' })
+      await expect(title).toBeVisible()
+      await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${colorScheme}\\b`))
+      expect(await effectiveBackground(title)).toBe('rgb(1, 2, 3)')
+      expect(await effectiveBackground(page.getByRole('navigation', { name: 'Main' }))).toBe('rgb(4, 5, 6)')
+      const { icons } = await measureColours(page)
+      expect(icons.find(({ item }) => item === 'Home')?.colour).toBe('7,8,9')
+    })
+
     test(`SHP_ANY_SIT_EC_001: text is easy to read in ${colorScheme} mode`, async ({ page }) => {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
       // One order, so that the list has a link to look at.
@@ -163,33 +156,44 @@ test.describe('the colours of the shop', () => {
           },
         }),
       )
-      const expectReadable = async (atLeast: number) => {
-        const { lowest, text, count } = await shopContrast(page)
-        expect(count).toBeGreaterThanOrEqual(atLeast)
-        expect(lowest, `"${text}" on ${page.url()}`).toBeGreaterThanOrEqual(4.5)
+      /** The texts named here are among those that are measured, so that none is left out unnoticed. */
+      const expectReadable = async (...expected: string[]) => {
+        const { texts } = await measureColours(page)
+        expect(texts.map(({ text }) => text)).toEqual(expect.arrayContaining(expected))
+        expect(texts.filter(({ contrast }) => contrast < 4.5), `on ${page.url()}`).toEqual([])
       }
 
       await page.goto('/sign-in')
       const submit = page.getByRole('button', { name: 'Sign in', exact: true })
       await expect(submit).toBeVisible()
-      await expectReadable(6)
+      await expectReadable('Coffee Shop', 'Sign in', 'E-mail')
       await submit.hover()
       await submit.evaluate((button) => Promise.all(button.getAnimations().map((animation) => animation.finished)))
-      await expectReadable(6)
+      await expectReadable('Sign in')
 
-      await signIn(page)
-      const add = page.getByRole('button', { name: 'Add Domain-Driven Design to cart' })
+      await page.goto('/')
+      await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible()
+      await expectReadable('Coffee Shop', 'Welcome!', 'Sign in', 'Shop', 'Home', 'Menu', 'My bag')
+
+      await page.getByRole('link', { name: 'Sign in' }).click()
+      await signIn(page, { name: 'Alice Martin', isAdmin: true })
+      await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible()
+      await expect(page.getByRole('complementary').getByText('Administrator')).toBeVisible()
+      await expectReadable('AM', 'Alice Martin', 'Administrator', 'My account', 'My orders')
+
+      await page.getByRole('link', { name: 'Menu' }).click()
+      const add = page.getByRole('button', { name: 'Add Domain-Driven Design' })
       await expect(add).toBeVisible()
-      await expectReadable(2)
+      await expectReadable('Menu', 'Domain-Driven Design', 'Add')
       await add.click()
 
-      await page.getByRole('link', { name: /Cart/ }).click()
+      await page.getByRole('link', { name: /^My bag/ }).click()
       await expect(page.getByRole('button', { name: /Register|Place order/ })).toBeVisible()
-      await expectReadable(2)
+      await expectReadable('My bag', '1', 'Domain-Driven Design')
 
       await page.getByRole('link', { name: 'My orders' }).click()
       await expect(page.getByRole('link', { name: 'ORD-2026-000001' })).toBeVisible()
-      await expectReadable(2)
+      await expectReadable('My orders', 'ORD-2026-000001')
     })
   }
 })

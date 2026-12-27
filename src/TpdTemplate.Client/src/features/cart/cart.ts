@@ -10,11 +10,12 @@ export interface CartLine {
 /** Client state only: what the user intends to order. Prices and stock are decided by the API when the order is placed. */
 export const useCartStore = defineStore('cart', () => {
   const lines = ref<CartLine[]>([])
-  const itemCount = computed(() => lines.value.reduce((sum, line) => sum + line.quantity, 0))
+  // A quantity is not a number while its field is empty. Such a line counts as no units.
+  const itemCount = computed(() => lines.value.reduce((sum, line) => sum + (line.quantity || 0), 0))
 
   function add(product: Product): void {
     const line = lines.value.find((l) => l.product.productId === product.productId)
-    if (line) line.quantity += 1
+    if (line) line.quantity = (line.quantity || 0) + 1
     else lines.value.push({ product, quantity: 1 })
   }
 

@@ -1,17 +1,12 @@
-import { expect, test, type Page } from '@playwright/test'
-
-async function signIn(page: Page, email: string): Promise<void> {
-  await page.getByLabel('E-mail').fill(email)
-  await page.getByLabel('Name', { exact: true }).fill('E2E User')
-  await page.getByRole('button', { name: 'Sign in' }).click()
-}
+import { expect, test } from '@playwright/test'
+import { signIn } from './testing'
 
 test('a new customer registers, places an order and cancels it', async ({ page }) => {
   await page.goto('/products')
-  await signIn(page, `e2e-${Date.now()}@example.com`)
+  await signIn(page, { email: `e2e-${Date.now()}@example.com` })
 
-  await page.getByRole('button', { name: 'Add Mechanical keyboard to cart' }).click()
-  await page.getByRole('link', { name: /Cart/ }).click()
+  await page.getByRole('button', { name: 'Add Mechanical keyboard' }).click()
+  await page.getByRole('link', { name: /^My bag/ }).click()
 
   await page.getByLabel('Full name').fill('E2E User')
   await page.getByRole('button', { name: 'Register' }).click()
@@ -37,7 +32,7 @@ test('a new customer registers, places an order and cancels it', async ({ page }
 
 test('the product filters live in the URL', async ({ page }) => {
   await page.goto('/products')
-  await signIn(page, 'e2e-filters@example.com')
+  await signIn(page, { email: 'e2e-filters@example.com' })
 
   await page.getByLabel('Search products').fill('BOOK')
   await expect(page).toHaveURL(/search=BOOK/)
@@ -46,13 +41,4 @@ test('the product filters live in the URL', async ({ page }) => {
   await page.reload()
   await expect(page.getByLabel('Search products')).toHaveValue('BOOK')
   await expect(page.getByText('Domain-Driven Design')).toBeVisible()
-})
-
-test('signing out returns to the sign-in page', async ({ page }) => {
-  await page.goto('/orders')
-  await signIn(page, 'e2e-signout@example.com')
-  await expect(page.getByRole('heading', { name: 'My orders' })).toBeVisible()
-
-  await page.getByRole('button', { name: 'Sign out' }).click()
-  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
 })

@@ -5,6 +5,7 @@ import RegisterCustomerForm from '@/features/customers/RegisterCustomerForm.vue'
 import { useMyCustomer } from '@/features/customers/queries'
 import { usePlaceOrder } from '@/features/orders/queries'
 import { formatMoney } from '@/shared/format'
+import { shop } from '@/shared/shop/shop'
 import ErrorAlert from '@/shared/ui/ErrorAlert.vue'
 import { useCartStore } from './cart'
 
@@ -37,10 +38,10 @@ function placeOrder(): void {
 
 <template>
   <section class="space-y-6">
-    <h1 class="text-2xl font-semibold text-highlighted">Cart</h1>
+    <h1 class="text-2xl font-semibold text-highlighted">{{ shop.bagName }}</h1>
 
     <div v-if="cart.lines.length === 0" class="space-y-3 text-muted">
-      <p>Your cart is empty.</p>
+      <p>Nothing here yet.</p>
       <UButton to="/products" variant="soft">Browse products</UButton>
     </div>
 

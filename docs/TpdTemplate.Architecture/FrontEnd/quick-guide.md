@@ -20,7 +20,7 @@ Paths are under `src/`; `<f>` is `features/<area>`. Imports point one way: `app`
 | a form in a dialog, sent once | `<f>/<Verb><Name>Modal.vue` | `products/AdjustStockModal.vue`, `useAdjustStock` |
 | a table or a part of a page | `<f>/<Name>.vue`: props in, events out, no request | `products/ProductTable.vue` |
 | state that only the browser knows | `<f>/<name>.ts`, a Pinia setup store | `cart/cart.ts` |
-| a page | also a lazy route with a `title` in `app/router.ts`, and the menu in `app/App.vue` | the `orders` route |
+| a page | also a lazy route with a `title` in `app/router.ts`, and the menu in `app/AppMenu.vue` | the `orders` route |
 | something without business meaning | `shared/` | `shared/format.ts`, `shared/ui/ErrorAlert.vue` |
 
 Build in that order: `api.ts` → `queries.ts` → components → page → route.

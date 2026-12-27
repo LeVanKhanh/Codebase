@@ -4,12 +4,15 @@ Everything that says whose shop this is. Change it here, and it changes everywhe
 
 | To change | Edit | Good to know |
 |---|---|---|
-| the name | `name` in `shop.ts` | shown on the sign-in page, in the header and in the browser tab |
-| the welcome text | `welcomeText` in `shop.ts` | one short sentence |
+| the name | `name` in `shop.ts` | shown on the sign-in page, at the top of every other page and in the browser tab |
+| the welcome text | `welcomeText` in `shop.ts` | one short sentence. The sample says "the menu": read it again when you change the next row |
+| the words "Menu" and "My bag" | `productsName` and `bagName` in `shop.ts` | what you call the list of products and the bag, such as "Our books" and "My basket" |
 | the picture | replace `picture.webp`. For another file name or type, such as `picture.jpg`, change `picture` in `shop.ts` too | tall, at least about 1000 × 1300 pixels. On a phone only the middle is visible |
-| the colours | the values at the top of `colors.css` | each colour has one value for light and one for dark mode |
+| the colours | the values at the top of `colors.css` | the primary and the secondary colour and the background of the pages have one value for light and one for dark mode |
+| the colours of the menu | `--shop-menu-background` and `--shop-icon-…` in `colors.css` | one value for both modes. Keep the background dark: the texts on it are light, and the current page has the primary colour of dark mode |
+| the greys of texts and lines | `neutral` in `vite.config.ts` | `stone` is warm and fits cream and brown. For a cool background, such as blue, take `slate` |
 
-After changing a colour, check that text is still easy to read, in both modes: a contrast of at least 4.5 to 1, with a tool such as
+After changing a colour, check that text is still easy to read, in both modes: a contrast of at least 4.5 to 1, and 3 to 1 for the icons of the menu, with a tool such as
 <https://webaim.org/resources/contrastchecker/>. Google draws its own sign-in button, so it keeps Google's colours.
 
 ## Where the picture comes from

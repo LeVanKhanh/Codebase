@@ -2,15 +2,17 @@ import '../src/app/main.css'
 import ui from '@nuxt/ui/vue-plugin'
 import UApp from '@nuxt/ui/components/App.vue'
 import { setup, type Preview } from '@storybook/vue3-vite'
+import { VueQueryPlugin } from '@tanstack/vue-query'
+import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 setup((app) => {
-  // Nuxt UI links need a router. Stories show components, not pages, so it has no real routes.
+  // Nuxt UI links need a router. Stories show components, not pages, so it has no real routes. A story can add some.
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/:path(.*)*', component: { render: () => null } }],
   })
-  app.use(router).use(ui)
+  app.use(createPinia()).use(VueQueryPlugin).use(router).use(ui)
 })
 
 const preview: Preview = {

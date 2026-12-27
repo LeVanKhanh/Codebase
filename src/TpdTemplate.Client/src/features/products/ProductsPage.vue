@@ -5,6 +5,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useCartStore } from '@/features/cart/cart'
 import { useCurrentUser } from '@/features/users/queries'
+import { shop } from '@/shared/shop/shop'
 import ErrorAlert from '@/shared/ui/ErrorAlert.vue'
 import AdjustStockModal from './AdjustStockModal.vue'
 import { PRODUCTS_PER_PAGE, type Product, type ProductFilters } from './api'
@@ -48,7 +49,7 @@ const categoryItems = computed(() => [
 
 function addToCart(product: Product): void {
   cart.add(product)
-  toast.add({ title: `${product.name} added to the cart`, color: 'success', icon: 'i-lucide-check' })
+  toast.add({ title: `${product.name} added`, color: 'success', icon: 'i-lucide-check' })
 }
 
 const adjusting = ref<Product>()
@@ -68,7 +69,7 @@ function onAdjusted(product: Product, stockQuantity: number): void {
 
 <template>
   <section class="space-y-4">
-    <h1 class="text-2xl font-semibold text-highlighted">Products</h1>
+    <h1 class="text-2xl font-semibold text-highlighted">{{ shop.productsName }}</h1>
 
     <div class="flex flex-wrap gap-2">
       <UInput v-model="search" icon="i-lucide-search" placeholder="Name or SKU" aria-label="Search products" />
