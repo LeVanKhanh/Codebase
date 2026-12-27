@@ -130,6 +130,7 @@ Validates: BR4
 Given the site shows the sample shop in <mode> mode
 When Alice opens the sign-in page, Home, the products, her bag and her orders
 Then every text in a colour of the shop, or on one, the menu included, has a contrast of at least 4.5 to 1
+And only the text of a button that cannot be used may have less
 
 Examples:
   | mode  |
