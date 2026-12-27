@@ -24,7 +24,11 @@ Vocabulary bridge between what users write and what the specs say. Users ask in 
 | Cancelled | cancellation, canceled, revoked | `OrderStatus.Cancelled` = 3, final; the stock is given back | spec (other wordings: user wording) |
 | Batch | bulk change, several orders at once | A status change of several orders, all or nothing | spec (bulk change: user wording) |
 | Product | article, item in the catalogue | Something that can be ordered, identified by its SKU | spec (other wordings: user wording) |
-| Catalogue | menu, list of products | All products that can be ordered. The welcome text of the sample shop calls it "the menu" (`SHOP:BR1`) | spec (list of products: user wording) |
+| Catalogue | menu, list of products | All products that can be ordered. The sample shop calls it "Menu", a word the owner can replace (`SHOP:BR1`) | spec (list of products: user wording) |
+| Bag | "My bag", cart, basket | What somebody intends to order; not an order yet. The owner can replace the words (`SHOP:BR1`) | spec (cart, basket: user wording) |
+| Menu of the site | sidebar, navigation | The way to every page (`NAV:BR3`). Not the list of products, which the sample shop calls "Menu" | spec (sidebar: user wording) |
+| Home | start page | The first page of the site, open to everybody (`NAV:BR1`) | spec |
+| Visitor | guest, anonymous | Somebody who is not signed in | spec (guest, anonymous: user wording) |
 | SKU | reference, product code, article number | Stock keeping unit: unique product code, upper case | spec (other wordings: user wording) |
 | Stock | `StockQuantity`, availability, out of stock, units left | Units that can still be ordered; reserved when the order is placed | spec (other wordings: user wording) |
 | Stock adjustment | stock correction, stock in, stock out | Units an administrator adds to the stock or takes away | spec (other wordings: user wording) |

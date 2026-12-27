@@ -19,12 +19,13 @@ What the business wants to reach with it, and how that is measured: `[undetermin
 
 | Who | Does | Never |
 |---|---|---|
-| **Shop owner**, who takes the site over | sets the name, the welcome text, the picture and the colours of the shop, in the source (`SHOP:BR2`) | has to search the site for them |
+| **Shop owner**, who takes the site over | sets the name, the welcome text, the picture, the colours and two words of the shop, in the source (`SHOP:BR1`, `SHOP:BR2`) | has to search the site for them |
+| **Visitor**, not signed in | opens Home and sees the menu of the site (`NAV:BR1`, `NAV:BR3`) | sees products or orders before signing in |
 | **Signed-in user** | browses the catalogue, registers as a customer | orders before registering |
 | **Customer** | places, follows and cancels their own orders | sees or touches another customer's order |
 | **Administrator** | keeps products, prices, stock and categories; confirms, cancels and exports orders | orders for someone else |
 
-Everything needs a sign-in, except the sign-in page, the "page not found" page and the health check. People sign in with Google (`SIGNIN:BR1`).
+Everything needs a sign-in, except Home, the sign-in page, the "page not found" page and the health check. People sign in with Google (`SIGNIN:BR1`).
 
 ## Life cycles
 

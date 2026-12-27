@@ -1,16 +1,17 @@
 # Feature: Give the site the identity of the shop
 
 ## Spec Links
-- **Source Feature:** `feature-coffee-sign-in-page`
+- **Source Feature:** `feature-coffee-sidebar`
 - **Depends on:** —
 - **Citation prefix:** `SHOP:` · **Scenario-id prefix:** `SHP_ANY_SIT`
-- **Last synced:** 2026-12-26
+- **Last synced:** 2026-12-27
 
 ## User Stories History (PO input)
 
 | ID | Title | Summary (Purpose & Expectation) | Status | Date |
 |---|---|---|---|---|
 | `feature-coffee-sign-in-page` | The identity of a coffee shop | The site looks like a coffee shop, and whoever takes it over makes it theirs by changing the details of the shop | Active | 2026-12-26 |
+| `feature-coffee-sidebar` | The colours and words of the menu | The coffee sidebar and the pages wear the colours of the shop, and an owner replaces those and the words for the products and the bag in the same place | Active | 2026-12-27 |
 
 ## Persona
 - **Visitor**, signed in or not: sees whose shop it is on every page.
@@ -19,9 +20,9 @@
 **Goal:** Make the site look like one shop, and make that shop easy to replace.
 
 ## Business Rules (PO input)
-- **BR1:** The identity of the shop is its name, its welcome text, its picture and its two colours.
+- **BR1:** The identity of the shop is its name, its welcome text, its picture, its colours, and its words for the list of products and for the bag. The colours are the primary and the secondary colour, the backgrounds of the pages and of the menu, and the colour of each icon in the menu.
 - **BR2:** Each of them is set in one place. Changing it there changes it everywhere it appears, and nothing else has to be changed.
-- **BR3:** The colours apply to the whole site. The primary colour, wood in the sample, marks the main action of a page; the secondary colour, coffee-garden green, marks links and small accents.
+- **BR3:** The colours apply to the whole site, in light and in dark mode. The primary colour, wood in the sample, marks the main action of a page and the current item of the menu; the secondary colour, coffee-garden green, marks links and small accents. The icons of the menu have colours of their own.
 - **BR4:** Text in a colour of the shop, or on one, is easy to read in light and in dark mode: its contrast is at least 4.5 to 1.
 - **BR5:** The name of the shop is on the sign-in page, in the header of every other page and in the title of the browser tab.
 - **BR6:** Whoever takes the site over may use the sample picture: it is an own picture or in the public domain, and its source and licence are noted next to it.
@@ -32,6 +33,8 @@
 
 ## Code Files (Dev input Context)
 - **The one place with the details of the shop, its picture:** `src/TpdTemplate.Client/src/shared/shop/`: `shop.ts`, `colors.css`, `picture.webp`, and the guide in `README.md`
+- **Menu and names of the pages:** see [`app-navigation-specs.md`](../Navigation/app-navigation-specs.md)
+- **Texts that use the old words "Products" and "Cart":** `src/TpdTemplate.Client/src/features/products/ProductsPage.vue`, `src/TpdTemplate.Client/src/features/products/ProductTable.vue`, `src/TpdTemplate.Client/src/features/cart/CartPage.vue`, `src/TpdTemplate.Client/src/app/router.ts`
 - **Colours:** `src/TpdTemplate.Client/vite.config.ts`, `src/TpdTemplate.Client/src/app/main.css`
 - **Header and tab title:** `src/TpdTemplate.Client/src/app/App.vue`, `src/TpdTemplate.Client/src/app/router.ts`, `src/TpdTemplate.Client/index.html`
 - **Tests:** `src/TpdTemplate.Client/src/app/App.test.ts` · `src/TpdTemplate.Client/e2e/sign-in.spec.ts`
@@ -50,7 +53,11 @@ All are required. The values are those of the sample shop.
 - **Picture:** tall, at least about 1000 × 1300 pixels - coffee beans in a sack, in front of a coffee garden
 - **Primary colour, wood:** `#7A4A2B` in light mode, with white text on it; `#D2A679` in dark mode, with dark text on it
 - **Secondary colour, coffee-garden green:** `#3F6B3A` in light mode, `#8FBF85` in dark mode
-- **Background of the sign-in page:** cream `#F6EEE3` in light mode, with a soft gradient towards pale green; dark roast `#1F140D` in dark mode
+- **Background of the pages:** cream `#F6EEE3` in light mode, dark roast `#1F140D` in dark mode. On the sign-in page with a soft gradient towards pale green
+- **Background of the menu:** espresso `#2B1D14` in both modes. The current item is marked with the primary colour of dark mode, `#D2A679`, in both modes
+- **Icons of the menu:** "Menu" `#FFC07F`, "My bag" `#E99678`, My orders `#B6CE91`, Home `#8EC7BD`
+- **Word for the list of products:** text - "Menu"
+- **Word for the bag:** text - "My bag"
 
 ## Output (Dev input)
 None.
@@ -88,7 +95,31 @@ Validates: BR2, BR3
 Given the primary colour of the shop is replaced by blue
 When Alice opens the sign-in page, the products and her orders
 Then the main action of each page is blue
+And the current item of the menu is blue
 And wood is used nowhere
+```
+
+#### SHP_ANY_SIT_HP_004: The words of the shop
+Validates: BR1, BR2
+```gherkin
+Given the shop calls its list of products "Our books" and the bag "My basket"
+And Alice is signed in
+When she opens the list of products, adds a product and opens the bag
+Then the menu, the titles of both pages and the browser tab show "Our books" and "My basket"
+And no text on these pages says "Menu", "bag" or "cart"
+```
+
+#### SHP_ANY_SIT_HP_005: The colours of the menu and the pages
+Validates: BR1, BR2, BR3
+```gherkin
+Given the backgrounds of the pages and of the menu, and the colour of the icon of Home, are replaced
+When Alice opens Home in <mode> mode
+Then the page, the menu and the icon have the new colours
+
+Examples:
+  | mode  |
+  | light |
+  | dark  |
 ```
 
 ### Boundary Scenarios
@@ -97,8 +128,8 @@ And wood is used nowhere
 Validates: BR4
 ```gherkin
 Given the site shows the sample shop in <mode> mode
-When Alice opens the sign-in page, the products, her cart and her orders
-Then every text in a colour of the shop, or on one, has a contrast of at least 4.5 to 1
+When Alice opens the sign-in page, Home, the products, her bag and her orders
+Then every text in a colour of the shop, or on one, the menu included, has a contrast of at least 4.5 to 1
 
 Examples:
   | mode  |
@@ -115,4 +146,5 @@ Examples:
 ## Edge Cases
 - Colours that carry a meaning stay as they are: refusals, warnings and the status of an order. BR4 does not cover them.
 - Google draws its own button, so the colours of the shop do not reach it.
+- The welcome text is the owner's own sentence. In the sample it says "the menu", so whoever replaces the word for the list of products reads it again.
 - BR4 holds for the sample colours. Whoever replaces them checks the contrast again.

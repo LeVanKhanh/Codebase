@@ -1,10 +1,10 @@
 # Feature: Sign in
 
 ## Spec Links
-- **Source Feature:** `feature-coffee-sign-in-page`
-- **Depends on:** [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (name, welcome text, picture and colours) · the identity in the access token
+- **Source Feature:** `feature-coffee-sidebar`
+- **Depends on:** [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (name, welcome text, picture and colours) · [`app-navigation-specs.md`](../Navigation/app-navigation-specs.md) (Home, the start page, and the way to sign in from the menu) · the identity in the access token
 - **Citation prefix:** `SIGNIN:` · **Scenario-id prefix:** `SIN_ANY_USR`
-- **Last synced:** 2026-12-26
+- **Last synced:** 2026-12-27
 - **Provenance:** BR3, BR4 and the validation rules are `[inferred-from-code]`: the site did this before the page was redesigned.
 
 ## User Stories History (PO input)
@@ -12,6 +12,7 @@
 | ID | Title | Summary (Purpose & Expectation) | Status | Date |
 |---|---|---|---|---|
 | `feature-coffee-sign-in-page` | A coffee-shop sign-in page | The first page a visitor sees looks like a coffee shop; signing in works as before | Active | 2026-12-26 |
+| `feature-coffee-sidebar` | The site starts on Home | Whoever signs in without a page in mind gets Home, the start page, instead of the products | Active | 2026-12-27 |
 
 ## Persona
 - **Visitor**, not signed in: signs in with their Google account, and becomes a signed-in user.
@@ -21,11 +22,11 @@
 
 ## Business Rules (PO input)
 - **BR1:** A visitor signs in with their Google account. The shop has no accounts or passwords of its own.
-- **BR2:** A visitor who opens a page that needs a sign-in gets the sign-in page first. After signing in they are on the page they wanted, or on the products if they wanted none.
+- **BR2:** A visitor who opens a page that needs a sign-in gets the sign-in page first. After signing in they are on the page they wanted, or on Home if they wanted none.
 - **BR3:** After signing in, the visitor is always still on this site, whatever the link they followed says. `[inferred-from-code]`
 - **BR4:** A sign-in is valid in one browser tab, until the token from Google expires. Then the user signs in again. `[inferred-from-code]`
 - **BR5:** The development form, which signs in anybody without proof, is never part of a production site.
-- **BR6:** Somebody who is already signed in does not see the sign-in page: they go straight to the page they wanted, or to the products.
+- **BR6:** Somebody who is already signed in does not see the sign-in page: they go straight to the page they wanted, or to Home.
 - **BR7:** On a wide screen the page is one large rounded card in two halves: on the left the name of the shop, the title "Sign in", the welcome text and the sign-in button; on the right the picture of the shop. The page has no app menu, and the switch between light and dark is in a corner. "Wide" is 1024 pixels or more.
 - **BR8:** On a narrower screen the picture is a banner above the rest, and the Google button is visible without scrolling. The smallest screen this holds for is 375 × 667 pixels.
 - **BR9:** Everything on the page can be reached and used with the keyboard.
@@ -81,13 +82,13 @@ When she signs in with Google
 Then she sees her orders
 ```
 
-#### SIN_ANY_USR_HP_002: The products, when no page was wanted
+#### SIN_ANY_USR_HP_002: Home, when no page was wanted
 Validates: BR2
 ```gherkin
 Given Alice is not signed in
 When she opens the sign-in page
 And she signs in with Google
-Then she sees the products
+Then she sees Home
 ```
 
 #### SIN_ANY_USR_HP_003: The page on a computer
@@ -142,7 +143,7 @@ Validates: BR6
 ```gherkin
 Given Alice is signed in
 When she opens the sign-in page
-Then she sees the products
+Then she sees Home
 ```
 
 #### SIN_ANY_USR_BR_004: Already signed in, with a wanted page
