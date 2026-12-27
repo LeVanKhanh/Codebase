@@ -28,8 +28,8 @@ export default defineConfig({
       // Icons used in the source go into the bundle instead of being fetched from a public service at runtime.
       icon: { clientBundle: { scan: true } },
       ui: {
-        // Defined in src/shared/shop/colors.css.
-        colors: { primary: 'shop-primary', secondary: 'shop-secondary' },
+        // Defined in src/shared/shop/colors.css. The greys are warm: the standard ones look blue on the background of the shop.
+        colors: { primary: 'shop-primary', secondary: 'shop-secondary', neutral: 'stone' },
         // The standard hover shade (75 %) makes the text on the button hard to read.
         button: {
           compoundVariants: [

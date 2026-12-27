@@ -1,11 +1,9 @@
 import { expect, test } from '@playwright/test'
+import { signIn } from './testing'
 
 test('an administrator adds units to the stock and takes them away again', async ({ page }) => {
   await page.goto('/products')
-  await page.getByLabel('E-mail').fill('e2e-stock@example.com')
-  await page.getByLabel('Name', { exact: true }).fill('E2E Administrator')
-  await page.getByRole('checkbox', { name: 'Administrator' }).click()
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await signIn(page, { email: 'e2e-stock@example.com', name: 'E2E Administrator', isAdmin: true })
 
   // Not the product that the order test buys: the tests run at the same time on one database.
   const row = page.getByRole('row').filter({ hasText: 'Domain-Driven Design' })

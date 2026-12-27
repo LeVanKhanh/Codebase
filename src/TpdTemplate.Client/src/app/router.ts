@@ -14,8 +14,13 @@ declare module 'vue-router' {
 }
 
 // Pages are loaded on demand: each one becomes its own chunk.
-const routes: RouteRecordRaw[] = [
-  { path: '/', redirect: '/products' },
+const createRoutes = (): RouteRecordRaw[] => [
+  {
+    path: '/',
+    name: 'home',
+    component: () => import('./HomePage.vue'),
+    meta: { title: 'Home', allowAnonymous: true },
+  },
   {
     path: '/sign-in',
     name: 'sign-in',
@@ -26,13 +31,13 @@ const routes: RouteRecordRaw[] = [
     path: '/products',
     name: 'products',
     component: () => import('@/features/products/ProductsPage.vue'),
-    meta: { title: 'Products' },
+    meta: { title: shop.productsName },
   },
   {
     path: '/cart',
     name: 'cart',
     component: () => import('@/features/cart/CartPage.vue'),
-    meta: { title: 'Cart' },
+    meta: { title: shop.bagName },
   },
   {
     path: '/orders',
@@ -56,10 +61,13 @@ const routes: RouteRecordRaw[] = [
 ]
 
 export function createAppRouter(history = createWebHistory(import.meta.env.BASE_URL)) {
-  const router = createRouter({ history, routes })
+  const router = createRouter({ history, routes: createRoutes() })
 
   router.beforeEach((to) => {
-    const isSignedIn = useSessionStore().getAccessToken() !== undefined
+    const session = useSessionStore()
+    const isSignedIn = session.getAccessToken() !== undefined
+    // Once a sign-in has expired, a page that everybody may open shows a visitor.
+    if (!isSignedIn && session.token) session.signOut()
     // The sign-in page has no menu, so it would be a dead end for somebody who is already signed in.
     if (to.name === 'sign-in' && isSignedIn) return wantedPage(to)
     if (to.meta.allowAnonymous || isSignedIn) return true

@@ -58,7 +58,7 @@ const canOrder = (product: Product) => product.stockQuantity > 0 && product.curr
           size="sm"
           variant="soft"
           :disabled="!canOrder(row.original)"
-          :aria-label="`Add ${row.original.name} to cart`"
+          :aria-label="`Add ${row.original.name}`"
           @click="emit('add', row.original)"
         >
           <span class="hidden sm:inline">Add</span>

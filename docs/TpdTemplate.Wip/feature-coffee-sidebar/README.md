@@ -2,7 +2,7 @@
 
 - **Outcome for the user:** customers and visitors find every page in a sidebar that fits the shop
 - **From idea:** `coffee-sidebar.md` · **Depends on:** none
-- **Branch:** `feature/coffee-sidebar` · **Specs approved:** `283bccc`, 2026-12-27, "Duyệt spec", then "Duyệt, bắt đầu" for `NAV:BR17`
+- **Branch:** `feature/coffee-sidebar` · **Specs approved:** `e7a9c2e`, 2026-12-27: "Duyệt spec", "Duyệt, bắt đầu" for `NAV:BR17`, "Đồng ý, làm đi" for Q8 to Q10
 - **Started:** 2026-12-27 · **State:** in progress
 
 ## Request
@@ -60,10 +60,10 @@ with the profile of the customer; pictures and descriptions of products; new add
 
 | Part | Owner | State | Evidence |
 |---|---|---|---|
-| [Specs](specs/plan.md) | `manage-specs-agent` | done | `283bccc` |
-| [Development](development/plan.md) | `development-agent` | not started | |
-| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | not started | |
-| Review | `code-review-agent` | not started | |
+| [Specs](specs/plan.md) | `manage-specs-agent` | done | `e7a9c2e` |
+| [Development](development/plan.md) | `development-agent` | done | type check, lint and build green, 2026-12-27; not committed |
+| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | Vitest 106 of 106, Playwright 39 of 39 and M1 by hand, 2026-12-27 |
+| Review | `code-review-agent` | done | Approve, 2026-12-27, at the fourth look; its last remark, a line in the console, is done |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.
 
@@ -72,6 +72,8 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 - [x] Confirm the acceptance criteria and approve the specs in [specs/plan.md](specs/plan.md).
 - [x] Answer Q6 and Q7 in [specs/challenge.md](specs/challenge.md).
 - [x] Approve `NAV:BR17`.
+- [x] Answer Q8 to Q10 in [specs/challenge.md](specs/challenge.md).
+- [x] Agree to the correction of the row "a page" of the front-end quick guide.
 
 ## Decisions
 
@@ -87,3 +89,4 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 | 2026-12-27 | The site starts on Home. A visitor sees the menu of the shop and a sign-in button; signing in adds the menus of the person | requester |
 | 2026-12-27 | The specs and the acceptance criteria are approved | requester: "Duyệt spec" |
 | 2026-12-27 | Q6: signing out leads to Home. Q7: how visitors pay is a later feature; this one is about the sidebar | requester |
+| 2026-12-27 | Q8: with an expired sign-in, Home opens as for a visitor. Q9: the text of a button that cannot be used is exempt from `SHOP:BR4`. Q10: a line without a quantity has no units | requester: "Đồng ý, làm đi" |

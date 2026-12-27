@@ -9,7 +9,7 @@
   --color-shop-secondary-400: #8fbf85; /* dark mode */
 }
 
-/* The background of the sign-in page: a gradient between two colours. */
+/* The background of the pages. On the sign-in page it is a gradient towards the second colour. */
 :root {
   --shop-background: #f6eee3;
   --shop-background-end: #dfe8d3;
@@ -19,7 +19,30 @@
   --shop-background-end: #1c2417;
 }
 
-/* Nothing to change below: Nuxt UI wants eleven shades of a colour, and these follow from the ones above. */
+/* The menu is dark in both modes, with the primary colour of dark mode for the current page. */
+:root {
+  --shop-menu-background: #2b1d14;
+  --shop-icon-home: #8ec7bd;
+  --shop-icon-products: #ffc07f;
+  --shop-icon-bag: #e99678;
+  --shop-icon-orders: #b6ce91;
+}
+
+/* Nothing to change below. */
+
+/* Everything that lies on the page follows its background. The standard greys are too pale for it. */
+:root {
+  --ui-bg: var(--shop-background);
+  --ui-text-muted: var(--ui-color-neutral-600);
+  --ui-text-dimmed: var(--ui-color-neutral-600);
+}
+.dark {
+  --ui-bg: var(--shop-background);
+  --ui-text-muted: var(--ui-color-neutral-400);
+  --ui-text-dimmed: var(--ui-color-neutral-400);
+}
+
+/* Nuxt UI wants eleven shades of a colour, and these follow from the ones above. */
 @theme static {
   --color-shop-primary-50: color-mix(in oklab, var(--color-shop-primary-400) 12%, white);
   --color-shop-primary-100: color-mix(in oklab, var(--color-shop-primary-400) 25%, white);

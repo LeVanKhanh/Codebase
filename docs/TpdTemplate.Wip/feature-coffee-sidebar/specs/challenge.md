@@ -2,7 +2,7 @@
 
 Owner: `manage-specs-agent`. What was tried against the requirement, and what it brought up.
 
-**Verdict:** ready, no question is open
+**Verdict:** ready, no question is open. Q8 to Q10 came up in the review of the code
 
 ## Findings
 
@@ -52,6 +52,9 @@ used; the keyboard focus goes into the menu when it opens and back to its button
 | Q5 | Do the pages next to the sidebar get the colours of the shop too? | **a. Yes: brown `#35271C` in dark mode, as in the design, and the cream of the sign-in page in light mode** (recommended: caramel 6.5, green 6.8 on the brown; 6.4 and 5.4 on the cream, so `SHOP:BR4` holds) · b. no, only the sidebar | `SHOP:BR1` | yes, with the colours of the shop instead of those of the design, in both modes (requester, 2026-12-27) |
 | Q6 | Where is somebody after signing out? | **a. On Home** (recommended: it is open to everybody now) · b. on the sign-in page, as today | `NAV:BR17` | a: "Về home" (requester, 2026-12-27) |
 | Q7 | How does a visitor buy? | **a. They fill the bag without signing in, keep it when they sign in, and sign in to place the order** (recommended: no live rule about orders changes) · b. they order without an account: changes `PLACE:BR1`, `BR8`, `QUERY:BR1`, `STATUS:BR4` and what is always true, because an order then has no owner who can see or cancel it | the feature "visitors buy", not this one | in the requester's words below (2026-12-27). Not now |
+| Q8 | Somebody whose sign-in has expired opens Home. `NAV:BR1` says that everybody may open it; `NAV:BR17` and `SIGNIN:BR4` say that they sign in again. What happens? | **a. Home opens, as for a visitor** (recommended: nobody is kept out of an open page; the other pages still ask) · b. the sign-in page, as built at first | `NAV:BR17`, `SIGNIN:BR4` | a: "Đồng ý, làm đi" (requester, 2026-12-27) |
+| Q9 | Does `SHOP:BR4` hold for a button that cannot be used, such as "Add" when nothing is in stock? Its contrast is 3.45 | **a. No, such a button is exempt** (recommended: looking pale says that it cannot be used) · b. yes: it gets a darker style | `SHOP:BR4` | a: "Đồng ý, làm đi" (requester, 2026-12-27) |
+| Q10 | The only line in the bag has an empty quantity. What does the menu show? | **a. Nothing, as built now: there are no units** (recommended) · b. a dot, because the bag has a line | `NAV:BR12` | a: "Đồng ý, làm đi" (requester, 2026-12-27) |
 
 **Q7, for a later feature:**
 

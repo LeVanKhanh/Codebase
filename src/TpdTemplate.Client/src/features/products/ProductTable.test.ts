@@ -6,7 +6,7 @@ import ProductTable from './ProductTable.vue'
 const product: Product = { productId: 1, sku: 'A', name: 'Lamp', stockQuantity: 3, price: 10, currency: 'EUR' }
 const addButton = (props: Partial<Product>) => {
   const wrapper = mount(ProductTable, { props: { products: [{ ...product, ...props }] } })
-  return { wrapper, button: wrapper.get('button[aria-label="Add Lamp to cart"]') }
+  return { wrapper, button: wrapper.get('button[aria-label="Add Lamp"]') }
 }
 
 it('emits the product to add', async () => {

@@ -1,0 +1,114 @@
+<script setup lang="ts">
+import { computed, useId } from 'vue'
+import { useRoute } from 'vue-router'
+import { useSessionStore } from '@/features/auth/session'
+import { useCartStore } from '@/features/cart/cart'
+import { shop } from '@/shared/shop/shop'
+import AppMenuUser from './AppMenuUser.vue'
+
+interface MenuItem {
+  label: string
+  icon: string
+  /** A variable of shared/shop/colors.css. */
+  color: string
+  /** The routes on which the item stands out. The first one is where it leads. */
+  routes: [string, ...string[]]
+  count?: number
+}
+
+defineProps<{
+  /** Icons only. */
+  narrow?: boolean
+}>()
+/** An item was chosen, also when it leads to the current page. */
+const emit = defineEmits<{ choose: [] }>()
+
+// The menu can be on the page twice: as the sidebar, which a small screen hides, and in front of it.
+const id = useId()
+const route = useRoute()
+const session = useSessionStore()
+const cart = useCartStore()
+
+const groups = computed<{ label: string; items: MenuItem[] }[]>(() => [
+  {
+    label: 'Shop',
+    items: [
+      { label: 'Home', icon: 'i-lucide-house', color: 'var(--shop-icon-home)', routes: ['home'] },
+      { label: shop.productsName, icon: 'i-lucide-coffee', color: 'var(--shop-icon-products)', routes: ['products'] },
+      { label: shop.bagName, icon: 'i-lucide-shopping-bag', color: 'var(--shop-icon-bag)', routes: ['cart'], count: cart.itemCount },
+    ],
+  },
+  ...(session.token
+    ? [
+        {
+          label: 'My account',
+          items: [
+            { label: 'My orders', icon: 'i-lucide-receipt-text', color: 'var(--shop-icon-orders)', routes: ['orders', 'order'] },
+          ] satisfies MenuItem[],
+        },
+      ]
+    : []),
+])
+
+const isCurrent = (item: MenuItem) => item.routes.includes(String(route.name))
+</script>
+
+<template>
+  <!-- Dark in both modes: everything inside uses the values of dark mode. -->
+  <div class="dark flex h-full flex-col gap-4 overflow-x-hidden overflow-y-auto bg-(--shop-menu-background) p-3 text-default">
+    <div class="flex gap-1" :class="narrow ? 'flex-col items-center' : 'items-center'">
+      <AppMenuUser v-if="session.token" :narrow="narrow" @choose="emit('choose')" />
+      <p v-else-if="!narrow" class="flex-1 px-3 font-serif text-xl font-semibold text-primary">Welcome!</p>
+      <!-- The button that makes the sidebar narrow, or closes the menu. -->
+      <slot name="toggle" />
+    </div>
+    <UTooltip v-if="!session.token" text="Sign in" :disabled="!narrow" :content="{ side: 'right' }">
+      <UButton
+        :to="{ name: 'sign-in' }"
+        icon="i-lucide-log-in"
+        size="lg"
+        block
+        class="min-h-12 shrink-0"
+        @click="emit('choose')"
+      >
+        <span :class="{ 'sr-only': narrow }">Sign in</span>
+      </UButton>
+    </UTooltip>
+
+    <nav aria-label="Main" class="flex flex-col gap-4">
+      <div v-for="(group, index) in groups" :key="group.label" :class="{ 'border-t border-accented pt-4': narrow && index > 0 }">
+        <p :id="`${id}-${index}`" :class="narrow ? 'sr-only' : 'px-3 pb-2 text-xs tracking-widest text-toned uppercase'">
+          {{ group.label }}
+        </p>
+        <ul :aria-labelledby="`${id}-${index}`" class="space-y-1">
+          <li v-for="item in group.items" :key="item.label">
+            <UTooltip :text="item.label" :disabled="!narrow" :content="{ side: 'right' }">
+              <RouterLink
+                :to="{ name: item.routes[0] }"
+                :aria-current="isCurrent(item) ? 'page' : undefined"
+                class="relative flex h-12 items-center gap-3.5 rounded-xl px-3 outline-primary focus-visible:outline-2"
+                :class="
+                  isCurrent(item)
+                    ? 'bg-primary/15 font-semibold text-primary shadow-[inset_3px_0_var(--ui-primary)]'
+                    : 'text-highlighted hover:bg-primary/10'
+                "
+                @click="emit('choose')"
+              >
+                <UIcon :name="item.icon" class="size-5.5 shrink-0" :style="{ color: item.color }" />
+                <span :class="narrow ? 'sr-only' : 'truncate'">{{ item.label }}</span>
+                <template v-if="item.count">
+                  <span v-if="narrow" class="absolute top-2 right-2 size-2.5 rounded-full bg-primary">
+                    <span class="sr-only">not empty</span>
+                  </span>
+                  <span v-else class="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-inverted">
+                    {{ item.count }}
+                  </span>
+                </template>
+              </RouterLink>
+            </UTooltip>
+          </li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+</template>

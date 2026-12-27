@@ -1,0 +1,115 @@
+import ui from '@nuxt/ui/vue-plugin'
+import { VueQueryPlugin } from '@tanstack/vue-query'
+import { DOMWrapper, mount, type VueWrapper } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { afterEach, beforeEach, expect, vi } from 'vitest'
+import { createMemoryHistory } from 'vue-router'
+import { useSessionStore } from '@/features/auth/session'
+import { createToken } from '@/features/auth/testing'
+import { configureHttp } from '@/shared/api/http'
+import { shop } from '@/shared/shop/shop'
+import App from './App.vue'
+import { handleExpiredSignIn } from './expiredSignIn'
+import { createQueryClient } from './queryClient'
+import { createAppRouter } from './router'
+
+export type Answer = () => Response | Promise<Response>
+
+const sampleShop = { ...shop }
+const noItems = { currentPage: 1, totalItems: 0, totalPages: 0, items: [] }
+let opened: VueWrapper | undefined
+
+function close(): void {
+  opened?.unmount()
+  opened = undefined
+}
+
+// Importing this file is enough: each test starts with a new browser and the sample shop.
+beforeEach(() => {
+  sessionStorage.clear()
+  localStorage.clear()
+})
+afterEach(() => {
+  close()
+  Object.assign(shop, sampleShop)
+  vi.unstubAllEnvs()
+  document.head.replaceChildren()
+})
+
+/**
+ * The whole client as in production, over an API without data and a stand-in for Google. `api` replaces answers, by a part of the address.
+ * Opening it a second time in one test loads the page again: the browser keeps what it remembers.
+ */
+export async function open(url: string, { token, api = {} }: { token?: string; api?: Record<string, Answer> } = {}) {
+  close()
+  vi.stubEnv('DEV', false)
+  vi.stubEnv('VITE_GOOGLE_CLIENT_ID', 'client-1')
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+  const answers: Record<string, Answer> = {
+    ...api,
+    '/categories': () => Response.json([]),
+    '/users/me': api['/users/me'] ?? (() => Response.json({ isAdmin: false })),
+  }
+  const fetch = vi.fn((request: string) => {
+    const answer = Object.entries(answers).find(([path]) => request.includes(path))?.[1]
+    return Promise.resolve().then(answer ?? (() => Response.json(noItems)))
+  })
+  vi.stubGlobal('fetch', fetch)
+  const google = { initialize: vi.fn(), renderButton: vi.fn() }
+  vi.stubGlobal('google', { accounts: { id: google } })
+
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  const session = useSessionStore()
+  if (token) session.signIn(token)
+  // As in a browser: the address is there first, and the router starts from it.
+  const history = createMemoryHistory()
+  history.replace(url)
+  const router = createAppRouter(history)
+  configureHttp({ getAccessToken: session.getAccessToken, onUnauthorized: handleExpiredSignIn(router) })
+  const app = mount(App, {
+    attachTo: document.body,
+    global: { plugins: [pinia, [VueQueryPlugin, { queryClient: createQueryClient() }], router, ui] },
+  })
+  opened = app
+  const title = () => app.find('h1').text()
+  await vi.waitFor(() => expect(app.find('h1').exists()).toBe(true), { timeout: 5000 })
+
+  /** The visitor uses the button that Google draws, and Google answers with a token. */
+  async function signInWithGoogle(name = 'Alice') {
+    await vi.waitFor(() => expect(document.head.querySelector('script')).not.toBeNull())
+    document.head.querySelector('script')!.dispatchEvent(new Event('load'))
+    await vi.waitFor(() => expect(google.renderButton).toHaveBeenCalled())
+    google.initialize.mock.lastCall![0].callback({ credential: createToken({ name }) })
+    await vi.waitFor(() => expect(title()).not.toBe('Sign in'), { timeout: 5000 })
+  }
+  return { app, router, fetch, title, signInWithGoogle }
+}
+
+type OpenedApp = Awaited<ReturnType<typeof open>>['app']
+
+/** The sidebar. The menu of a small screen has the same content: see e2e/menu.spec.ts. */
+export function menuOf(app: OpenedApp) {
+  const sidebar = () => app.get('aside')
+  const items = () => sidebar().findAll('nav[aria-label="Main"] a')
+  const item = (name: string) => items().find((link) => link.text().startsWith(name))!
+  return {
+    sidebar,
+    items,
+    item,
+    /** The names of the items that stand out. */
+    current: () => sidebar().findAll('[aria-current="page"]').map((link) => link.text()),
+    toggle: () => sidebar().get('button[aria-label="Show names in the sidebar"]'),
+    signIn: () => sidebar().findAll('a').find((link) => link.text() === 'Sign in'),
+    /** The button with the initials and the name. */
+    user: (name: string) => sidebar().findAll('button').find((button) => button.text().includes(name)),
+  }
+}
+
+/** Chooses "Sign out" in the menu on the name, which is rendered in the body. */
+export async function signOut(app: OpenedApp, name: string): Promise<void> {
+  await menuOf(app).user(name)!.trigger('click')
+  const signOutItem = () => new DOMWrapper(document.body).findAll('[role="menuitem"]').find((entry) => entry.text() === 'Sign out')
+  await vi.waitFor(() => expect(signOutItem()).toBeDefined())
+  await signOutItem()!.trigger('click')
+}

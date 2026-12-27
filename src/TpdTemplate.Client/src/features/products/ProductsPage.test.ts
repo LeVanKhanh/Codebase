@@ -65,7 +65,7 @@ describe('the action on the stock', () => {
   ])('is absent %s', async (_, me) => {
     const { page } = await openProducts({ me })
     expect(page.find(adjustAction).exists()).toBe(false)
-    expect(page.find('[aria-label="Add Lamp to cart"]').exists()).toBe(true)
+    expect(page.find('[aria-label="Add Lamp"]').exists()).toBe(true)
   })
 })
 
