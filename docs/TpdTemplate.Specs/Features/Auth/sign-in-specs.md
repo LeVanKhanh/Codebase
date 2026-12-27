@@ -24,7 +24,7 @@
 - **BR1:** A visitor signs in with their Google account. The shop has no accounts or passwords of its own.
 - **BR2:** A visitor who opens a page that needs a sign-in gets the sign-in page first. After signing in they are on the page they wanted, or on Home if they wanted none.
 - **BR3:** After signing in, the visitor is always still on this site, whatever the link they followed says. `[inferred-from-code]`
-- **BR4:** A sign-in is valid in one browser tab, until the token from Google expires. Then the user signs in again. `[inferred-from-code]`
+- **BR4:** A sign-in is valid in one browser tab, until the token from Google expires. Then the user signs in again, as soon as they want a page that needs it. `[inferred-from-code]`
 - **BR5:** The development form, which signs in anybody without proof, is never part of a production site.
 - **BR6:** Somebody who is already signed in does not see the sign-in page: they go straight to the page they wanted, or to Home.
 - **BR7:** On a wide screen the page is one large rounded card in two halves: on the left the name of the shop, the title "Sign in", the welcome text and the sign-in button; on the right the picture of the shop. The page has no app menu, and the switch between light and dark is in a corner. "Wide" is 1024 pixels or more.

@@ -33,12 +33,12 @@
 - **BR9:** The browser remembers whether the sidebar is full or narrow, whoever uses it and also after signing out. The first time it is full.
 - **BR10:** In the narrow sidebar every icon still tells its name: when it is pointed at, when the keyboard reaches it, and to a screen reader.
 - **BR11:** On a narrower screen the menu is hidden, and a button next to the name of the shop opens it. It comes in from the left, always full, and the page behind it cannot be used. It closes when an item is chosen, the one of the current page included, with a tap beside it, and with Escape.
-- **BR12:** "My bag" shows how many units are in the bag. In the narrow sidebar it shows a dot instead. When the bag is empty it shows neither.
+- **BR12:** "My bag" shows how many units are in the bag. In the narrow sidebar it shows a dot instead. Without units it shows neither. A line whose quantity is empty has no units.
 - **BR13:** Every item has its own icon in its own colour, and is at least 48 pixels high.
 - **BR14:** The menu has the same dark background in light and in dark mode. Its icons have a contrast of at least 3 to 1 with what is behind them, the background of the current item included.
 - **BR15:** Everything in the menu and at the top of the page can be reached and used with the keyboard. When the menu of a narrower screen opens, the keyboard is in it; when it closes without a choice, the keyboard is back on its button.
 - **BR16:** For somebody whose device asks for less motion, the menu opens, closes and changes its width without moving.
-- **BR17:** Whoever chooses "Sign out" is on Home afterwards, as a visitor, whatever page they were on. This is not so when a sign-in expires: then they sign in again (`SIGNIN:BR4`).
+- **BR17:** Whoever chooses "Sign out" is on Home afterwards, as a visitor, whatever page they were on. When a sign-in has expired, a page that everybody may open shows them as a visitor, and every other page asks them to sign in again (`SIGNIN:BR4`).
 
 ## Target (Dev input)
 - **API:** none of its own. Whether somebody is an administrator: `GET /api/v1/users/me`, for a signed-in user only.
@@ -315,6 +315,35 @@ When she chooses "Sign out" in the menu on her name
 Then she sees Home
 And the top of the menu has "Welcome!" and a button "Sign in"
 And the menu does not have My orders
+```
+
+#### NAV_ANY_MNU_PM_005: A sign-in that has expired
+Validates: BR1, BR17, SIGNIN:BR4
+```gherkin
+Given Alice signed in, and her sign-in has expired
+When she opens <page>
+Then she sees <result>
+
+Examples:
+  | page                       | result                                      |
+  | Home                       | Home, with "Welcome!" and without her name  |
+  | an address that is unknown | that page, with "Welcome!" and without her name |
+  | her orders                 | the sign-in page                            |
+```
+
+### Boundary Scenarios
+
+#### NAV_ANY_MNU_EC_001: A quantity that is empty
+Validates: BR12
+```gherkin
+Given Alice has <bag> in her bag
+When she empties the field with the quantity of the mocha
+Then "My bag" shows <shown>
+
+Examples:
+  | bag                       | shown                      |
+  | 1 mocha and 2 cappuccinos | 2                          |
+  | 1 mocha                   | neither a number nor a dot |
 ```
 
 ### Rules without a scenario
