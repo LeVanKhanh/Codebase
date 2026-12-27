@@ -218,4 +218,4 @@ Then she sees "No sign-in provider is configured yet."
   not told why. As before this feature.
 - A picture that does not load leaves a coloured area. No text is on the picture, so nothing is lost.
 - On a phone the development form may need scrolling: it is longer than the button.
-- Signing out has no spec yet: see *Not covered* in the [Spec Map](../README.md#not-covered).
+- Signing out is part of the menu: `NAV:BR5` and `NAV:BR17`.

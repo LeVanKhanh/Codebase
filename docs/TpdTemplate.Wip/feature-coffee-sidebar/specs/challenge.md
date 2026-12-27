@@ -2,7 +2,7 @@
 
 Owner: `manage-specs-agent`. What was tried against the requirement, and what it brought up.
 
-**Verdict:** ready. Q6 and Q7 are open and block nothing in this feature
+**Verdict:** ready, no question is open
 
 ## Findings
 
@@ -26,7 +26,7 @@ Owner: `manage-specs-agent`. What was tried against the requirement, and what it
 | 16 | Visitors may see the products | The list gives the exact stock, and the detail also the **future prices** (`MAINT:BR5`) | Q4: not simply "open what there is" |
 | 17 | A visitor fills the bag, then signs in | The bag is emptied whenever the sign-in changes (`main.ts`), so that one user never sees the bag of another | goes with Q4: today a visitor cannot fill a bag |
 | 18 | "Sign in to see the menu and place your order." | Wrong as soon as visitors see the products | goes with Q4 |
-| 19 | After signing out | The user lands on the sign-in page, although visitors have a menu now | stays until there is a public page to land on |
+| 19 | After signing out | The user lands on the sign-in page, although visitors have a menu now | Q6 |
 | 20 | The design changes at 680 pixels, the criteria at 1024 | On a tablet of 768 pixels the full sidebar of 248 leaves 520 for the product table | 1024 stays, as agreed before and as in `SIGNIN:BR7` |
 | 21 | The design has a brown page too, `#35271C` | The pages of today have the neutral colours of Nuxt UI, next to an espresso sidebar | Q5: the pages get the background that the shop already has on its sign-in page |
 | 22 | The design puts names and titles in Georgia | It is a font of Windows and macOS, not of every phone | the name of the shop gets a serif font with a fallback; titles of pages stay |
@@ -50,7 +50,15 @@ used; the keyboard focus goes into the menu when it opens and back to its button
 | Q3 | What does somebody who is not signed in see on "Page not found"? | **a. The bar on top with the name of the shop, no sidebar** (recommended) · b. an empty sidebar | the rule which pages have the sidebar | neither: visitors have the menu too (requester, 2026-12-27) |
 | Q4 | What is the public information, and when does it open? | **a. The list of products (name, category, price of today, available or not, but no exact stock and no future prices), as a feature of its own right after this one** (recommended: it changes `MAINT:BR1` and the API, and the sidebar is useful without it) · b. together with the home page, later · c. in this feature | the next feature, not this one | an empty Home in this feature; visitors see products and articles and buy, later (requester, 2026-12-27). What a visitor sees of a product is still to be settled there: the recommendation stands |
 | Q5 | Do the pages next to the sidebar get the colours of the shop too? | **a. Yes: brown `#35271C` in dark mode, as in the design, and the cream of the sign-in page in light mode** (recommended: caramel 6.5, green 6.8 on the brown; 6.4 and 5.4 on the cream, so `SHOP:BR4` holds) · b. no, only the sidebar | `SHOP:BR1` | yes, with the colours of the shop instead of those of the design, in both modes (requester, 2026-12-27) |
-| Q6 | Where is somebody after signing out? | **a. On Home** (recommended: it is open to everybody now) · b. on the sign-in page, as today | nothing: without an answer it stays as today | open |
-| Q7 | How does a visitor buy? | **a. They fill the bag without signing in, keep it when they sign in, and sign in to place the order** (recommended: no live rule about orders changes) · b. they order without an account: changes `PLACE:BR1`, `BR8`, `QUERY:BR1`, `STATUS:BR4` and what is always true, because an order then has no owner who can see or cancel it | the feature "visitors buy", not this one | open |
+| Q6 | Where is somebody after signing out? | **a. On Home** (recommended: it is open to everybody now) · b. on the sign-in page, as today | `NAV:BR17` | a: "Về home" (requester, 2026-12-27) |
+| Q7 | How does a visitor buy? | **a. They fill the bag without signing in, keep it when they sign in, and sign in to place the order** (recommended: no live rule about orders changes) · b. they order without an account: changes `PLACE:BR1`, `BR8`, `QUERY:BR1`, `STATUS:BR4` and what is always true, because an order then has no owner who can see or cancel it | the feature "visitors buy", not this one | in the requester's words below (2026-12-27). Not now |
+
+**Q7, for a later feature:**
+
+> Khách hàng có lựa chọn thanh toán tại Quầy hoặc nhân viên hỗ trợ thanh toán không cần login. Vậy Khách có thể chọn món, Thành tổng tiền rồi liên hệ nhân viên. Khi
+> login thì có thêm lựa chọn thanh toán online. Nhưng nó chưa phải làm bây giờ, phiên này tập trung vào side bar
+
+To settle there: is the visitor's choice kept as an order (then `PLACE:BR1` and what is always true change), or only shown to the staff with its total (then they do not)?
+The bag shows no total today, and the product has no payment of any kind.
 
 An answer becomes a rule in the main spec. This table keeps who decided and why.

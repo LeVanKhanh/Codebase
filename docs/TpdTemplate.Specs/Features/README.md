@@ -84,7 +84,7 @@ git cat-file -e <approved>:$SPEC && git diff --quiet <approved> -- $SPEC && echo
 | 9 | **Know who is signed in** · an administrator does not see an action | [`user-current-specs.md`](Users/user-current-specs.md) — `USER:` | BR1 about themselves only · BR2 same answer as the API uses · BR3 no need to be a customer | `GET /api/v1/users/me` · `GetCurrentUser` | [`GetCurrentUser.feature`](../../../tests/TpdTemplate.Application.Tests/Features/Users/GetCurrentUser.feature) (`UGT_`) |
 | 10 | **Sign in** · back on the sign-in page · "Google sign-in could not be loaded" · asked to sign in again | [`sign-in-specs.md`](Auth/sign-in-specs.md) — `SIGNIN:` | BR1 Google only · BR2 back to the wanted page · BR3 never to another site · BR4 one tab, until the token expires · BR5 no development form in production · BR7 the page · VR1 Google blocked · VR2 not connected | none: page `/sign-in` of the web client | none: tests of the web client (`SIN_`), to be created |
 | 11 | **The identity of the shop** · name, welcome text, picture, colours, the words "Menu" and "My bag" · taking the site over | [`shop-identity-specs.md`](Shop/shop-identity-specs.md) — `SHOP:` | BR2 set in one place · BR3 wood and green on every page · BR4 easy to read · BR6 a picture others may use | none: web client | none: tests of the web client (`SHP_`) |
-| 12 | **Find the way around the site** · Home, sidebar, menu on a phone · "My orders is not in the menu" · where to sign in and out | [`app-navigation-specs.md`](Navigation/app-navigation-specs.md) — `NAV:` | BR1 starts on Home, open to everybody · BR3 a visitor sees Home, "Menu", "My bag" · BR5 name, administrator, sign out · BR8 full or narrow from 1024 pixels · BR11 behind a button below that | none: web client, start page `/` | none: tests of the web client (`NAV_`), to be created |
+| 12 | **Find the way around the site** · Home, sidebar, menu on a phone · "My orders is not in the menu" · where to sign in and out | [`app-navigation-specs.md`](Navigation/app-navigation-specs.md) — `NAV:` | BR1 starts on Home, open to everybody · BR3 a visitor sees Home, "Menu", "My bag" · BR5 name, administrator, sign out · BR8 full or narrow from 1024 pixels · BR11 behind a button below that · BR17 Home after signing out | none: web client, start page `/` | none: tests of the web client (`NAV_`), to be created |
 
 No feature has a `general.md` yet: the slices share too little to need one.
 
@@ -95,7 +95,7 @@ Behaviour that exists in the code and has no spec of its own:
 - **How the API checks a sign-in, and the default access policy** (which tokens are accepted, 401 and 403) — described in
   [`authorization-design.md`](../../TpdTemplate.Architecture/BackEnd/ArchitectureDesign/authorization-design.md) and pinned by
   `tests/TpdTemplate.Api.Tests`.
-- **What signing out does**: it returns to the sign-in page and empties the bag (`src/TpdTemplate.Client/src/main.ts`). Where to sign out is `NAV:BR5`.
+- **Signing out empties the bag** (`src/TpdTemplate.Client/src/main.ts`). Where to sign out, and where it leads, are `NAV:BR5` and `NAV:BR17`.
 - **The change history** as a feature: it is written (`STATUS:BR6`, `MAINT:BR12`), and nothing reads it.
 
 ### Known gaps

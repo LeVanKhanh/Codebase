@@ -8,7 +8,7 @@ Owner: `manage-specs-agent`. Lists what changes in the [specs](../../../TpdTempl
 
 | Rule | Effect | Why |
 |---|---|---|
-| `NAV:BR1` to `NAV:BR16` | new | the menu of the app and the start page have no spec |
+| `NAV:BR1` to `NAV:BR17` | new | the menu of the app and the start page have no spec |
 | `SHOP:BR1` | change | the colours of the menu, its icons and the pages, and two words, join the identity |
 | `SHOP:BR3` | change | the primary colour also marks the current item of the menu; the icons of the menu have their own |
 | `SIGNIN:BR2`, `SIGNIN:BR6` | change | without a wanted page, Home instead of the products |
@@ -29,7 +29,7 @@ Conflict: the old and the new cannot both hold, so it is a question in [challeng
 
 | # | File under `TpdTemplate.Specs` | New or change | What and why | Rules added or superseded | State |
 |---|---|---|---|---|---|
-| 1 | `Features/Navigation/app-navigation-specs.md` | new | Home, the sidebar, the top of the page, the user menu, for users and visitors | `NAV:BR1`–`BR16` | approved |
+| 1 | `Features/Navigation/app-navigation-specs.md` | new | Home, the sidebar, the top of the page, the user menu, for users and visitors | `NAV:BR1`–`BR17` | drafted: `BR17` is new since the approval |
 | 2 | `Features/Shop/shop-identity-specs.md` | change | more details of the shop; scenarios `HP_003`, `EC_001` changed, `HP_004`, `HP_005` new | `SHOP:BR1`, `BR3` | approved |
 | 3 | `Features/Auth/sign-in-specs.md` | change | Home is the start page; scenarios `HP_002`, `BR_003` changed | `SIGNIN:BR2`, `BR6` | approved |
 | 4 | `Features/README.md` | change | row 12, graph, layout exception | | approved |
@@ -48,4 +48,4 @@ State: `to do`, `drafted` or `approved`.
 - [x] Write or change each file above
 - [x] Update the Spec Map
 - [x] Challenge the drafts again, as the developer and as the tester
-- [x] Approval, recorded in [README.md](../README.md)
+- [ ] Approval of `NAV:BR17`; the rest is approved, recorded in [README.md](../README.md)

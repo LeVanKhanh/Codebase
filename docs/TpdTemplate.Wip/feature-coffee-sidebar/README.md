@@ -45,7 +45,7 @@ Confirmed by the requester on 2026-12-27, together with the specs: "Duyệt spec
 - [ ] On a narrower screen the menu button is next to the name of the shop. The menu slides in from the left, and closes after a choice, a tap beside it or Escape.
 - [ ] Each item has an icon in its own soft colour and is at least 48 pixels high.
 - [ ] "My bag" shows the number of units in it, and a dot on its icon when the sidebar is narrow.
-- [ ] A visitor who chooses a page that needs a sign-in gets the sign-in page, and then the page they chose.
+- [ ] A visitor who chooses a page that needs a sign-in gets the sign-in page, and then the page they chose. Whoever signs out is on Home.
 - [ ] The sidebar is espresso in light and in dark mode; the pages have the background of the shop, cream or dark roast. Text has a contrast of at least 4.5 to 1, the icons
       of the menu at least 3 to 1.
 - [ ] The colours of the sidebar, its icons and the pages, and the words "Menu" and "My bag", are set in the same place as the name of the shop, and the guide there says how
@@ -60,7 +60,7 @@ with the profile of the customer; pictures and descriptions of products; new add
 
 | Part | Owner | State | Evidence |
 |---|---|---|---|
-| [Specs](specs/plan.md) | `manage-specs-agent` | done | `46b493d` |
+| [Specs](specs/plan.md) | `manage-specs-agent` | in progress | `46b493d` approved; `NAV:BR17`, added after it, waits for approval |
 | [Development](development/plan.md) | `development-agent` | not started | |
 | [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | not started | |
 | Review | `code-review-agent` | not started | |
@@ -70,7 +70,8 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 ## You must do
 
 - [x] Confirm the acceptance criteria and approve the specs in [specs/plan.md](specs/plan.md).
-- [ ] Answer Q6 and Q7 in [specs/challenge.md](specs/challenge.md). They do not block this feature.
+- [x] Answer Q6 and Q7 in [specs/challenge.md](specs/challenge.md).
+- [ ] Approve `NAV:BR17`.
 
 ## Decisions
 
@@ -85,3 +86,4 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 | 2026-12-27 | Q5: the colours are those of the shop, not of a design from elsewhere, in light and in dark mode | requester |
 | 2026-12-27 | The site starts on Home. A visitor sees the menu of the shop and a sign-in button; signing in adds the menus of the person | requester |
 | 2026-12-27 | The specs and the acceptance criteria are approved | requester: "Duyệt spec" |
+| 2026-12-27 | Q6: signing out leads to Home. Q7: how visitors pay is a later feature; this one is about the sidebar | requester |

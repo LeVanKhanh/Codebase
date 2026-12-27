@@ -38,6 +38,7 @@
 - **BR14:** The menu has the same dark background in light and in dark mode. Its icons have a contrast of at least 3 to 1 with what is behind them, the background of the current item included.
 - **BR15:** Everything in the menu and at the top of the page can be reached and used with the keyboard. When the menu of a narrower screen opens, the keyboard is in it; when it closes without a choice, the keyboard is back on its button.
 - **BR16:** For somebody whose device asks for less motion, the menu opens, closes and changes its width without moving.
+- **BR17:** Whoever chooses "Sign out" is on Home afterwards, as a visitor, whatever page they were on. This is not so when a sign-in expires: then they sign in again (`SIGNIN:BR4`).
 
 ## Target (Dev input)
 - **API:** none of its own. Whether somebody is an administrator: `GET /api/v1/users/me`, for a signed-in user only.
@@ -47,7 +48,7 @@
 - **Menu and top of the page:** `src/TpdTemplate.Client/src/app/App.vue`, and parts *to be created*
 - **Home:** *to be created*
 - **Pages and who may open them:** `src/TpdTemplate.Client/src/app/router.ts`
-- **Name and sign-out:** `src/TpdTemplate.Client/src/features/auth/session.ts`
+- **Name and sign-out:** `src/TpdTemplate.Client/src/features/auth/session.ts` · `src/TpdTemplate.Client/src/main.ts`
 - **Administrator:** `src/TpdTemplate.Client/src/features/users/queries.ts`
 - **Units in the bag:** `src/TpdTemplate.Client/src/features/cart/cart.ts`
 - **Colours and words:** `src/TpdTemplate.Client/src/shared/shop/`
@@ -307,12 +308,12 @@ Then she sees her bag
 ```
 
 #### NAV_ANY_MNU_PM_004: Signing out
-Validates: BR4, BR5
+Validates: BR4, BR5, BR17
 ```gherkin
-Given Alice is signed in
+Given Alice is signed in, and looks at her orders
 When she chooses "Sign out" in the menu on her name
-And she opens Home
-Then the top of the menu has "Welcome!" and a button "Sign in"
+Then she sees Home
+And the top of the menu has "Welcome!" and a button "Sign in"
 And the menu does not have My orders
 ```
 
@@ -323,4 +324,4 @@ None.
 - **No group for administrators yet.** It comes with the first page that is only for them. Until then an administrator has the same items as everybody who is signed in.
 - "Menu" and "My bag" are shown to visitors, but both pages still need a sign-in.
 - A long name is cut off in the menu. It never makes the menu wider.
-- Where somebody is after signing out is not a rule of this file: see *Not covered* in the [Spec Map](../README.md#not-covered).
+- Signing out also empties the bag. No rule says so yet: see *Not covered* in the [Spec Map](../README.md#not-covered).
