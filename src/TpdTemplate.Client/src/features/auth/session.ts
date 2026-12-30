@@ -24,6 +24,7 @@ export const useSessionStore = defineStore('session', () => {
   const token = useSessionStorage('tpdtemplate.token', '')
   const claims = computed(() => readClaims(token.value))
   const displayName = computed(() => claims.value?.name ?? claims.value?.email ?? 'Account')
+  const email = computed(() => claims.value?.email)
 
   // A function, not a computed: the clock is not reactive, and a cached answer would outlive the token.
   function getAccessToken(): string | undefined {
@@ -39,5 +40,5 @@ export const useSessionStore = defineStore('session', () => {
     token.value = ''
   }
 
-  return { token, displayName, getAccessToken, signIn, signOut }
+  return { token, displayName, email, getAccessToken, signIn, signOut }
 })

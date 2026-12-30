@@ -99,7 +99,7 @@ export function menuOf(app: OpenedApp) {
     item,
     /** The names of the items that stand out. */
     current: () => sidebar().findAll('[aria-current="page"]').map((link) => link.text()),
-    toggle: () => sidebar().get('button[aria-label="Show names in the sidebar"]'),
+    toggle: () => app.get('header button[aria-label="Show names in the sidebar"]'),
     signIn: () => sidebar().findAll('a').find((link) => link.text() === 'Sign in'),
     /** The button with the initials and the name. */
     user: (name: string) => sidebar().findAll('button').find((button) => button.text().includes(name)),

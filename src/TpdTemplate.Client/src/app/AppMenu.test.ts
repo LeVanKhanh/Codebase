@@ -1,4 +1,4 @@
-import { flushPromises } from '@vue/test-utils'
+import { DOMWrapper, flushPromises } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { createToken } from '@/features/auth/testing'
 import { menuOf, open, signOut, type Answer } from './testing'
@@ -55,6 +55,20 @@ describe('the items', () => {
     expect(signIn()).toBeUndefined()
     expect(items().map((item) => item.text())).toEqual(['Home', 'Menu', 'My bag', 'My orders'])
     expect(sidebar().get('nav').text()).toMatch(/Shop.*My account/s)
+  })
+
+  it.each([
+    ['her address', { name: 'Alice Martin', email: 'alice@example.com' }, false, /^alice@example\.com\s*Sign out$/],
+    ['also her name when the sidebar is narrow', { name: 'Alice Martin', email: 'alice@example.com' }, true, /^Alice Martin\s*alice@example\.com\s*Sign out$/],
+    ['no address when the sign-in has none', { name: 'Alice Martin' }, false, /^Sign out$/],
+    ['no second address when it is there as the name', { name: null, email: 'alice@example.com' }, false, /^Sign out$/],
+  ])('NAV_ANY_MNU_HP_003: the menu on her name has %s', async (_, claims, isNarrow, content) => {
+    localStorage.setItem(SIDEBAR_KEY, String(isNarrow))
+    const { app } = await open('/', { token: createToken(claims) })
+    await menuOf(app).user(claims.name ?? claims.email!)!.trigger('click')
+    const accountMenu = () => new DOMWrapper(document.body).find('[role="menu"]')
+    await vi.waitFor(() => expect(accountMenu().exists()).toBe(true))
+    expect(accountMenu().text()).toMatch(content)
   })
 
   it.each([

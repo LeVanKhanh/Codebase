@@ -4,13 +4,14 @@
 - **Source Feature:** `feature-coffee-sidebar`
 - **Depends on:** [`sign-in-specs.md`](../Auth/sign-in-specs.md) (which pages need a sign-in, and where it leads) · [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (name, words and colours) · [`user-current-specs.md`](../Users/user-current-specs.md) (who is an administrator)
 - **Citation prefix:** `NAV:` · **Scenario-id prefix:** `NAV_ANY_MNU`
-- **Last synced:** 2026-12-27
+- **Last synced:** 2026-12-30
 
 ## User Stories History (PO input)
 
 | ID | Title | Summary (Purpose & Expectation) | Status | Date |
 |---|---|---|---|---|
 | `feature-coffee-sidebar` | A coffee sidebar | Customers and visitors find every page in a sidebar that fits the shop, on a computer and on a phone | Active | 2026-12-27 |
+| | The account has its own line | The name or "Sign in" has the top of the menu to itself, and the button of the sidebar is next to the name of the shop | Active | 2026-12-30 |
 
 ## Persona
 - **Visitor**, not signed in: looks around, and signs in from the menu.
@@ -26,10 +27,10 @@
 - **BR2:** Every page except the sign-in page has the menu, for visitors and for signed-in users.
 - **BR3:** The menu has the group "Shop" for everybody: Home, "Menu" and "My bag". A signed-in user also has the group "My account": My orders.
 - **BR4:** For a visitor, the top of the menu has "Welcome!" and a button "Sign in".
-- **BR5:** For a signed-in user, the top of the menu has their initials and their name. An administrator also sees "Administrator" there; as long as the site does not know whether somebody is one, it does not say so. A menu on the name has "Sign out".
+- **BR5:** For a signed-in user, the top of the menu has their initials and their name. An administrator also sees "Administrator" there; as long as the site does not know whether somebody is one, it does not say so. A menu on the name has their e-mail address, when the sign-in gives one and it is not already there in place of the name, and "Sign out".
 - **BR6:** The top of the page, not the menu, has the name of the shop and the switch between light and dark, for everybody.
 - **BR7:** An item has the name of the page it opens. The item of the current page stands out; on the page of one order that is My orders.
-- **BR8:** On a wide screen the menu is a sidebar on the left that is always there. A button switches it between full and narrow; narrow, it shows icons only. "Wide" is 1024 pixels or more.
+- **BR8:** On a wide screen the menu is a sidebar on the left that is always there. A button at the top of the page, next to the name of the shop, switches it between full and narrow; narrow, it shows icons only. "Wide" is 1024 pixels or more.
 - **BR9:** The browser remembers whether the sidebar is full or narrow, whoever uses it and also after signing out. The first time it is full.
 - **BR10:** In the narrow sidebar every icon still tells its name: when it is pointed at, when the keyboard reaches it, and to a screen reader.
 - **BR11:** On a narrower screen the menu is hidden, and a button next to the name of the shop opens it. It comes in from the left, always full, and the page behind it cannot be used. It closes when an item is chosen, the one of the current page included, with a tap beside it, and with Escape.
@@ -102,6 +103,8 @@ When she opens Home
 Then the top of the menu has "AM" and "Alice Martin"
 And it has neither "Welcome!", "Sign in" nor "Administrator"
 And the menu has the items Home, "Menu", "My bag" and My orders, and no others
+When she opens the menu on her name
+Then it has her e-mail address and "Sign out"
 ```
 
 #### NAV_ANY_MNU_HP_004: The current page stands out
@@ -125,7 +128,7 @@ Validates: BR8, BR9
 Given Alice's screen is 1440 pixels wide
 And she opens the site for the first time
 Then the sidebar is full
-When she uses the button of the sidebar
+When she uses the button next to the name of the shop
 Then the sidebar shows icons only
 When she loads the page again
 Then the sidebar still shows icons only

@@ -27,7 +27,7 @@ const withState = ({ name, isAdmin = false, units = 0 }: State): Story => ({
         queryClient.setQueryData(['users', 'me'], { isAdmin })
 
         const session = useSessionStore()
-        if (name) session.signIn(createToken({ name, expiresInSeconds: 3600 }))
+        if (name) session.signIn(createToken({ name, email: 'alice@example.com', expiresInSeconds: 3600 }))
         else session.signOut()
 
         const cart = useCartStore()

@@ -91,7 +91,7 @@ test.describe('the sidebar', () => {
     await page.mouse.move(800, 600)
     await expect(page.getByRole('tooltip')).toHaveCount(0)
 
-    await sidebarButton(page).focus()
+    await page.getByRole('complementary').getByRole('button', { name: 'Alice Martin' }).focus()
     for (const name of names) {
       await page.keyboard.press('Tab')
       await expect(menu(page).getByRole('link', { name })).toBeFocused()
@@ -129,8 +129,51 @@ test.describe('the sidebar', () => {
   }
 })
 
+test.describe('the account', () => {
+  const longName = 'Maximiliane Alexandra von Hohenstein-Wittelsbach'
+
+  for (const isNarrow of [false, true]) {
+    test(`NAV_ANY_MNU_PM_004: signing out with the keyboard, the sidebar ${isNarrow ? 'narrow' : 'full'}`, async ({ page }) => {
+      await page.addInitScript((value) => localStorage.setItem('tpdtemplate.sidebar-narrow', String(value)), isNarrow)
+      await signInAt(page, longName)
+      const sidebar = page.getByRole('complementary')
+      const { width } = (await sidebar.boundingBox())!
+      const account = sidebar.getByRole('button', { name: longName })
+      const line = (await account.boundingBox())!
+      expect(line.x + line.width).toBeLessThanOrEqual(width)
+
+      await account.press('Enter')
+      const accountMenu = page.getByRole('menu')
+      await expect(accountMenu).toContainText('e2e-menu@example.com')
+      // Full, it is as wide as the line that it belongs to. Narrow, it is beside the sidebar.
+      await expect.poll(async () => Math.round((await accountMenu.boundingBox())![isNarrow ? 'x' : 'width'])).toBeGreaterThanOrEqual(Math.floor(isNarrow ? width : line.width))
+      await page.keyboard.press('Escape')
+      await expect(accountMenu).toBeHidden()
+      await expect(account).toBeFocused()
+
+      await account.press('Enter')
+      await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeFocused()
+      await page.keyboard.press('Enter')
+      await expect(sidebar.getByRole('link', { name: 'Sign in' })).toBeVisible()
+    })
+  }
+})
+
 test.describe('the menu on a phone', () => {
   test.use({ viewport: PHONE })
+
+  test('NAV_ANY_MNU_BR_004: closes with its button, also on a very small screen', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    await openHome(page)
+    const dialog = await openMenu(page)
+    const close = page.getByRole('button', { name: 'Close navigation' })
+    const box = (await close.boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual((await dialog.boundingBox())!.width)
+    expect(box.x + box.width).toBeLessThanOrEqual(320)
+    await close.click()
+    await expect(dialog).toBeHidden()
+    await expect(openButton(page)).toBeFocused()
+  })
 
   test('NAV_ANY_MNU_HP_006: comes in from the left, in front of a page that cannot be used', async ({ page }) => {
     // Always full, also for whoever made the sidebar narrow.

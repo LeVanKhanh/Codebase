@@ -28,55 +28,48 @@ const prefersLessMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
         class="sticky top-0 hidden h-dvh shrink-0 border-r border-default transition-[width] duration-200 motion-reduce:transition-none lg:block"
         :class="isNarrow ? 'w-18' : 'w-62'"
       >
-        <AppMenu :narrow="isNarrow">
-          <template #toggle>
-            <UTooltip text="Show names" :disabled="!isNarrow" :content="{ side: 'right' }">
-              <UButton
-                icon="i-lucide-panel-left"
-                color="neutral"
-                variant="ghost"
-                size="lg"
-                class="size-12 shrink-0 justify-center"
-                aria-label="Show names in the sidebar"
-                :aria-expanded="!isNarrow"
-                @click="isNarrow = !isNarrow"
-              />
-            </UTooltip>
-          </template>
-        </AppMenu>
+        <AppMenu :narrow="isNarrow" />
       </aside>
 
       <div class="min-w-0 flex-1">
         <header class="sticky top-0 z-10 flex h-16 items-center gap-2 border-b border-default bg-default px-4 sm:px-6">
+          <!-- The menu has one button, always in this place: it changes the width of the sidebar, or opens the menu of a small screen. -->
+          <UTooltip text="Show names" :disabled="!isNarrow">
+            <UButton
+              icon="i-lucide-menu"
+              color="neutral"
+              variant="ghost"
+              class="-ml-2.5 hidden size-11 justify-center lg:inline-flex"
+              aria-label="Show names in the sidebar"
+              :aria-expanded="!isNarrow"
+              @click="isNarrow = !isNarrow"
+            />
+          </UTooltip>
           <USlideover
             v-model:open="isMenuOpen"
             side="left"
             title="Navigation"
             :transition="!prefersLessMotion"
-            :ui="{ content: 'w-68 max-w-[87%]' }"
+            :ui="{ overlay: 'bg-(--shop-menu-background)/70', content: 'w-68 max-w-[calc(100%-3.5rem)] divide-y-0' }"
           >
             <UButton
               icon="i-lucide-menu"
               color="neutral"
               variant="ghost"
-              size="lg"
-              class="size-12 justify-center lg:hidden"
+              class="-ml-2.5 size-11 justify-center lg:hidden"
               aria-label="Open navigation"
             />
             <template #content>
-              <AppMenu @choose="isMenuOpen = false">
-                <template #toggle>
-                  <UButton
-                    icon="i-lucide-x"
-                    color="neutral"
-                    variant="ghost"
-                    size="lg"
-                    class="size-12 shrink-0 justify-center"
-                    aria-label="Close navigation"
-                    @click="isMenuOpen = false"
-                  />
-                </template>
-              </AppMenu>
+              <AppMenu @choose="isMenuOpen = false" />
+              <!-- Beside the menu, so that the name of the user has the whole line. -->
+              <UButton
+                icon="i-lucide-x"
+                color="neutral"
+                variant="ghost"
+                class="dark absolute top-2.5 left-full ml-1.5 size-11 justify-center rounded-full text-white hover:bg-white/15"
+                aria-label="Close navigation"
+                @click="isMenuOpen = false"
+              />
             </template>
           </USlideover>
           <RouterLink to="/" class="min-w-0 truncate font-serif text-xl font-bold text-primary">{{ shop.name }}</RouterLink>

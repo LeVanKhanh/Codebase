@@ -55,27 +55,29 @@ const isCurrent = (item: MenuItem) => item.routes.includes(String(route.name))
 
 <template>
   <!-- Dark in both modes: everything inside uses the values of dark mode. -->
-  <div class="dark flex h-full flex-col gap-4 overflow-x-hidden overflow-y-auto bg-(--shop-menu-background) p-3 text-default">
-    <div class="flex gap-1" :class="narrow ? 'flex-col items-center' : 'items-center'">
+  <div class="dark flex h-full flex-col overflow-hidden bg-(--shop-menu-background) text-default">
+    <!-- As high as the top of the page, so that one line runs through both. -->
+    <div class="flex h-16 shrink-0 items-center border-b border-white/10 px-3">
       <AppMenuUser v-if="session.token" :narrow="narrow" @choose="emit('choose')" />
-      <p v-else-if="!narrow" class="flex-1 px-3 font-serif text-xl font-semibold text-primary">Welcome!</p>
-      <!-- The button that makes the sidebar narrow, or closes the menu. -->
-      <slot name="toggle" />
+      <template v-else>
+        <p v-if="!narrow" class="flex-1 pl-3 font-serif text-xl font-bold text-primary">Welcome!</p>
+        <UTooltip text="Sign in" :disabled="!narrow" :content="{ side: 'right' }">
+          <!-- It can be touched a little beside what is drawn. -->
+          <UButton
+            :to="{ name: 'sign-in' }"
+            :icon="narrow ? 'i-lucide-log-in' : undefined"
+            variant="outline"
+            class="relative justify-center rounded-full before:absolute before:-inset-1 hover:bg-primary hover:text-inverted"
+            :class="narrow ? 'mx-auto size-10' : 'h-9 px-4 font-semibold'"
+            @click="emit('choose')"
+          >
+            <span :class="{ 'sr-only': narrow }">Sign in</span>
+          </UButton>
+        </UTooltip>
+      </template>
     </div>
-    <UTooltip v-if="!session.token" text="Sign in" :disabled="!narrow" :content="{ side: 'right' }">
-      <UButton
-        :to="{ name: 'sign-in' }"
-        icon="i-lucide-log-in"
-        size="lg"
-        block
-        class="min-h-12 shrink-0"
-        @click="emit('choose')"
-      >
-        <span :class="{ 'sr-only': narrow }">Sign in</span>
-      </UButton>
-    </UTooltip>
 
-    <nav aria-label="Main" class="flex flex-col gap-4">
+    <nav aria-label="Main" class="flex flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto px-3 py-4">
       <div v-for="(group, index) in groups" :key="group.label" :class="{ 'border-t border-accented pt-4': narrow && index > 0 }">
         <p :id="`${id}-${index}`" :class="narrow ? 'sr-only' : 'px-3 pb-2 text-xs tracking-widest text-toned uppercase'">
           {{ group.label }}
