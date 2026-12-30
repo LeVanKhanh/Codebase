@@ -10,6 +10,8 @@ stays easy to replace, as `SHOP:BR2` says, and pictures must be free for others 
 their own repo: write a document next to this one, link it from the slot, and add the connector it needs there. Nothing specific to a real customer or environment
 belongs here. Never write a secret here.
 
+**Every document is in English**, ideas and feature folders included. Words of a requester who writes in another language are quoted in an English translation.
+
 ## Identity
 
 | Part | Stack | Agent that may change it |

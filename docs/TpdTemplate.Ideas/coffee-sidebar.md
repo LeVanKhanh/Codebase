@@ -5,12 +5,12 @@
 
 ## Idea
 
-> Coffee Sidebar với nền nâu espresso, điểm nhấn caramel và icon nhiều màu dịu, đồng bộ với màn hình đăng nhập.
+> A coffee sidebar with an espresso-brown background, caramel accents and icons in several soft colours, in line with the sign-in page.
 >
-> * Mobile: Menu trượt từ trái, tự đóng khi chọn mục.
-> * Desktop: Toggle giữa menu đầy đủ và thanh icon thu gọn như Google.
-> * Menu item: Icon màu riêng, khoảng cách dễ thao tác như Facebook.
-> * Phân quyền: Tách nhóm khách hàng và quản trị viên.
+> * Mobile: the menu slides in from the left and closes by itself when an item is chosen.
+> * Desktop: a toggle between the full menu and a narrow bar of icons, like Google.
+> * Menu item: an icon with its own colour, and spacing that is easy to use, like Facebook.
+> * Permissions: separate groups for customers and administrators.
 
 One picture came with it, not stored here: a desktop page in dark brown.
 
@@ -24,7 +24,7 @@ Everything outside *Decided* is a suggestion or a finding of the agent.
 
 2026-12-27, the requester's answer to the four questions, each with a recommendation:
 
-> Đồng ý cả bốn
+> Agreed to all four
 
 1. The sidebar is espresso in light mode too (A1).
 2. The rules of the shop are extended: the colours of the sidebar and its icons are set in the same place as the colours of the shop, and can be replaced there (B1).
@@ -33,7 +33,7 @@ Everything outside *Decided* is a suggestion or a finding of the agent.
 
 Later that day, to the split below and to starting with the sidebar:
 
-> Đồng ý, bắt đầu
+> Agreed, start
 
 ## For whom, and why
 
@@ -143,10 +143,10 @@ Measured in the picture. All text and icons pass, on dark brown:
 
 Features 4 to 6 come from these answers of 2026-12-27. They are not split or agreed as features yet.
 
-> Tạo trang home trống mình sẽ thiết kế sau. KHách vãng lai vẫn có thể xem sản phẩm, bài viết, mua hàng....
+> Create an empty home page, I will design it later. Visitors can still see products and articles, buy things....
 
-> Khách hàng có lựa chọn thanh toán tại Quầy hoặc nhân viên hỗ trợ thanh toán không cần login. Vậy Khách có thể chọn món, Thành tổng tiền rồi liên hệ nhân viên. Khi
-> login thì có thêm lựa chọn thanh toán online. Nhưng nó chưa phải làm bây giờ, phiên này tập trung vào side bar
+> Customers can choose to pay at the counter, or have a member of the staff help them pay, without signing in. So a customer can choose items, get the total and then
+> contact the staff. When signed in, they also have the choice to pay online. But this does not have to be done now; this session is about the sidebar
 
 To settle when their turn comes (findings and suggestions of the agent):
 

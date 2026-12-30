@@ -2,30 +2,30 @@
 
 - **Outcome for the user:** customers and visitors find every page in a sidebar that fits the shop
 - **From idea:** `coffee-sidebar.md` · **Depends on:** none
-- **Branch:** `feature/coffee-sidebar` · **Specs approved:** `e171453`, 2026-12-27: "Duyệt spec", "Duyệt, bắt đầu" for `NAV:BR17`, "Đồng ý, làm đi" for Q8 to Q10, "Đồng ý, đóng feature" for the last two texts
+- **Branch:** `feature/coffee-sidebar` · **Specs approved:** `e171453`, 2026-12-27: "Specs approved", "Approved, start" for `NAV:BR17`, "Agreed, go ahead" for Q8 to Q10, "Agreed, close the feature" for the last two texts
 - **Started:** 2026-12-27 · **State:** done, 2026-12-27
 
 ## Request
 
-> Coffee Sidebar với nền nâu espresso, điểm nhấn caramel và icon nhiều màu dịu, đồng bộ với màn hình đăng nhập.
+> A coffee sidebar with an espresso-brown background, caramel accents and icons in several soft colours, in line with the sign-in page.
 >
-> * Mobile: Menu trượt từ trái, tự đóng khi chọn mục.
-> * Desktop: Toggle giữa menu đầy đủ và thanh icon thu gọn như Google.
-> * Menu item: Icon màu riêng, khoảng cách dễ thao tác như Facebook.
-> * Phân quyền: Tách nhóm khách hàng và quản trị viên.
+> * Mobile: the menu slides in from the left and closes by itself when an item is chosen.
+> * Desktop: a toggle between the full menu and a narrow bar of icons, like Google.
+> * Menu item: an icon with its own colour, and spacing that is easy to use, like Facebook.
+> * Permissions: separate groups for customers and administrators.
 
-> Q1 -> Tên quán nằm ở main page thay vì side bar. Top Side bar thay vì là tên quán sẽ move tên khách hành lên nếu đã login, chưa login thì là Welcome! hoặc lời chào
-> Khách hàng
+> Q1 -> The name of the shop is on the main page instead of the sidebar. The top of the sidebar, instead of the name of the shop, gets the name of the customer when signed
+> in; when not signed in it is Welcome! or a greeting to the customer
 >
-> Q3 -> Menu hiển thị cho cả logged and annonymous, Khách viếng thăm vẫn có thể xem thông tin public. Chúng ta sẽ đi thiết kế trang home sau.
+> Q3 -> The menu shows for both signed-in and anonymous people; visitors can still see public information. We will design the home page later.
 
-> Q2 -> đồng ý
+> Q2 -> agreed
 >
-> Q4 -> Tạo trang home trống mình sẽ thiết kế sau. KHách vãng lai vẫn có thể xem sản phẩm, bài viết, mua hàng....
+> Q4 -> Create an empty home page, I will design it later. Visitors can still see products and articles, buy things....
 >
-> Q5 -> Màu theo chuẩn thiết kế của quán, các thiết kế bên ngoài có thể bị lệch, vẫn phải đảm bảo 2 chế độ light và Dark
+> Q5 -> The colours follow the shop's own design standard; designs from outside may differ, but both light and dark mode must still be ensured
 >
-> Q1, Q3 Mặc định trang sẽ vào Home, Chỉ hiển thị menu cho khách vãng lai, trên cùng hiển thị nút login on. KHi đăng nhập sẽ hiển thị thêm menu profile của khách, hoặc
+> Q1, Q3 By default the site opens on Home. A visitor sees only the menu, with a sign-in button on top. Signing in also shows the profile menu of the customer, or the
 > admin menu
 
 The second message, of 2026-12-27, came with the original design, an interactive page `coffee-menu.html`. It is not stored here; what counts is written below and in
@@ -33,7 +33,7 @@ The second message, of 2026-12-27, came with the original design, an interactive
 
 ## Acceptance criteria
 
-Confirmed by the requester on 2026-12-27, together with the specs: "Duyệt spec".
+Confirmed by the requester on 2026-12-27, together with the specs: "Specs approved".
 
 - [x] The site starts on Home, which everybody may open. It is empty apart from its title: it is designed later.
 - [x] On a wide screen (1024 pixels or more) every page except the sign-in page has a sidebar on the left. The item of the current page stands out in caramel.
@@ -79,15 +79,15 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 
 | Date | Decision | By |
 |---|---|---|
-| 2026-12-27 | Espresso in both modes; sidebar and icon colours belong to the identity of the shop; no group "Admin" before its first page; the words "Menu" and "My bag" | requester: "Đồng ý cả bốn" |
-| 2026-12-27 | The split into three features, starting with this one | requester: "Đồng ý, bắt đầu" |
+| 2026-12-27 | Espresso in both modes; sidebar and icon colours belong to the identity of the shop; no group "Admin" before its first page; the words "Menu" and "My bag" | requester: "Agreed to all four" |
+| 2026-12-27 | The split into three features, starting with this one | requester: "Agreed, start" |
 | 2026-12-27 | Q1: the name of the shop is in the main part of the page; the top of the sidebar greets the person | requester |
 | 2026-12-27 | Q3: visitors have the menu too and may see public information; the home page is designed later | requester |
 | 2026-12-27 | Q2: the owner replaces the words "Menu" and "My bag" where the name of the shop is set | requester |
 | 2026-12-27 | Q4: an empty Home comes with this feature; visitors who see and buy things come later | requester |
 | 2026-12-27 | Q5: the colours are those of the shop, not of a design from elsewhere, in light and in dark mode | requester |
 | 2026-12-27 | The site starts on Home. A visitor sees the menu of the shop and a sign-in button; signing in adds the menus of the person | requester |
-| 2026-12-27 | The specs and the acceptance criteria are approved | requester: "Duyệt spec" |
+| 2026-12-27 | The specs and the acceptance criteria are approved | requester: "Specs approved" |
 | 2026-12-27 | Q6: signing out leads to Home. Q7: how visitors pay is a later feature; this one is about the sidebar | requester |
-| 2026-12-27 | Q8: with an expired sign-in, Home opens as for a visitor. Q9: the text of a button that cannot be used is exempt from `SHOP:BR4`. Q10: a line without a quantity has no units | requester: "Đồng ý, làm đi" |
-| 2026-12-27 | The feature is complete. Not checked, and known: a real screen reader, a real phone, browsers other than Edge and Chromium, a real Google sign-in | requester: "Đồng ý, đóng feature" |
+| 2026-12-27 | Q8: with an expired sign-in, Home opens as for a visitor. Q9: the text of a button that cannot be used is exempt from `SHOP:BR4`. Q10: a line without a quantity has no units | requester: "Agreed, go ahead" |
+| 2026-12-27 | The feature is complete. Not checked, and known: a real screen reader, a real phone, browsers other than Edge and Chromium, a real Google sign-in | requester: "Agreed, close the feature" |

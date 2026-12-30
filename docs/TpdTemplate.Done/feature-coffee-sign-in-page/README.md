@@ -2,22 +2,22 @@
 
 - **Outcome for the user:** a visitor signs in on a page that looks like a coffee shop
 - **From idea:** `coffee-sign-in-page.md` · **Depends on:** none
-- **Branch:** `feature/coffee-sign-in-page` · **Specs approved:** `a219f22`, 2026-12-26, "Duyệt spec và Q1–Q3"
+- **Branch:** `feature/coffee-sign-in-page` · **Specs approved:** `a219f22`, 2026-12-26, "Specs and Q1–Q3 approved"
 - **Started:** 2026-12-26 · **State:** done, 2026-12-26
 
 ## Request
 
-> Tôi muốn thiết kế lại trang login như hình, phần ảnh thay thế bằng hình cà phê tôi đưa, màu chủ đạo là màu gỗ, second là màu xanh lá giống như vườn cây hay
-> rừng, vườn cà phê.
+> I want to redesign the sign-in page like the picture, with the photo replaced by the coffee picture I gave; the main colour is wood, the second is a green like that of
+> an orchard, a forest or a coffee garden.
 
-> Tôi đang muốn thiết kế quán cà phê nên màu chủ đạo cũng sẽ là chủ đạo của toàn trang sau này. Phần trang login cứ làm như bạn đề xuất.
+> I am designing a coffee shop, so the main colour will also be the main colour of the whole site later. Do the sign-in page as you suggest.
 
-> Repo này tôi làm như một trang quán cà phê luôn, không tạo repo mới. Mặc dù là template nhưng tôi sẽ xây dựng gần như hoàn thiện một website cho một quán cà
-> phê, sau đó người dùng có thể lấy về thay đổi thông tin là thành của họ, mở rộng ra là một business bán hàng tương tự quán cà phê là được.
+> I am making this repo a coffee-shop site itself, not creating a new repo. Although it is a template, I will build a nearly complete website for a coffee shop, so that
+> people can take it, change the details and make it theirs; extended, it should suit a business that sells in a similar way to a coffee shop.
 
 ## Acceptance criteria
 
-Confirmed by the requester on 2026-12-26: "Đồng ý, bắt đầu".
+Confirmed by the requester on 2026-12-26: "Agreed, start".
 
 - [x] On a computer the page is one large rounded card: on the left the shop's name, a title, a welcome text and the sign-in button; on the right a tall coffee picture.
 - [x] On a phone the picture is a banner at the top, and the sign-in button is visible without scrolling.

@@ -2,12 +2,12 @@
 
 - **Outcome for the user:** an administrator corrects the stock of a product in the web client
 - **From idea:** none · **Depends on:** none
-- **Branch:** `feature/adjust-product-stock` · **Specs approved:** `267cd16`, 2026-12-26, "Duyệt và commit" (first approved at `8d22e71`; two scenarios and one row added since)
+- **Branch:** `feature/adjust-product-stock` · **Specs approved:** `267cd16`, 2026-12-26, "Approved, commit it" (first approved at `8d22e71`; two scenarios and one row added since)
 - **Started:** 2026-12-26 · **State:** done, 2026-12-26
 
 ## Request
 
-"cho phép admin chỉnh tồn kho của sản phẩm" (let an administrator adjust the stock of a product)
+"let an administrator adjust the stock of a product"
 
 ## Acceptance criteria
 
