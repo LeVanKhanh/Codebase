@@ -1,0 +1,305 @@
+# Idea: The whole coffee-shop site, in parts
+
+- **Status:** being split; L1 has started, 2026-12-30
+- **Date:** 2026-12-30
+
+## Idea
+
+> I want ideas for the website of a small business, a coffee shop. Lay out the ideas, so that later I can take one part at a time into WIP and build it.
+>
+> * About (introduction, mission, values, slogan, Google Map)
+> * Products (management, stock, price, suppliers, properties, listing, shopping/order)
+> * Simple supplier management (name, address, products, price, notes)
+> * Work out the bill, print the invoice
+> * Simple employee management (profile)
+> * Simple salary calculation
+> * Simple time and attendance management (worked days)
+> * Articles about healthy living, coffee, drinks, books, knowledge...
+> * Daily or weekly quote on display
+> * Music playlist for 365 days with different topics
+
+Everything outside *Decided* is a suggestion or a finding of the agent.
+
+## Decided
+
+2026-12-30, the requester's answers to the first version of this file:
+
+> 1. Time zone: save UTC, show the local time zone. I think the front end can do this with localization.
+> 2. Language: the main language is English, with multi-language support to translate into others; for my own shop that is Vietnamese.
+> 3. Wage: there are wages per hour, per day and per month.
+> 4. Music: only a list, possibly with links, that we share for the day so that guests can see it. The shop also plays its music from this list.
+> 5. Limit on quantity: none yet. It can be built first, without setting a limit.
+>
+> Drinks made to order: I think we need a BOM, so that each cup takes away its standard quantities.
+>
+> Selling at the counter is the heaviest part: I note that later we look at shared, available processes. There are QR, pay online and banking.
+>
+> I agree with the order you propose. Look at whether it is enough to run a small business.
+
+Later that day, to the review below and its three questions:
+
+> 1. (a missing ingredient) Warn.
+> 2. (online orders) An online order is one that has been paid online. It has an order code, so that the guest can come and pick it up; an ETA would be even better.
+> 3. (standard days of a month) Look at the standard for a monthly wage in Vietnam. It can be configured. I seem to remember 20 days.
+>
+> Do the languages first.
+
+## Is it enough to run a small business?
+
+**Not yet.** The first list shows the shop and sells, but a working day has more in it. What was missing:
+
+| Moment | Covered by the first list | Missing | Now |
+|---|---|---|---|
+| Opening the counter | | the cash that is in the drawer | D3, wider |
+| Selling | D1, D2 | correcting a sale that was wrong | **D4** |
+| An online order | placing it, confirming it | paying it and picking it up: nothing comes after `Confirmed` | **D8**, **D5** |
+| | | telling the shop that an order came in: only the customer gets an e-mail | **D6** |
+| Closing the counter | D3 | counting the cash and seeing the difference | D3, wider |
+| Stock | counted products | ingredients, what a cup uses, what was spoilt, counting what is really there | **B6**, **B7**, **B8** |
+| Prices in the money of the shop | | the bag offers only EUR, USD and GBP | **B10** |
+| End of the month | E4 | rent, electricity and other costs; what is left as profit | **G1**, **G2** |
+| Tax | | a list of all sales for the accountant | **G2** |
+| Everybody who reads Vietnamese | | the language | **L1** |
+
+With these, it is enough for **one shop where guests order and pay at the counter**, or pay online and pick up. Steps 1 to 3 below are the least to open with when the owner sells; an employee at the
+counter also needs E1 and E2.
+
+Not needed to run a small shop, so left out until somebody misses it: table plan and table service, delivery, vouchers and loyalty points, shift planning, several branches,
+official payroll and accounting.
+
+**Not features of this site, but the shop cannot open without them.** They belong to whoever takes the site over:
+
+- hosting, a daily backup, and one test that the backup can be restored;
+- what to do when the internet or the power is down: a paper pad, entered afterwards;
+- a receipt printer that prints from the browser;
+- e-invoices, see D2;
+- duties of a site that takes orders and keeps personal data: a privacy notice, and perhaps a notification to the authorities. Not checked: ask before going live.
+
+## The parts
+
+Each row is meant to become one feature. The ids are only for talking about them here. **S** is small, **M** medium, **L** probably has to be split again.
+Parts marked *sidebar* are already in the table of [coffee-sidebar.md](coffee-sidebar.md), which stays their home. **new** was added after the review above.
+
+### L. Languages
+
+| Id | Part | Outcome, in one sentence | Size | Depends on |
+|---|---|---|---|---|
+| L1 | Languages, **new** | A visitor uses the site in English or in another language that the shop offers | M | |
+
+- English is the main language and the fallback for a missing text. Vietnamese comes with it as the first translation and as the example for others.
+- **It should be the first part.** The whole client is about 960 lines of Vue today. Every page built before L1 has to be opened again.
+- Amounts and dates follow the language too: they are fixed to English in `format.ts`. `50,000 ₫` and `50.000 ₫` are the same price.
+- Messages of the API are English. Business errors carry a code (`ORDER_STOCK_INSUFFICIENT`) that the client can translate; messages about a field carry only text, so the client checks
+  those itself or the API adds a code. To settle in the specs.
+- The texts of the shop (name, welcome text, slogan, "Menu", "My bag") need one value per language. That changes `SHOP:BR2` a little.
+- Product names, descriptions and articles are not translated: the owner writes them in the language of their guests.
+
+### A. About the shop
+
+| Id | Part | Outcome, in one sentence | Size | Depends on |
+|---|---|---|---|---|
+| A1 | About | A visitor reads who the shop is: introduction, mission, values, slogan | S | |
+| A2 | Find us | A visitor finds the way to the shop: address, opening hours, phone, map | S | |
+| A3 | Home (*sidebar 6*) | The first page shows the shop | M | best after A1, B1, F1 |
+
+- The texts, the address and the hours belong to the identity of the shop: set in one place, as `SHOP:BR2` asks.
+- Map: a link "Open in Google Maps" is enough to start. An embedded map loads Google's content for every visitor; add it if the link is not enough.
+
+### B. Products and stock
+
+| Id | Part | Outcome, in one sentence | Size | Depends on |
+|---|---|---|---|---|
+| B1 | Visitors see products (*sidebar 4*) | A visitor sees what the shop sells without signing in | M | |
+| B2 | Manage products (*sidebar 3*) | An administrator maintains the catalogue on the site | L | |
+| B3 | Product picture and description | A customer sees what a product looks like and what is in it | M | B2 |
+| B4 | Made to order | The shop sells a drink that has no stock count, until somebody marks it sold out | M | B2 |
+| B5 | Options | A customer chooses size, sugar, ice or topping | L | B7, D1 |
+| B6 | Ingredients, **new** | An administrator sees how much coffee, milk or how many cups are left | M | |
+| B7 | Recipes (BOM), **new** | Each drink sold takes its standard quantities from the ingredients | L | B4, B6, D1 |
+| B8 | Stocktake, **new** | An administrator corrects the stock to what is really there, with the reason | M | B6 |
+| B9 | Limit per day, **new** | An administrator can limit how many of a product are sold in a day | S | B4 |
+| B10 | Money of the shop, **new** | A customer pays in the currency of the shop | S | |
+
+- **A product is one of three kinds:** *counted* (a bottle, a cake: as today), *by recipe* (a latte), or *not counted* (hot tea). B4 brings the third kind and B7 the second.
+- **B4 comes before the counter, B7 after it.** Without B4 every drink needs an invented stock number (`PLACE:BR2`). A recipe is useful only once ingredients are received
+  (C3) and sold (D1); before that every stock runs to zero.
+- How B7 could work:
+
+  | One latte | Takes away | Costs, at the last purchase price |
+  |---|---|---|
+  | coffee beans | 18 g | |
+  | fresh milk | 150 ml | |
+  | cup and lid | 1 piece | |
+
+  - Whole grams, millilitres and pieces: no fractions, and bought units are converted (a bag of 1 kg is 1000 g).
+  - A sale keeps what it took. A recipe changed later does not touch it, the same idea as `PLACE:BR4`.
+  - **The standard is never exactly what was used:** milk is spilt, a cup is remade. So a missing ingredient *warns* and does not stop the sale (decided), and its stock may go
+    below zero. This differs from "the shop never sells what it does not have" in [product.md](../TpdTemplate.Specs/product.md), which stays true for counted products.
+  - Cancelling before the drink is made gives the ingredients back; afterwards they are waste.
+  - The gain besides stock: the cost of a cup, so the margin of every drink.
+- B8 makes the BOM honest: count once a week, and the difference shows waste, wrong recipes or loss. `STOCK:BR5` asks for no reason today.
+- B9: empty means no limit, and it ships empty.
+- B10: today the customer chooses the currency of an order (`PLACE:BR5`) from EUR, USD and GBP, a list in the source of the bag. A shop in Vietnam cannot sell in VND on the site.
+  Suggestion: the currency is part of the identity of the shop. Whether customers may still choose another one is to be settled there.
+- B5 changes price, recipe, order line and bag. Until then, "Latte M" and "Latte L" can be two products.
+
+### C. Suppliers
+
+| Id | Part | Outcome, in one sentence | Size | Depends on |
+|---|---|---|---|---|
+| C1 | Suppliers | An administrator keeps the suppliers: name, address, phone, notes | S | |
+| C2 | What a supplier sells | An administrator sees who supplies a product or an ingredient, at which purchase price | M | C1, B2, B6 |
+| C3 | Receive goods | A delivery adds to the stock, with its supplier and its purchase price | M | C2 |
+
+- Purchase prices are for administrators only. They must never be in an answer that a customer can read.
+- C3 was a suggestion; with a BOM it is needed, because it is the way ingredients come in.
+
+### D. Selling
+
+| Id | Part | Outcome, in one sentence | Size | Depends on |
+|---|---|---|---|---|
+| D0 | Manage orders (*sidebar 2*) | An administrator handles the orders of every customer on the site | M | |
+| D1 | Counter sale | The person at the counter works out the bill of a guest and records it as paid | L | B4 |
+| D2 | Print the bill | The person at the counter prints the bill of a sale | S | D1 |
+| D3 | Close the day | The owner sees what was sold and paid on a day, and whether the cash in the drawer matches | M | D1 |
+| D4 | Correct a sale, **new** | An administrator takes back a wrong sale, and the money and the stock are right again | M | D1 |
+| D5 | Pick up an online order, **new** | A customer picks up a paid order with its code, at the time the shop told them | M | D0, D8 |
+| D6 | New order alert, **new** | The shop notices at once that an online order came in | S | D0 |
+| D7 | QR with the amount, **new**, later | A guest scans a code that already holds the amount and the number of the bill | S | D1 |
+| D8 | Pay online, **new** | An online order reaches the shop once it is paid | L | B10 |
+
+- **D1 changes the core.** An order needs a registered customer who places it for themselves (`PLACE:BR1`), an administrator never orders for somebody else, and there is no
+  payment or status "paid" at all. Suggestion: a counter sale is its own kind of sale, paid at once, that uses the same products, prices and stock; the online order stays as it is.
+- **Payment: use what exists, build nothing of it.** To look at when D7 and D8 start; none was compared or tried yet:
+
+  | Way | What the site does | Needs |
+  |---|---|---|
+  | Cash | works out the change | nothing. In D1 |
+  | Transfer, checked by eye | records "transfer" | the bank app of the shop. In D1 |
+  | QR with the amount (VietQR) | shows the code; somebody still checks that the money came | the account number of the shop |
+  | Notice from the bank | marks the bill as paid by itself | a service that reports incoming transfers |
+  | Payment gateway: card, wallet | sends the customer there, waits for the confirmation | a contract, fees, a careful design against paying twice |
+
+  D1 records the way of payment from the start, so that the others only add a way.
+- **D2 prints a bill, not a tax invoice.** In Vietnam, according to press and tax advice sites, a household business above a yearly turnover (1 billion VND is named) has
+  to issue e-invoices from a cash register connected to the tax office since 2026-07-01, under Decree 254/2026/NĐ-CP. The decree itself was not read: not verified. Such a connection
+  goes through a certified provider and belongs to the shop that takes the site over, not to this sample.
+- D4: the sale stays and a second record takes it back, with who, when and why. Nothing is deleted.
+- **Online orders are paid online, then picked up** (decided). No delivery. What follows from it:
+  - D8 is no longer "later": without it there are no online orders. Until then the site takes unpaid orders, as it does today; a real shop should not offer that.
+  - The life of an order changes: waiting for payment → paid → being prepared → ready → picked up. `STATUS:BR1` has `Pending`, `Confirmed` and `Cancelled` today.
+  - Stock is taken when the order is placed (`PLACE:BR3`). An order that is never paid has to give it back by itself, for example after 15 minutes.
+  - Cancelling a paid order means giving money back. Who may do it, until when, and how, is to be settled in D8.
+  - **Code:** every order has a number already, `ORD-2026-000123` (`PLACE:BR7`). For calling it out at the counter, a short code of the day, such as `A27`, is easier.
+  - **ETA:** start simple. The shop sets the usual minutes once, and may change them for one order when it starts preparing. Working it out from the queue and the time each drink takes
+    can come later.
+
+### E. Employees
+
+| Id | Part | Outcome, in one sentence | Size | Depends on |
+|---|---|---|---|---|
+| E1 | Employees | An administrator keeps a simple profile of each employee, with the wage | S | |
+| E2 | Employee access | An employee sells at the counter without being an administrator | M | E1, D1 |
+| E3 | Worked time | An administrator records who worked on which day, and for how long | M | E1 |
+| E4 | Pay of the month | An administrator sees what each employee earned in a month | M | E3 |
+
+- E1: name, phone, job, start date, end date, notes, wage. No identity card or bank account number: "simple" does not need them, and they are a risk to keep. Sample employees are invented.
+- An employee who leaves is hidden, not deleted: the past months need them.
+- The three kinds of wage:
+
+  | Wage | E3 records | E4 works out |
+  |---|---|---|
+  | per hour | hours of each day | hours × wage |
+  | per day | full or half day | days × wage |
+  | per month | days off without pay | wage − wage ÷ standard days × days off |
+
+  Then + bonus − advance.
+- **Standard days of a month:** a setting of the shop. The sample ships with **26**: a week of six working days, usual in shops. According to Vietnamese legal and payroll sites, 24 and 26
+  are the common values, each employer chooses one and applies it to everybody (Decree 145/2020/NĐ-CP, article 54, is named); the decree itself was not read: not verified. A week of five days
+  gives about 22. 20 was not found as a standard. A smaller number makes each day off cost the employee more, so this is worth asking an accountant.
+- A closed month does not change any more, and a new wage starts on a date, the way a price does (`PRICE:BR2`). Insurance and income tax are left out: the result is a help, not an
+  official payroll.
+- E3: a month table that the owner fills in. Checking in and out by the employee can come later.
+
+### F. Reading and listening
+
+| Id | Part | Outcome, in one sentence | Size | Depends on |
+|---|---|---|---|---|
+| F1 | Quote | A visitor sees the quote of the day or of the week | S | |
+| F2 | Articles | A visitor reads articles by topic | M | |
+| F3 | Write articles on the site | An administrator publishes an article without touching the source | L | F2 |
+| F4 | Music of the day | A visitor finds the list of the day, with its topic and links | S | |
+
+- F1: a list in one file; the date chooses the quote, the same for everybody; after the last one it starts again. Each quote has its author and a source, so that no invented quote ships.
+- F2: Markdown files in the source are enough to start, like the texts of the shop. Topics: healthy living, coffee, drinks, books, knowledge. A health claim names its source.
+- F4: not 365 separate lists. About 12 to 20 topics with a list each, a calendar that gives every day a topic, and special days (New Year, Tết, Mid-Autumn) that win over it:
+
+  | Day | Topic, as an example |
+  |---|---|
+  | Monday | a quiet start: piano |
+  | Tuesday | focus: lo-fi |
+  | Wednesday | Vietnamese acoustic |
+  | Thursday | jazz and bossa nova |
+  | Friday | film music |
+  | Saturday | rain, garden, nature |
+  | Sunday | classical, for reading |
+
+- The site links to the music and holds no music files. **The shop plays from the same list, so the list should hold music it may play:** according to Vietnamese press, a café owes
+  royalties for music it plays, and a personal Spotify or YouTube Premium account does not cover that. Not verified in the law itself.
+
+### G. Money, all **new**
+
+| Id | Part | Outcome, in one sentence | Size | Depends on |
+|---|---|---|---|---|
+| G1 | Expenses | An administrator records what the shop spends: rent, electricity, repairs | S | |
+| G2 | Result of the month | The owner sees sales, costs and what is left of a month, as a page and as a file | M | D3, G1; better with C3, E4 |
+
+- The file is what an accountant needs first. The export of today has online orders only (`QUERY:BR7`).
+
+## The day of the shop
+
+Decided: times are saved in UTC and shown in local time by the client. That is enough for almost everything:
+
+| Case | Client alone? |
+|---|---|
+| showing when an order was placed | yes, `formatDateTime` does it already |
+| quote and music of the day (F1, F4) | yes |
+| takings of a day (D3) | yes, if the client asks for "from this moment to that moment" |
+| worked days (E3) | yes: a date that the owner picks, without a time |
+| **when a new price starts** (`PRICE:BR2`, `PLACE:BR4`) | **no: the API decides it.** In Vietnam the new price starts at 7:00, so a shop that opens at 6:00 sells for an hour at yesterday's price |
+| export between two dates (`QUERY:BR7`) | no: the API takes dates and reads them as UTC days |
+
+Suggestion for the last two: keep saving UTC, and give the API one setting, the time zone of the shop, for the question "which day is it?". The API decides today's date in one place
+(`IDateTimeProvider.Today`), so the change for prices is small. It touches the last line of *Always true* and belongs to D1 at the latest.
+
+## Order
+
+The order of the first list was agreed on 2026-12-30, and L1 goes first (decided). **New** parts are placed where they are needed. One change is a suggestion that waits for a yes: the
+parts of online orders, D0 among them, move together into step 4, because paying online changes what an order goes through. Building D0 before D8 means building its actions twice.
+
+| Step | Parts | Afterwards |
+|---|---|---|
+| 1. The shop is on the web | **L1**, A1, A2, B1, F1 | a visitor sees a real shop, in their language |
+| 2. The menu is real | B2, **B10**, B4, **B9**, B3, A3 | the owner keeps the menu without a developer |
+| 3. The counter works | D1, D2, **D4**, D3 | a guest pays and gets a bill; **the shop can open** |
+| 4. Orders from the web | **D8**, D0, **D6**, **D5** | a customer pays online and picks up with a code |
+| 5. The team | E1, E2, E3, E4 | employees sell; worked time and pay come from one place |
+| 6. Ingredients and costs | C1, **B6**, C2, C3, **B7**, **B8**, **G1**, **G2** | the owner knows what a cup costs and what is left of a month |
+| 7. More to enjoy | F2, F4, F3, B5, **D7** | reasons to come back, and an easier way to pay |
+
+- Steps 4 to 7 can change places. If an employee sells from the first day, E1 and E2 come right after step 3.
+- F4 is small and depends on nothing: it can fill a gap at any time.
+
+## Open questions
+
+1. Does D0 move from step 1 to step 4, as suggested in *Order*?
+2. What happens to the money when a paid online order is cancelled (D8)?
+3. May customers still choose another currency than the one of the shop (B10)?
+
+## Features
+
+[A part gets a row here when it starts, with its outcome and slices worked out against the live rules.]
+
+| # | Feature | Outcome, in one sentence | Slices, new or changed | Depends on | Started as |
+|---|---|---|---|---|---|
+| 1 | Languages (L1) | A visitor uses the site in English or in Vietnamese | the language of the site: **new spec**; the identity of the shop, the menu, the sign-in: changed | | `feature-languages` |
