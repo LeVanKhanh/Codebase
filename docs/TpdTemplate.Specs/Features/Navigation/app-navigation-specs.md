@@ -357,6 +357,6 @@ None.
 
 ## Edge Cases
 - **No group for administrators yet.** It comes with the first page that is only for them. Until then an administrator has the same items as everybody who is signed in.
-- "Menu" and "My bag" are shown to visitors, but both pages still need a sign-in.
+- "Menu" and "My bag" are shown to visitors. "Menu" is open to them (`MENU:BR1`); the page of the bag still needs a sign-in.
 - A long name is cut off in the menu. It never makes the menu wider.
-- Signing out also empties the bag. No rule says so yet: see *Not covered* in the [Spec Map](../README.md#not-covered).
+- Signing out also empties the bag (`MENU:BR11`).

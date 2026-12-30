@@ -1,18 +1,19 @@
 # Feature: Add a product
 
 ## Spec Links
-- **Source Feature:** none (template example)
+- **Source Feature:** `feature-menu-cards`
 - **Existing Test Cases:** none (template example)
-- **Depends on:** [`product-maintenance-specs.md`](product-maintenance-specs.md) (must stay consistent: same rules on name and category, and a deleted product keeps its SKU)
+- **Depends on:** [`product-maintenance-specs.md`](product-maintenance-specs.md) (must stay consistent: same rules on name, category, description and picture, and a deleted product keeps its SKU)
 - **Citation prefix:** `ADD:` · **Scenario-id prefix:** `PAD_ADM_PRD`
-- **Last synced:** 2026-12-26
-- **Provenance:** every rule below is `[inferred-from-code]`: written from the example implementation, not from a PO decision.
+- **Last synced:** 2026-12-30
+- **Provenance:** the rules below are `[inferred-from-code]`: written from the example implementation, not from a PO decision. Exceptions, from `feature-menu-cards`: BR6, BR7, VR11 and VR12.
 
 ## User Stories History (PO input)
 
 | ID | Title | Summary (Purpose & Expectation) | Status | Date |
 |---|---|---|---|---|
 | none (template example) | Add a product | An administrator adds a product with its stock and first price, and it can be ordered at once | Active | 2026-12-26 |
+| `feature-menu-cards` | A menu with pictures | A product can have a description and a picture from the start | Active | 2026-12-30 |
 
 ## Persona
 - **Administrator**: maintains the catalogue.
@@ -25,6 +26,8 @@
 - **BR3:** A product starts with one price, in force from the day it is added (UTC). That price sets the currency of the product.
 - **BR4:** A product belongs to an existing category.
 - **BR5:** The initial stock can be zero, never negative.
+- **BR6:** A product can have a description, trimmed when stored. An empty one counts as none.
+- **BR7:** A product can have one picture. It is the name of a picture file that comes with the site, never an address elsewhere: another company would then learn who looks at the menu. An empty one counts as none.
 
 ## Target (Dev input)
 - **API:** `POST /api/v1/products` → 201 with a `Location` header. Policy: `Policies.Admin`.
@@ -53,6 +56,8 @@ None.
 - **Sku:** string, required, at most 32 characters - Reference of the product
 - **Name:** string, required, at most 128 characters - Display name; trimmed when stored
 - **CategoryId:** int, required - An existing category
+- **Description:** string, optional, at most 200 characters - What is in it; trimmed when stored
+- **Picture:** string, optional, at most 64 characters - Name of its picture file
 - **StockQuantity:** int, 0 or more - Units available
 - **Price:** decimal, greater than 0 - First price; stored with 2 decimals
 - **Currency:** string, required, three letters, any case - Currency of the price
@@ -72,6 +77,8 @@ All are field rules: 422, reported by property, without an `errorCode`, except V
 - **VR4:** `Name` is provided. Message: "Name must be provided."
 - **VR5:** `Name` is at most 128 characters. Message: "Name must be at most 128 characters long."
 - **VR6:** The category exists. Message: "Category {id} does not exist."
+- **VR11:** `Description` is at most 200 characters. Message: "Description must be at most 200 characters long."
+- **VR12:** `Picture` is a file name of at most 64 characters: lower-case letters without accents, digits and hyphens, then `.webp`, `.avif`, `.jpg`, `.jpeg` or `.png`. Message: "Picture must be a file name such as 'latte.webp', at most 64 characters long."
 
 ### Stock and Price Validation
 - **VR7:** `StockQuantity` is not negative. Message: "StockQuantity cannot be negative."
@@ -101,6 +108,14 @@ Then it succeeds
 And the product "PEN" costs 2.50 "EUR" today
 ```
 
+#### PAD_ADM_PRD_HP_002: Add a product with a description and a picture
+Validates: BR6, BR7
+```gherkin
+When a product "PEN" is added with the description " Blue ink " and the picture "pen.webp"
+Then it succeeds
+And the product "PEN" has the description "Blue ink" and the picture "pen.webp"
+```
+
 ### Field Validation Scenarios
 
 #### PAD_ADM_PRD_FV_001: Field validation
@@ -125,6 +140,17 @@ When a product is added to an unknown category
 Then validation fails on "CategoryId" with "Category 999 does not exist."
 ```
 
+#### PAD_ADM_PRD_FV_003: A description or a picture that is not valid
+Validates: BR7, VR11, VR12
+```gherkin
+When a product "PEN" is added with a <Property> of "<Value>"
+Then validation fails on "<Property>" with "<Message>"
+Examples:
+  | Property    | Value                        | Message                                                                       |
+  | Description | 201 letters                  | Description must be at most 200 characters long.                              |
+  | Picture     | https://example.com/pen.webp | Picture must be a file name such as 'latte.webp', at most 64 characters long. |
+```
+
 ### Business Rule Scenarios
 
 #### PAD_ADM_PRD_BR_001: The SKU of a deleted product stays reserved
@@ -146,7 +172,7 @@ Then validation fails on "Sku" with "A product with SKU 'BOOK' already exists."
 ## Edge Cases
 
 ### Boundary Conditions
-- The length of `Sku` and `Name` is checked before trimming: 32 characters plus a space are refused.
+- The length of `Sku`, `Name` and `Description` is checked before trimming: 32 characters plus a space are refused.
 - A price is rounded to 2 decimals before it is compared with 0, so 0.001 is refused.
 - VR9 checks the shape only: a non-existent code such as `XXX` is accepted. Ordering that product in another currency then fails at the rate provider (`PLACE:VR8`).
 - A request without a required text field is refused earlier, with a framework 400 and no `errorCode`.

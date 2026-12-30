@@ -1,7 +1,7 @@
 # Feature: Give the site the identity of the shop
 
 ## Spec Links
-- **Source Feature:** `feature-languages`
+- **Source Feature:** `feature-menu-cards`
 - **Depends on:** [`site-language-specs.md`](../Languages/site-language-specs.md) (what a language offered means, and what happens when a text has no translation)
 - **Citation prefix:** `SHOP:` · **Scenario-id prefix:** `SHP_ANY_SIT`
 - **Last synced:** 2026-12-30
@@ -13,6 +13,7 @@
 | `feature-coffee-sign-in-page` | The identity of a coffee shop | The site looks like a coffee shop, and whoever takes it over makes it theirs by changing the details of the shop | Active | 2026-12-26 |
 | `feature-coffee-sidebar` | The colours and words of the menu | The coffee sidebar and the pages wear the colours of the shop, and an owner replaces those and the words for the products and the bag in the same place | Active | 2026-12-27 |
 | `feature-languages` | The languages of the shop | An owner decides which languages the site offers, and gives the shop's own texts in each of them, in the same place | Active | 2026-12-30 |
+| `feature-menu-cards` | The money and the letters of the shop | An owner decides in which currencies the shop sells; the headings look like the shop in every language; the pictures of the products may be used again | Active | 2026-12-30 |
 
 ## Persona
 - **Visitor**, signed in or not: sees whose shop it is on every page.
@@ -21,12 +22,15 @@
 **Goal:** Make the site look like one shop, and make that shop easy to replace.
 
 ## Business Rules (PO input)
-- **BR1:** The identity of the shop is its name, its welcome text, its picture, its colours, its words for the list of products and for the bag, and the languages it offers with the main one among them. The colours are the primary and the secondary colour, the backgrounds of the pages and of the menu, and the colour of each icon in the menu.
+- **BR1:** The identity of the shop is its name, its welcome text, its picture, its colours, its words for the list of products and for the bag, the languages it offers with the main one among them, the currencies it sells in with the main one among them, and the font of its headings. The colours are the primary and the secondary colour, the backgrounds of the pages and of the menu, and the colour of each icon in the menu.
 - **BR2:** Each of them is set in one place. The welcome text and the two words have a value there for each language the shop offers; the name is the same in every language. Changing it there changes it everywhere it appears, and nothing else has to be changed.
 - **BR3:** The colours apply to the whole site, in light and in dark mode. The primary colour, wood in the sample, marks the main action of a page and the current item of the menu; the secondary colour, coffee-garden green, marks links and small accents. The icons of the menu have colours of their own.
 - **BR4:** Text in a colour of the shop, or on one, is easy to read in light and in dark mode: its contrast is at least 4.5 to 1. The text of a button that cannot be used is exempt.
 - **BR5:** The name of the shop is on the sign-in page, in the header of every other page and in the title of the browser tab.
-- **BR6:** Whoever takes the site over may use the sample picture: it is an own picture or in the public domain, and its source and licence are noted next to it.
+- **BR6:** Whoever takes the site over may use the sample pictures, those of the sample products included, and the font: each was made for this site, is in the public domain, or has a licence that lets others use it and pass it on. Its source and licence are noted next to it.
+- **BR7:** The shop sets in which currencies a customer can place an order, at least one, and which of them is the main one. The bag proposes the main one. When there is only one, the bag names it and there is nothing to choose. The sample shop sells in Vietnamese dong (VND) only.
+- **BR8:** The headings of the pages, the name of the shop and the names of the products have the font of the headings. It has every letter of the languages the shop offers, so no accent is separated from its letter.
+- **BR9:** The site brings its fonts and the pictures of its products itself. Nobody else learns from them who visits the shop.
 
 ## Target (Dev input)
 - **API:** none. The identity is part of the web client.
@@ -35,6 +39,8 @@
 ## Code Files (Dev input Context)
 - **The one place with the details of the shop, its picture:** `src/TpdTemplate.Client/src/shared/shop/`: `shop.ts`, `colors.css`, `picture.webp`, and the guide in `README.md`
 - **Menu and names of the pages:** see [`app-navigation-specs.md`](../Navigation/app-navigation-specs.md)
+- **Currencies:** the same folder; used in `src/TpdTemplate.Client/src/features/cart/CartPage.vue`
+- **Pictures of the sample products, with their source and licence:** *to be created* in the web client
 - **Where the two words are used:** `src/TpdTemplate.Client/src/app/AppMenu.vue`, `src/TpdTemplate.Client/src/features/products/ProductsPage.vue`, `src/TpdTemplate.Client/src/features/products/ProductTable.vue`, `src/TpdTemplate.Client/src/features/cart/CartPage.vue`, `src/TpdTemplate.Client/src/app/router.ts`
 - **Colours:** `src/TpdTemplate.Client/vite.config.ts`, `src/TpdTemplate.Client/src/app/main.css`
 - **Header and tab title:** `src/TpdTemplate.Client/src/app/App.vue`, `src/TpdTemplate.Client/src/app/router.ts`, `src/TpdTemplate.Client/index.html`
@@ -50,7 +56,7 @@ None.
 All are required. The values are those of the sample shop.
 
 - **Name:** text - "Coffee Shop"
-- **Welcome text:** text per language - "Sign in to see the menu and place your order."; in Vietnamese "Đăng nhập để xem thực đơn và đặt món."
+- **Welcome text:** text per language - "Sign in to place your order and follow it."; in Vietnamese "Đăng nhập để đặt món và theo dõi đơn hàng."
 - **Picture:** tall, at least about 1000 × 1300 pixels - coffee beans in a sack, in front of a coffee garden
 - **Primary colour, wood:** `#7A4A2B` in light mode, with white text on it; `#D2A679` in dark mode, with dark text on it
 - **Secondary colour, coffee-garden green:** `#3F6B3A` in light mode, `#8FBF85` in dark mode
@@ -61,6 +67,8 @@ All are required. The values are those of the sample shop.
 - **Word for the bag:** text per language - "My bag"; in Vietnamese "Giỏ hàng"
 - **Languages offered:** a list - English and Vietnamese
 - **Main language:** one of them - English
+- **Currencies:** a list of three-letter ISO 4217 codes, the first is the main one - VND
+- **Font of the headings:** a serif with Vietnamese letters, in the weight of the headings - Lora, under the SIL Open Font License
 
 ## Output (Dev input)
 None.
@@ -149,7 +157,36 @@ When Alice opens Home and the sign-in page
 Then neither page offers Vietnamese
 ```
 
+#### SHP_ANY_SIT_HP_008: One currency
+Validates: BR1, BR2, BR7
+```gherkin
+Given the sample shop, and Alice is a customer with 2 "Trà đào" at 40000 VND in her bag
+When she opens her bag
+Then it says that the order is in VND, and offers no other currency
+When she places the order
+Then the order is in VND, with a total of 80000
+```
+
+#### SHP_ANY_SIT_HP_009: Several currencies
+Validates: BR1, BR2, BR7
+```gherkin
+Given the owner sets the currencies to EUR and USD, in this order
+And Alice is a customer with a product in her bag
+When she opens her bag
+Then EUR is proposed, and she can choose USD
+And VND is not offered
+```
+
 ### Boundary Scenarios
+
+#### SHP_ANY_SIT_EC_002: Vietnamese headings
+Validates: BR8, BR9
+```gherkin
+Given the name of the shop is "Quán Nước Ngọt"
+When Alice opens the menu in Vietnamese
+Then "Quán Nước Ngọt", "Thực đơn", "Cà phê muối" and "Trà dâu hibiscus" are written in the font of the headings, every letter included
+And no font and no picture of a product was asked for from another site
+```
 
 #### SHP_ANY_SIT_EC_001: Text is easy to read in both modes
 Validates: BR4
@@ -169,11 +206,14 @@ Examples:
 
 | Rule | What is missing |
 |---|---|
-| BR6 | Checked in the review: the source and the licence are noted next to the picture. |
+| BR6 | Checked in the review: the source and the licence are noted next to each picture and next to the font. |
 
 ## Edge Cases
 - Colours that carry a meaning stay as they are: refusals, warnings and the status of an order. BR4 does not cover them.
 - Google draws its own button, so the colours of the shop do not reach it.
 - When the shop gives no value for one of its languages, the English one is shown (`LANG:BR7`).
-- The welcome text is the owner's own sentence. In the sample it says "the menu", so whoever replaces the word for the list of products reads it again.
+- The welcome text is the owner's own sentence. The sample does not use the word for the list of products, so replacing that word leaves it true.
+- The currencies of BR7 are what the bag offers. The API still accepts an order in any currency that `PLACE:` allows.
+- The currency of a product comes from its price (`ADD:BR3`), not from here. A shop that changes its currency gives its products new prices; the bag converts the others (`PLACE:BR5`).
+- VND has no smaller unit, but amounts are kept with 2 decimals (`PLACE:BR5`). A price converted to VND can therefore differ by one dong from what is shown. It cannot happen in the sample, where every price is a whole number of VND.
 - BR4 holds for the sample colours. Whoever replaces them checks the contrast again.

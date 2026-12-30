@@ -11,7 +11,7 @@ them and never adds one. When the two disagree, the spec wins. It changes in the
 The website of a coffee shop, nearly finished and ready to take over: a shop owner replaces the details of the shop with their own, and the site is theirs. It also
 suits a business that sells in a similar way.
 
-Customers order products from a catalogue in the currency they choose; administrators keep the catalogue and handle the orders.
+Customers order products from a catalogue, in a currency the shop offers (`SHOP:BR7`); administrators keep the catalogue and handle the orders.
 
 What the business wants to reach with it, and how that is measured: `[undetermined]`.
 
@@ -19,15 +19,15 @@ What the business wants to reach with it, and how that is measured: `[undetermin
 
 | Who | Does | Never |
 |---|---|---|
-| **Shop owner**, who takes the site over | sets the name, the welcome text, the picture, the colours, two words and the languages of the shop, in the source (`SHOP:BR1`, `SHOP:BR2`) | has to search the site for them |
-| **Visitor**, not signed in | opens Home and sees the menu of the site (`NAV:BR1`, `NAV:BR3`) | sees products or orders before signing in |
-| **Signed-in user** | browses the catalogue, registers as a customer | orders before registering |
+| **Shop owner**, who takes the site over | sets the name, the welcome text, the picture, the colours, two words, the languages, the currencies and the font of the shop, in the source (`SHOP:BR1`, `SHOP:BR2`) | has to search the site for them |
+| **Visitor**, not signed in | opens Home, sees what the shop sells and fills the bag (`NAV:BR1`, `MENU:BR1`) | sees an order, or places one, before signing in |
+| **Signed-in user** | reads the detail of a product, registers as a customer | orders before registering |
 | **Customer** | places, follows and cancels their own orders | sees or touches another customer's order |
 | **Administrator** | keeps products, prices, stock and categories; confirms, cancels and exports orders | orders for someone else |
 
 Everybody reads the site in English or Vietnamese, or in the languages the shop offers instead (`LANG:BR1`).
 
-Everything needs a sign-in, except Home, the sign-in page, the "page not found" page and the health check. People sign in with Google (`SIGNIN:BR1`).
+Everything needs a sign-in, except Home, the list of products (`MENU:BR1`), the sign-in page, the "page not found" page and the health check. People sign in with Google (`SIGNIN:BR1`).
 
 ## Life cycles
 
@@ -36,7 +36,7 @@ Everything needs a sign-in, except Home, the sign-in page, the "page not found" 
 | **Order** | `Pending` → `Confirmed` or `Cancelled`; `Confirmed` → `Cancelled`; `Cancelled` is final | `STATUS:BR1` |
 | **Stock** | set when the product is added → taken when an order is placed → given back when it is cancelled; an administrator adds or takes away units | `ADD:BR5`, `PLACE:BR3`, `STATUS:BR5`, `STOCK:BR2` |
 | **Price** | scheduled → in force on its date → replaced by the next one, and kept | `PRICE:BR2`, `PRICE:BR5` |
-| **Product** | added → name and category may change → hidden when deleted, never removed | `MAINT:BR2`, `MAINT:BR3` |
+| **Product** | added → name, category, description and picture may change → hidden when deleted, never removed | `MAINT:BR2`, `MAINT:BR3` |
 | **Customer** | registered once per identity | `CUST:BR2`, `CUST:BR3` |
 
 ## Always true
