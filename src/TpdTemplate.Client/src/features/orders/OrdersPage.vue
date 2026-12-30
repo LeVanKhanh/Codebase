@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { pageParam } from '@/shared/api/paging'
 import { formatDateTime, formatMoney } from '@/shared/format'
+import { t } from '@/shared/language/language'
 import ErrorAlert from '@/shared/ui/ErrorAlert.vue'
 import { ORDERS_PER_PAGE, type OrderSummary } from './api'
 import OrderStatusBadge from './OrderStatusBadge.vue'
@@ -19,21 +20,28 @@ const page = computed({
 })
 const { data, error, isFetching, refetch } = useMyOrders(page)
 
-const columns: TableColumn<OrderSummary>[] = [
-  { accessorKey: 'number', header: 'Order' },
-  { accessorKey: 'placedDate', header: 'Placed' },
-  { accessorKey: 'status', header: 'Status' },
-  { accessorKey: 'total', header: 'Total' },
-]
+const columns = computed<TableColumn<OrderSummary>[]>(() => [
+  { accessorKey: 'number', header: t('orders.order') },
+  { accessorKey: 'placedDate', header: t('orders.placed') },
+  { accessorKey: 'status', header: t('orders.status') },
+  { accessorKey: 'total', header: t('orders.total') },
+])
 </script>
 
 <template>
   <section class="space-y-4">
-    <h1 class="text-2xl font-semibold text-highlighted">My orders</h1>
+    <h1 class="text-2xl font-semibold text-highlighted">{{ t('page.orders') }}</h1>
 
     <ErrorAlert v-if="error" :error="error" @retry="refetch()" />
     <template v-else>
-      <UTable :data="data?.items ?? []" :columns="columns" :loading="isFetching" empty="You have no orders yet.">
+      <!-- On a phone the cells wrap, so that every column can be seen. -->
+      <UTable
+        :data="data?.items ?? []"
+        :columns="columns"
+        :loading="isFetching"
+        :empty="t('orders.none')"
+        :ui="{ th: 'px-2 sm:px-4', td: 'px-2 whitespace-normal sm:px-4 sm:whitespace-nowrap' }"
+      >
         <template #number-cell="{ row }">
           <ULink :to="{ name: 'order', params: { id: row.original.orderId } }" class="font-medium text-secondary">
             {{ row.original.number ?? `#${row.original.orderId}` }}

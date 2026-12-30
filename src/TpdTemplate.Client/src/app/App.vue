@@ -1,11 +1,20 @@
 <script setup lang="ts">
 import { useLocalStorage, useMediaQuery } from '@vueuse/core'
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
+import { language, startLanguage, t, uiLocale } from '@/shared/language/language'
 import { shop } from '@/shared/shop/shop'
+import LanguageSwitch from '@/shared/ui/LanguageSwitch.vue'
 import AppMenu from './AppMenu.vue'
 
 const route = useRoute()
+
+startLanguage()
+// For the browser and for screen readers. The title of the tab follows the page and the language.
+watchEffect(() => (document.documentElement.lang = language.value))
+watchEffect(() => {
+  if (route.meta.title) document.title = `${route.meta.title()} · ${shop.name}`
+})
 
 // Until the first page is known there is no frame either, or the menu would flash before the sign-in page.
 const hasFrame = computed(() => route.matched.length > 0 && !route.meta.fullPage)
@@ -21,7 +30,7 @@ const prefersLessMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
 </script>
 
 <template>
-  <UApp :tooltip="{ delayDuration: 100 }">
+  <UApp :locale="uiLocale" :tooltip="{ delayDuration: 100 }">
     <RouterView v-if="!hasFrame" />
     <div v-else class="flex min-h-dvh">
       <aside
@@ -34,13 +43,13 @@ const prefersLessMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
       <div class="min-w-0 flex-1">
         <header class="sticky top-0 z-10 flex h-16 items-center gap-2 border-b border-default bg-default px-4 sm:px-6">
           <!-- The menu has one button, always in this place: it changes the width of the sidebar, or opens the menu of a small screen. -->
-          <UTooltip text="Show names" :disabled="!isNarrow">
+          <UTooltip :text="t('menu.showNames')" :disabled="!isNarrow">
             <UButton
               icon="i-lucide-menu"
               color="neutral"
               variant="ghost"
               class="-ml-2.5 hidden size-11 justify-center lg:inline-flex"
-              aria-label="Show names in the sidebar"
+              :aria-label="t('menu.showNamesInSidebar')"
               :aria-expanded="!isNarrow"
               @click="isNarrow = !isNarrow"
             />
@@ -48,7 +57,7 @@ const prefersLessMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
           <USlideover
             v-model:open="isMenuOpen"
             side="left"
-            title="Navigation"
+            :title="t('menu.title')"
             :transition="!prefersLessMotion"
             :ui="{ overlay: 'bg-(--shop-menu-background)/70', content: 'w-68 max-w-[calc(100%-3.5rem)] divide-y-0' }"
           >
@@ -57,7 +66,7 @@ const prefersLessMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
               color="neutral"
               variant="ghost"
               class="-ml-2.5 size-11 justify-center lg:hidden"
-              aria-label="Open navigation"
+              :aria-label="t('menu.open')"
             />
             <template #content>
               <AppMenu @choose="isMenuOpen = false" />
@@ -67,13 +76,16 @@ const prefersLessMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
                 color="neutral"
                 variant="ghost"
                 class="dark absolute top-2.5 left-full ml-1.5 size-11 justify-center rounded-full text-white hover:bg-white/15"
-                aria-label="Close navigation"
+                :aria-label="t('menu.close')"
                 @click="isMenuOpen = false"
               />
             </template>
           </USlideover>
           <RouterLink to="/" class="min-w-0 truncate font-serif text-xl font-bold text-primary">{{ shop.name }}</RouterLink>
-          <UColorModeButton class="ml-auto" />
+          <div class="ml-auto flex shrink-0">
+            <LanguageSwitch />
+            <UColorModeButton />
+          </div>
         </header>
         <UMain>
           <UContainer class="py-8">

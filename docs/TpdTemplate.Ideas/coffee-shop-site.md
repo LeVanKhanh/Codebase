@@ -1,6 +1,6 @@
 # Idea: The whole coffee-shop site, in parts
 
-- **Status:** being split; L1 has started, 2026-12-30
+- **Status:** being split; L1 is done, 2026-12-30
 - **Date:** 2026-12-30
 
 ## Idea

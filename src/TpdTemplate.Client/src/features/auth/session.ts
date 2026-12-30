@@ -2,6 +2,7 @@ import { useSessionStorage } from '@vueuse/core'
 import { defineStore } from 'pinia'
 import { computed } from 'vue'
 import { z } from 'zod'
+import { t } from '@/shared/language/language'
 
 const claimsSchema = z.object({ name: z.string().optional(), email: z.string().optional(), exp: z.number() })
 
@@ -23,7 +24,7 @@ export function readClaims(token: string): z.output<typeof claimsSchema> | undef
 export const useSessionStore = defineStore('session', () => {
   const token = useSessionStorage('tpdtemplate.token', '')
   const claims = computed(() => readClaims(token.value))
-  const displayName = computed(() => claims.value?.name ?? claims.value?.email ?? 'Account')
+  const displayName = computed(() => claims.value?.name ?? claims.value?.email ?? t('menu.userWithoutName'))
   const email = computed(() => claims.value?.email)
 
   // A function, not a computed: the clock is not reactive, and a cached answer would outlive the token.

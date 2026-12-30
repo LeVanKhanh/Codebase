@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createToken } from '@/features/auth/testing'
 import { shop } from '@/shared/shop/shop'
-import { menuOf, open } from './testing'
+import { languageSwitches, menuOf, open } from './testing'
 
 describe('signing in', () => {
   it('SIN_ANY_USR_HP_001: leads back to the page the visitor wanted', async () => {
@@ -40,7 +40,7 @@ describe('signing in', () => {
   })
 
   // The places of the two halves are in e2e/sign-in.spec.ts: jsdom has no layout.
-  it('SIN_ANY_USR_HP_003: has no app menu, but can switch between light and dark', async () => {
+  it('SIN_ANY_USR_HP_003: has no app menu, but can change the language, and switch between light and dark', async () => {
     const { app, signInWithGoogle } = await open('/orders')
     expect(app.text()).toContain('Coffee Shop')
     expect(app.text()).toContain('Sign in to see the menu and place your order.')
@@ -50,6 +50,7 @@ describe('signing in', () => {
     expect(app.findAll('button').map((button) => button.attributes('aria-label'))).toContainEqual(
       expect.stringMatching(/^Switch to (light|dark) mode$/),
     )
+    expect(languageSwitches()).toHaveLength(1)
 
     await signInWithGoogle()
     expect(menuOf(app).item('My orders').exists()).toBe(true)

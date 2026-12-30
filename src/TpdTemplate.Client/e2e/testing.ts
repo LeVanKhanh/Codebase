@@ -41,6 +41,59 @@ export function seenTexts(locator: Locator): Promise<string[]> {
   })
 }
 
+/**
+ * The texts that are cut off, outside the screen or on top of another one, inside `root`. A text for a screen reader only does not count.
+ * Down a page one may scroll, so there only what an element hides counts.
+ */
+export function unreadableTexts(root: Locator): Promise<string[]> {
+  return root.evaluate((top) => {
+    const problems: string[] = []
+    const seen: { text: string; boxes: DOMRect[] }[] = []
+    const walker = document.createTreeWalker(top, NodeFilter.SHOW_TEXT)
+    while (walker.nextNode()) {
+      const node = walker.currentNode
+      const text = node.textContent!.trim()
+      const parent = node.parentElement!
+      if (!text || !parent.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      const boxes = [...range.getClientRects()].filter(({ width, height }) => width > 1 && height > 1)
+      const ancestors: Element[] = []
+      for (let element: Element | null = parent; element; element = element.parentElement) ancestors.push(element)
+      const isForScreenReader = ancestors.some((element) => {
+        const { width, height } = element.getBoundingClientRect()
+        return (width <= 1 || height <= 1) && getComputedStyle(element).overflow !== 'visible'
+      })
+      if (boxes.length === 0 || isForScreenReader) continue
+      const isCut = boxes.some((box) =>
+        ancestors.some((element) => {
+          const { overflowX, overflowY } = getComputedStyle(element)
+          const frame = element.getBoundingClientRect()
+          const hidesSideways = overflowX !== 'visible' && (box.left < frame.left - 1 || box.right > frame.right + 1)
+          // The box of a text is a little higher than its letters.
+          const hidesBelow = ['hidden', 'clip'].includes(overflowY) && (box.top < frame.top - 4 || box.bottom > frame.bottom + 4)
+          return hidesSideways || hidesBelow
+        }),
+      )
+      if (isCut) problems.push(`cut off: ${text}`)
+      if (boxes.some((box) => box.left < 0 || box.right > innerWidth)) problems.push(`outside the screen: ${text}`)
+      for (const other of seen) {
+        const overlaps = boxes.some((a) =>
+          other.boxes.some((b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 6),
+        )
+        if (overlaps) problems.push(`on top of each other: ${other.text} / ${text}`)
+      }
+      seen.push({ text, boxes })
+    }
+    // What is typed or suggested in a field is no text node.
+    for (const field of top.querySelectorAll('input')) {
+      if (field.checkVisibility() && field.getBoundingClientRect().width > 1 && field.scrollWidth > field.clientWidth + 1)
+        problems.push(`cut off in its field: ${field.value || field.placeholder}`)
+    }
+    return problems
+  })
+}
+
 interface Colours {
   /** Every text in a colour of the shop, or on one. */
   texts: { text: string; contrast: number }[]

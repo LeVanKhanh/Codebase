@@ -1,10 +1,10 @@
 # Feature: Sign in
 
 ## Spec Links
-- **Source Feature:** `feature-coffee-sidebar`
-- **Depends on:** [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (name, welcome text, picture and colours) · [`app-navigation-specs.md`](../Navigation/app-navigation-specs.md) (Home, the start page, and the way to sign in from the menu) · the identity in the access token
+- **Source Feature:** `feature-languages`
+- **Depends on:** [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (name, welcome text, picture and colours) · [`app-navigation-specs.md`](../Navigation/app-navigation-specs.md) (Home, the start page, and the way to sign in from the menu) · [`site-language-specs.md`](../Languages/site-language-specs.md) (changing the language) · the identity in the access token
 - **Citation prefix:** `SIGNIN:` · **Scenario-id prefix:** `SIN_ANY_USR`
-- **Last synced:** 2026-12-27
+- **Last synced:** 2026-12-30
 - **Provenance:** BR3, BR4 and the validation rules are `[inferred-from-code]`: the site did this before the page was redesigned.
 
 ## User Stories History (PO input)
@@ -13,12 +13,15 @@
 |---|---|---|---|---|
 | `feature-coffee-sign-in-page` | A coffee-shop sign-in page | The first page a visitor sees looks like a coffee shop; signing in works as before | Active | 2026-12-26 |
 | `feature-coffee-sidebar` | The site starts on Home | Whoever signs in without a page in mind gets Home, the start page, instead of the products | Active | 2026-12-27 |
+| `feature-languages` | The language on the sign-in page | A visitor can change the language before signing in | Active | 2026-12-30 |
 
 ## Persona
 - **Visitor**, not signed in: signs in with their Google account, and becomes a signed-in user.
 - **Developer**: signs in as anybody, on their own machine only.
 
 **Goal:** Welcome the visitor to the shop and let them in with one click.
+
+The texts quoted here are the English ones (`LANG:BR2`).
 
 ## Business Rules (PO input)
 - **BR1:** A visitor signs in with their Google account. The shop has no accounts or passwords of its own.
@@ -27,7 +30,7 @@
 - **BR4:** A sign-in is valid in one browser tab, until the token from Google expires. Then the user signs in again, as soon as they want a page that needs it. `[inferred-from-code]`
 - **BR5:** The development form, which signs in anybody without proof, is never part of a production site.
 - **BR6:** Somebody who is already signed in does not see the sign-in page: they go straight to the page they wanted, or to Home.
-- **BR7:** On a wide screen the page is one large rounded card in two halves: on the left the name of the shop, the title "Sign in", the welcome text and the sign-in button; on the right the picture of the shop. The page has no app menu, and the switch between light and dark is in a corner. "Wide" is 1024 pixels or more.
+- **BR7:** On a wide screen the page is one large rounded card in two halves: on the left the name of the shop, the title "Sign in", the welcome text and the sign-in button; on the right the picture of the shop. The page has no app menu. The switch for the language, when the shop offers more than one, and the switch between light and dark are together in a corner. "Wide" is 1024 pixels or more.
 - **BR8:** On a narrower screen the picture is a banner above the rest, and the Google button is visible without scrolling. The smallest screen this holds for is 375 × 667 pixels.
 - **BR9:** Everything on the page can be reached and used with the keyboard.
 
@@ -99,7 +102,7 @@ And her screen is <width> × 800 pixels
 When she opens the sign-in page
 Then the picture is <place>
 And she sees the name of the shop, the title "Sign in", the welcome text and the sign-in button
-And she can switch between light and dark
+And she can change the language, and switch between light and dark
 And there is no app menu
 
 Examples:
@@ -114,10 +117,16 @@ Validates: BR8
 ```gherkin
 Given Alice is not signed in
 And her screen is 375 × 667 pixels
+And the site is in <language>
 When she opens the sign-in page
 Then the picture is above the rest
 And the Google button is visible without scrolling
 And nothing has to be scrolled sideways
+
+Examples:
+  | language   |
+  | English    |
+  | Vietnamese |
 ```
 
 ### Business Rule Scenarios

@@ -116,7 +116,7 @@ Every refusal decided by the application has the same body:
 }
 ```
 
-**Always ask for the complete payload, not just the sentence.** The numbers in `diagnostic.data` were computed at
+**Always ask for the complete payload, not just the sentence.** The user may have read the sentence in another language (`LANG:BR9`); the payload is always in English. The numbers in `diagnostic.data` were computed at
 the moment of the refusal; no later read can reconstruct them.
 
 How to read it:

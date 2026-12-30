@@ -45,7 +45,7 @@ Build in that order: `api.ts` → `queries.ts` → components → page → route
 
 **Style**
 - Functions are imported explicitly; only `U…` components are automatic. `components.d.ts` is generated: commit it.
-- Money and dates go through `shared/format.ts`: the API sends UTC. Use the semantic classes (`text-muted`, `text-highlighted`), not fixed colours, so that dark mode works.
+- Numbers, money and dates go through `shared/format.ts`: they follow the language, and the API sends UTC. Use the semantic classes (`text-muted`, `text-highlighted`), not fixed colours, so that dark mode works.
 
 ESLint checks the import direction, the use of other features, direct `fetch` and `v-html`. Do not switch a rule off to pass.
 
@@ -65,6 +65,12 @@ ESLint checks the import direction, the use of other features, direct `fetch` an
 - Show a refusal **on its field**, with `setErrors` of the `UForm`, from `ApiError.fieldErrors`. The API names fields in Pascal case (`FullName`), the form in camel case
   (`fullName`): convert. `setErrors` silently drops a name the form does not have, so keep an `ErrorAlert` for the rest.
 - Branch on `ApiError.code`, never on the message.
+
+**Texts**
+- No text directly in a component: add it to `shared/language/texts/en.ts` and to each other language, and show it with `t('…')`. Never keep the result of `t` in a
+  constant, where it stays in the old language: use it in the template or in a `computed`.
+- A page that can receive another error code adds it to `RefusalCode`, with its text in each other language (`LANG:BR9`).
+- A form on a page calls `useFormLanguage`, so that messages already on its fields change with the language. A form in a dialog does not need it.
 
 **Accessibility**
 - Everything works with the keyboard. Every input has a `UFormField` label or an `aria-label`; an icon button has an `aria-label` that names its object

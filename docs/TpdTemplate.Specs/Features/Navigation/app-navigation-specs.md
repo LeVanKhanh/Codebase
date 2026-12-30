@@ -1,8 +1,8 @@
 # Feature: Find the way around the site
 
 ## Spec Links
-- **Source Feature:** `feature-coffee-sidebar`
-- **Depends on:** [`sign-in-specs.md`](../Auth/sign-in-specs.md) (which pages need a sign-in, and where it leads) · [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (name, words and colours) · [`user-current-specs.md`](../Users/user-current-specs.md) (who is an administrator)
+- **Source Feature:** `feature-languages`
+- **Depends on:** [`sign-in-specs.md`](../Auth/sign-in-specs.md) (which pages need a sign-in, and where it leads) · [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (name, words and colours) · [`user-current-specs.md`](../Users/user-current-specs.md) (who is an administrator) · [`site-language-specs.md`](../Languages/site-language-specs.md) (changing the language)
 - **Citation prefix:** `NAV:` · **Scenario-id prefix:** `NAV_ANY_MNU`
 - **Last synced:** 2026-12-30
 
@@ -12,6 +12,7 @@
 |---|---|---|---|---|
 | `feature-coffee-sidebar` | A coffee sidebar | Customers and visitors find every page in a sidebar that fits the shop, on a computer and on a phone | Active | 2026-12-27 |
 | | The account has its own line | The name or "Sign in" has the top of the menu to itself, and the button of the sidebar is next to the name of the shop | Active | 2026-12-30 |
+| `feature-languages` | The language at the top of the page | Everybody finds the way to change the language on every page, next to the switch between light and dark | Active | 2026-12-30 |
 
 ## Persona
 - **Visitor**, not signed in: looks around, and signs in from the menu.
@@ -21,6 +22,7 @@
 **Goal:** Let everybody see where they are and reach any page with one or two clicks.
 
 "The menu" in this file is the menu of the site. The list of products, which the sample shop calls "Menu", is written with a capital and in quotes.
+The texts quoted here are the English ones (`LANG:BR2`).
 
 ## Business Rules (PO input)
 - **BR1:** The site starts on Home. Everybody may open it, signed in or not. It has only its title until it is designed.
@@ -28,7 +30,7 @@
 - **BR3:** The menu has the group "Shop" for everybody: Home, "Menu" and "My bag". A signed-in user also has the group "My account": My orders.
 - **BR4:** For a visitor, the top of the menu has "Welcome!" and a button "Sign in".
 - **BR5:** For a signed-in user, the top of the menu has their initials and their name. An administrator also sees "Administrator" there; as long as the site does not know whether somebody is one, it does not say so. A menu on the name has their e-mail address, when the sign-in gives one and it is not already there in place of the name, and "Sign out".
-- **BR6:** The top of the page, not the menu, has the name of the shop and the switch between light and dark, for everybody.
+- **BR6:** The top of the page, not the menu, has the name of the shop, the switch for the language when the shop offers more than one, and the switch between light and dark, for everybody.
 - **BR7:** An item has the name of the page it opens. The item of the current page stands out; on the page of one order that is My orders.
 - **BR8:** On a wide screen the menu is a sidebar on the left that is always there. A button at the top of the page, next to the name of the shop, switches it between full and narrow; narrow, it shows icons only. "Wide" is 1024 pixels or more.
 - **BR9:** The browser remembers whether the sidebar is full or narrow, whoever uses it and also after signing out. The first time it is full.
@@ -177,7 +179,7 @@ Validates: BR6
 ```gherkin
 Given Alice is <state>
 When she opens Home
-Then the top of the page has the name of the shop and the switch between light and dark
+Then the top of the page has the name of the shop, the switch for the language and the switch between light and dark
 And the menu does not have the name of the shop
 
 Examples:

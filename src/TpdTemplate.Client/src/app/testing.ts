@@ -1,3 +1,4 @@
+import { useToast } from '@nuxt/ui/composables'
 import ui from '@nuxt/ui/vue-plugin'
 import { VueQueryPlugin } from '@tanstack/vue-query'
 import { DOMWrapper, mount, type VueWrapper } from '@vue/test-utils'
@@ -20,6 +21,8 @@ const noItems = { currentPage: 1, totalItems: 0, totalPages: 0, items: [] }
 let opened: VueWrapper | undefined
 
 function close(): void {
+  // Confirmations outlive the client that showed them: they are in a variable of the module.
+  useToast().clear()
   opened?.unmount()
   opened = undefined
 }
@@ -37,21 +40,22 @@ afterEach(() => {
 })
 
 /**
- * The whole client as in production, over an API without data and a stand-in for Google. `api` replaces answers, by a part of the address.
+ * The whole client as in production, over an API without data and a stand-in for Google. `api` replaces answers, by a part of the address;
+ * "POST /api/v1/orders" is for that method only. The first one that fits counts.
  * Opening it a second time in one test loads the page again: the browser keeps what it remembers.
  */
-export async function open(url: string, { token, api = {} }: { token?: string; api?: Record<string, Answer> } = {}) {
+export async function open(url: string, { token, api = {}, categories = [] }: { token?: string; api?: Record<string, Answer>; categories?: object[] } = {}) {
   close()
   vi.stubEnv('DEV', false)
   vi.stubEnv('VITE_GOOGLE_CLIENT_ID', 'client-1')
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
   const answers: Record<string, Answer> = {
     ...api,
-    '/categories': () => Response.json([]),
+    '/categories': () => Response.json(categories),
     '/users/me': api['/users/me'] ?? (() => Response.json({ isAdmin: false })),
   }
-  const fetch = vi.fn((request: string) => {
-    const answer = Object.entries(answers).find(([path]) => request.includes(path))?.[1]
+  const fetch = vi.fn((request: string, init?: RequestInit) => {
+    const answer = Object.entries(answers).find(([path]) => `${init?.method ?? 'GET'} ${request}`.includes(path))?.[1]
     return Promise.resolve().then(answer ?? (() => Response.json(noItems)))
   })
   vi.stubGlobal('fetch', fetch)
@@ -77,11 +81,12 @@ export async function open(url: string, { token, api = {} }: { token?: string; a
 
   /** The visitor uses the button that Google draws, and Google answers with a token. */
   async function signInWithGoogle(name = 'Alice') {
+    const signInTitle = title()
     await vi.waitFor(() => expect(document.head.querySelector('script')).not.toBeNull())
     document.head.querySelector('script')!.dispatchEvent(new Event('load'))
     await vi.waitFor(() => expect(google.renderButton).toHaveBeenCalled())
     google.initialize.mock.lastCall![0].callback({ credential: createToken({ name }) })
-    await vi.waitFor(() => expect(title()).not.toBe('Sign in'), { timeout: 5000 })
+    await vi.waitFor(() => expect(title()).not.toBe(signInTitle), { timeout: 5000 })
   }
   return { app, router, fetch, title, signInWithGoogle }
 }
@@ -106,10 +111,39 @@ export function menuOf(app: OpenedApp) {
   }
 }
 
-/** Chooses "Sign out" in the menu on the name, which is rendered in the body. */
-export async function signOut(app: OpenedApp, name: string): Promise<void> {
+const inBody = () => new DOMWrapper(document.body)
+
+/** The buttons to change the language, in whatever language they are named. */
+export const languageSwitches = (part: Pick<DOMWrapper<Element>, 'findAll'> = inBody()) =>
+  part.findAll('button').filter((button) => /^(Change language|Đổi ngôn ngữ)$/.test(button.attributes('aria-label') ?? ''))
+
+/** Opens the list of languages. */
+export async function openLanguages() {
+  const entries = () => inBody().findAll('[role="menuitemcheckbox"]')
+  await languageSwitches()[0]!.trigger('click')
+  await vi.waitFor(() => expect(entries()).not.toHaveLength(0))
+  return { names: entries().map((entry) => entry.text()), choose: (name: string) => entries().find((entry) => entry.text() === name)!.trigger('click') }
+}
+
+export async function chooseLanguage(name: string): Promise<void> {
+  await (await openLanguages()).choose(name)
+  await vi.waitFor(() => expect(inBody().find('[role="menuitemcheckbox"]').exists()).toBe(false))
+}
+
+/** Every text that a person can see, or hear from a screen reader, and the title of the tab. */
+export function allTexts(): string[] {
+  const texts = [document.title]
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  while (walker.nextNode()) if (!walker.currentNode.parentElement!.closest('script, style')) texts.push(walker.currentNode.textContent!)
+  for (const name of ['aria-label', 'aria-description', 'placeholder', 'title', 'alt'])
+    for (const element of document.body.querySelectorAll(`[${name}]`)) texts.push(element.getAttribute(name)!)
+  return [...new Set(texts.map((text) => text.replace(/\s+/g, ' ').trim()).filter(Boolean))]
+}
+
+/** Chooses "Sign out", or what it is called in another language, in the menu on the name, which is rendered in the body. */
+export async function signOut(app: OpenedApp, name: string, label = 'Sign out'): Promise<void> {
   await menuOf(app).user(name)!.trigger('click')
-  const signOutItem = () => new DOMWrapper(document.body).findAll('[role="menuitem"]').find((entry) => entry.text() === 'Sign out')
+  const signOutItem = () => new DOMWrapper(document.body).findAll('[role="menuitem"]').find((entry) => entry.text() === label)
   await vi.waitFor(() => expect(signOutItem()).toBeDefined())
   await signOutItem()!.trigger('click')
 }

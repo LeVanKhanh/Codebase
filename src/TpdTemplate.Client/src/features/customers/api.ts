@@ -1,13 +1,14 @@
 import { z } from 'zod'
 import { ApiError } from '@/shared/api/apiError'
 import { request } from '@/shared/api/http'
+import { t } from '@/shared/language/language'
 
 const customerSchema = z.object({ customerId: z.number(), email: z.string(), fullName: z.string() })
 export type Customer = z.output<typeof customerSchema>
 
 /** What the user types. Same limits as CustomerRegister.Validator. */
 export const registerCustomerSchema = z.object({
-  fullName: z.string().trim().min(1, 'Enter your full name.').max(128, 'Use at most 128 characters.'),
+  fullName: z.string().trim().min(1, { error: () => t('register.fullNameMissing') }).max(128, { error: () => t('register.fullNameTooLong') }),
 })
 export type RegisterCustomer = z.output<typeof registerCustomerSchema>
 
