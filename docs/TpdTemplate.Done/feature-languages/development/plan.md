@@ -40,14 +40,8 @@ because the router and the schemas of the forms need texts outside a component.
 
 - **Schema or data:** none
 - **Settings and permissions:** none
-- **Parts no agent owns:** the front-end quick guide belongs to a person. Proposed for its §3, not added:
-
-  > **Texts**
-  > - No text directly in a component: add it to `shared/language/texts/en.ts` and to each other language, and show it with `t('…')`. Never keep the result of `t` in a constant: use it in the
-  >   template or in a `computed`.
-  > - A page that can receive another error code adds it to `RefusalCode`, with its text in each other language.
-  > - A form on a page calls `useFormLanguage`, so that messages already on its fields change with the language.
-  > - Write numbers, amounts and dates with `shared/format.ts`.
+- **Parts no agent owns:** the front-end quick guide belongs to a person. The requester agreed on 2026-12-30 to its new part *Texts* in §3, and to numbers in the rule about
+  `shared/format.ts` in §2.
 
 ## Contract for the tests
 
@@ -83,6 +77,4 @@ because the router and the schemas of the forms need texts outside a component.
 
 **Open points**
 
-- There are no automated tests for the new rules yet: `testing-agent` and `unit-test-agent`.
 - A field message that comes from the API itself has no code and stays in English (`LANG:BR9`). The forms check the same limits first, so it is rare.
-- The specs still say "to be created" under Code Files: `manage-specs-agent` fills in `shared/language/` when the feature is closed.

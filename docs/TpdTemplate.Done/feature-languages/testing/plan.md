@@ -40,7 +40,7 @@ same in English and in Vietnamese, except what people entered.
 | `NAV_ANY_MNU_BR_002` | The top of the page | `NAV:BR6` | web, `src/app/AppMenu.test.ts`: existed, with the language added | passed |
 | `SIN_ANY_USR_HP_003` | The page on a computer | `SIGNIN:BR7` | web and browser: existed, with the language and the corner added | passed |
 | `SIN_ANY_USR_HP_004` | The page on a small phone | `SIGNIN:BR8` | browser: existed, with Vietnamese added | passed |
-| M1 | The Vietnamese texts are right and sound natural | `LANG:BR2` | by hand: the requester reads `src/shared/language/texts/vi.ts` | planned |
+| M1 | The Vietnamese texts are right and sound natural | `LANG:BR2` | by hand: the requester reads `src/shared/language/texts/vi.ts` | passed |
 
 State: `planned`, `written`, `passed` or `failed: <cause>`.
 
@@ -66,7 +66,7 @@ What the real Google button says is up to Google. A test shows that the site ask
 - [x] Every rule in scope has a case above or a named gap
 - [x] The Scenario Matrix in the spec is complete, but for the three parts named in the audit
 - [x] Automated tests written and green
-- [ ] Live or manual checks done: M1 is open
+- [x] Live or manual checks done: M1, 2026-12-30, "vi.ts is fine"
 
 ## Result
 
@@ -110,3 +110,13 @@ The new tests for the first two were red before the change and green after it.
 - `vitest run`: 181 of 181 passed. `vue-tsc --build` and `eslint . --max-warnings 0`: 0 errors. `vite build`: succeeded.
 - Playwright in Edge: 63 of 63 passed.
 - The review also ran the tests of the API on `8c8506e`: 143 of 143 passed. Nothing of the API changed since.
+
+### When the feature was closed
+
+2026-12-30, on the code and tests of `a5e28b7`; only documents changed after it:
+
+- `vitest run`: 181 of 181 passed. `vue-tsc --build` and `eslint . --max-warnings 0`: 0 errors. `vite build`: succeeded.
+- `dotnet test TpdTemplate.sln`: 143 of 143 passed (83 and 60).
+- Playwright in Edge: 63 of 63 passed.
+- By a script that is not kept, in Vietnamese at 1024 and 1440 pixels: no text of the site is cut off with the sidebar full, narrow, or with the name of an item beside its icon. A long name of a
+  user is shortened in the full sidebar, as before.
