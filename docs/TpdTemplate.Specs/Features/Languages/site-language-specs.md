@@ -31,7 +31,7 @@ The specs quote the English texts of the site. In another language the site says
 - **BR8:** Dates, numbers and amounts are written the way of the chosen language. Only the writing changes, never the value or the currency.
 - **BR9:** A refusal of the API is shown in the chosen language when it has an error code that a page of the site can receive. It says the same as the English text, and names the products that are short and the stock that is left when the English text does. A refusal without such a code is shown in the English of the API. The heading above a refusal is always in the chosen language.
 - **BR10:** A limit that a form can check itself is checked before anything is sent, and the message is in the chosen language.
-- **BR11:** When something fails and the API gives no reason, because it cannot be reached or has failed itself, the site says so in its own words, in the chosen language.
+- **BR11:** When something fails and the API gives no reason, because it cannot be reached or has failed itself, the site says so in its own words, in the chosen language. When the API refuses something without saying why, the site says that it was refused, and does not advise to try again later.
 - **BR12:** Each page tells the browser and screen readers which language it is in.
 - **BR13:** A shop that offers one language has no way to change it on the page: there is nothing to choose.
 - **BR14:** In every language the shop offers, no text of the site is cut off or overlaps another on a screen that is 375 pixels wide or more.
@@ -71,10 +71,13 @@ None.
 | Action of the user | Codes |
 |---|---|
 | Register as a customer | `CUSTOMER_EMAIL_MISSING`, `CUSTOMER_ALREADY_REGISTERED`, `CONCURRENCY_CONFLICT` (`CUST:`) |
-| Place an order | `CUSTOMER_NOT_REGISTERED`, `PRODUCT_NOT_FOUND`, `ORDER_STOCK_INSUFFICIENT`, `ORDER_CURRENCY_NOT_SUPPORTED`, `EXTERNAL_SERVICE_FAILED`, `CONCURRENCY_CONFLICT` (`PLACE:`) |
+| Place an order | `CUSTOMER_NOT_REGISTERED`, `PRODUCT_NOT_FOUND`, `ORDER_STOCK_INSUFFICIENT`, `PRODUCT_STOCK_INSUFFICIENT`, `ORDER_CURRENCY_NOT_SUPPORTED`, `EXTERNAL_SERVICE_FAILED`, `CONCURRENCY_CONFLICT` (`PLACE:`) |
 | Read an order | `ORDER_NOT_FOUND` (`QUERY:`) |
 | Cancel an order | `ORDER_NOT_FOUND`, `ORDER_NOT_ELIGIBLE`, `CONCURRENCY_CONFLICT` (`STATUS:`) |
 | Adjust the stock | `PRODUCT_NOT_FOUND`, `PRODUCT_ADJUSTMENT_EXCEEDS_STOCK`, `PRODUCT_STOCK_TOO_HIGH`, `CONCURRENCY_CONFLICT` (`STOCK:`) |
+
+`PRODUCT_STOCK_INSUFFICIENT` comes only when the stock changes while the order is being placed (Edge Cases of `PLACE:`), and without the numbers behind it. So its translation names neither the
+product nor the stock: it says that the stock has just changed, and to place the order again, which succeeds.
 
 ## Validation Rules (Dev input)
 None: the site refuses no language. A language that is not offered cannot be chosen, and a remembered one falls back (BR6).
@@ -321,6 +324,21 @@ Examples:
   | failure             |
   | cannot be reached   |
   | fails with a 500    |
+```
+
+#### LNG_ANY_SIT_IN_005: A refusal without a reason
+Validates: BR11
+```gherkin
+Given Test User adjusts the stock of the cappuccino in <language>
+And they have just lost the role of administrator
+When the API refuses it with a 403 and nothing else
+Then they see in <language> that they are not allowed to do this
+And they are not advised to try again later
+
+Examples:
+  | language   |
+  | English    |
+  | Vietnamese |
 ```
 
 ### Boundary Scenarios
