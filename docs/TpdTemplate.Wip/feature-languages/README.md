@@ -37,7 +37,7 @@ language in the address of a page; the form for signing in during development; t
 |---|---|---|---|
 | [Specs](specs/plan.md) | `manage-specs-agent` | done | `95461a4` |
 | [Development](development/plan.md) | `development-agent` | done | `cfb279a`, [Result](development/plan.md#result) |
-| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | in progress: M1, somebody reads the Vietnamese texts | 174 of 174 and 63 of 63 passed, not committed: [Result](testing/plan.md#result) |
+| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | in progress: M1, somebody reads the Vietnamese texts | 174 of 174 and 63 of 63 passed, `b7509e9`: [Result](testing/plan.md#result) |
 | Review | `code-review-agent` | not started | |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.

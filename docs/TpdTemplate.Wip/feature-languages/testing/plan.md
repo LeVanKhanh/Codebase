@@ -69,7 +69,7 @@ What the real Google button says is up to Google. A test shows that the site ask
 
 ## Result
 
-2026-12-30, product code of `cfb279a` with the tests of this plan in the working tree:
+2026-12-30, product code of `cfb279a` with the tests of `b7509e9`:
 
 - `vitest run`: 174 of 174 passed, 64 of them new. `vue-tsc --build` and `eslint . --max-warnings 0`: 0 errors. `vite build`: succeeded.
 - Playwright in Edge, against the API of this repo with a database of its own: 63 of 63 passed, 21 of them new.
