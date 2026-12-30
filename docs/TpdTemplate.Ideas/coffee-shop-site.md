@@ -1,6 +1,6 @@
 # Idea: The whole coffee-shop site, in parts
 
-- **Status:** being split; L1 is done, 2026-12-30
+- **Status:** being split; L1 is done, `feature-menu-cards` is in progress, 2026-12-30
 - **Date:** 2026-12-30
 
 ## Idea
@@ -290,11 +290,56 @@ parts of online orders, D0 among them, move together into step 4, because paying
 - Steps 4 to 7 can change places. If an employee sells from the first day, E1 and E2 come right after step 3.
 - F4 is small and depends on nothing: it can fill a gap at any time.
 
+## Where the parts of step 1 go
+
+Agreed on 2026-12-30:
+
+| Part | Place | In the menu |
+|---|---|---|
+| B1 Visitors see products | the page "Menu" that exists, without signing in | the item that exists |
+| A1 About, A2 Find us | one new page "About us": who the shop is, then address, opening hours, phone and a link to the map | one new item in the group "Shop" |
+| F1 Quote | Home, until A3 designs that page | none |
+
+A visitor sees the name, the category and the price of today, and whether a product is available: not the exact stock, and no price of the future (`MAINT:BR5`).
+
+## How it looks
+
+> Not only functional: I want the page to be fancy, so its UI needs a design too. Help me with ideas.
+
+Three directions, drawn for the page "Menu" (suggestions; none was chosen, see *The chosen look* below). All keep the wood, the green and the dark sidebar, work without photos of the products, and fit a phone.
+
+| | Direction | What stays in mind | Needs |
+|---|---|---|---|
+| 1 | The glass, cut open | A large glass shows the layers of the chosen drink: condensed milk, coffee, foam, ice. It pours again with each choice, and each line of the list has its own small glass | layers for each drink (name, share, colour), which could come from the recipe (B7) later; a photo or a plain shape for what is not a drink |
+| 2 | The painted sign | The menu as a hand-painted Vietnamese shop sign: very large letters, one painted board for each category | nothing: names and prices are enough |
+| 3 | In the coffee garden | The picture of the shop fills the page, and the menu lies on it as a sheet of paper | a good picture of the shop; the sample has one |
+
+- Direction 1 is the suggestion: it tells a visitor what is in the drink, and it needs no photos. It costs the most to build.
+- Each direction needs a font with Vietnamese letters, served by the site itself: a font from Google would tell Google about every visitor.
+- Dark mode and the action of an administrator on the stock are not drawn yet.
+
+### The chosen look
+
+On 2026-12-30 the requester brought a design of their own, an interactive page "Garden Coffee": the menu as cards with a photo of each drink in a garden, rounded
+buttons for the categories and a search field. It is not stored here. Their words, to the proposal to build it in parts:
+
+> Agreed, start.
+>
+> * Currency of the shop: it can be configured; now add VND and design it for me.
+> * Green for the + button and the chosen category: it should follow the tone of the page. As a secondary colour, a green like the garden can be added.
+> * Sample prices: change to VND.
+
+- So wood stays the colour of the main action (`SHOP:BR3`), and green stays the second one.
+- The nine photos of the design were made by the requester with an image generator. They agreed that others may use them again (`SHOP:BR6`).
+- The heading font of the design breaks Vietnamese letters ("muối"), so another one is needed, served by the site itself.
+
 ## Open questions
 
 1. Does D0 move from step 1 to step 4, as suggested in *Order*?
 2. What happens to the money when a paid online order is cancelled (D8)?
-3. May customers still choose another currency than the one of the shop (B10)?
+3. May customers still choose another currency than the one of the shop (B10)? Being settled in `feature-menu-cards`.
+4. Do Home and About us follow the look of the menu?
+5. "Best seller", a label in the design: does the shop set it, or does it follow from the orders?
 
 ## Features
 
@@ -303,3 +348,9 @@ parts of online orders, D0 among them, move together into step 4, because paying
 | # | Feature | Outcome, in one sentence | Slices, new or changed | Depends on | Started as |
 |---|---|---|---|---|---|
 | 1 | Languages (L1) | A visitor uses the site in English or in Vietnamese | the language of the site: **new spec**; the identity of the shop, the menu, the sign-in: changed | | `feature-languages` |
+| 2 | Menu with pictures (B1, B10, and the picture and description of B3) | Everybody chooses from a menu with pictures, priced in the money of the shop | the menu page: **new spec**; add a product, maintain and browse, the identity of the shop: changed | | `feature-menu-cards` |
+| 3 | Favourites | A visitor finds the drinks they like again | favourites: new; the menu of the site: changed | 2 | |
+| 4 | Options (B5) | A customer chooses size and ice | price, bag, order line: changed | 2, B7, D1 | |
+
+The design brought features 2 to 4. B10 comes with feature 2 and not before it: a price in VND that the bag cannot order in VND would mislead. The screen on which an
+administrator edits the picture and the description stays in B2 and B3.
