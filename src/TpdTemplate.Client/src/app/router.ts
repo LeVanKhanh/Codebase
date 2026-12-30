@@ -1,11 +1,13 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { useSessionStore } from '@/features/auth/session'
 import { wantedPage } from '@/features/auth/wantedPage'
+import { shopText, t } from '@/shared/language/language'
 import { shop } from '@/shared/shop/shop'
 
 declare module 'vue-router' {
   interface RouteMeta {
-    title: string
+    /** A function, so that it changes with the language. App.vue shows it in the tab. */
+    title: () => string
     /** Like the API: a route that says nothing requires a signed-in user. */
     allowAnonymous?: boolean
     /** The page fills the window and brings its own frame: no header, no menu. */
@@ -19,44 +21,44 @@ const createRoutes = (): RouteRecordRaw[] => [
     path: '/',
     name: 'home',
     component: () => import('./HomePage.vue'),
-    meta: { title: 'Home', allowAnonymous: true },
+    meta: { title: () => t('page.home'), allowAnonymous: true },
   },
   {
     path: '/sign-in',
     name: 'sign-in',
     component: () => import('@/features/auth/SignInPage.vue'),
-    meta: { title: 'Sign in', allowAnonymous: true, fullPage: true },
+    meta: { title: () => t('page.signIn'), allowAnonymous: true, fullPage: true },
   },
   {
     path: '/products',
     name: 'products',
     component: () => import('@/features/products/ProductsPage.vue'),
-    meta: { title: shop.productsName },
+    meta: { title: () => shopText(shop.productsName) },
   },
   {
     path: '/cart',
     name: 'cart',
     component: () => import('@/features/cart/CartPage.vue'),
-    meta: { title: shop.bagName },
+    meta: { title: () => shopText(shop.bagName) },
   },
   {
     path: '/orders',
     name: 'orders',
     component: () => import('@/features/orders/OrdersPage.vue'),
-    meta: { title: 'My orders' },
+    meta: { title: () => t('page.orders') },
   },
   {
     path: '/orders/:id(\\d+)',
     name: 'order',
     component: () => import('@/features/orders/OrderPage.vue'),
     props: (route) => ({ id: Number(route.params.id) }),
-    meta: { title: 'Order' },
+    meta: { title: () => t('page.order') },
   },
   {
     path: '/:path(.*)*',
     name: 'not-found',
     component: () => import('./NotFoundPage.vue'),
-    meta: { title: 'Page not found', allowAnonymous: true },
+    meta: { title: () => t('page.notFound'), allowAnonymous: true },
   },
 ]
 
@@ -72,9 +74,6 @@ export function createAppRouter(history = createWebHistory(import.meta.env.BASE_
     if (to.name === 'sign-in' && isSignedIn) return wantedPage(to)
     if (to.meta.allowAnonymous || isSignedIn) return true
     return { name: 'sign-in', query: { redirect: to.fullPath } }
-  })
-  router.afterEach((to) => {
-    document.title = `${to.meta.title} · ${shop.name}`
   })
   return router
 }

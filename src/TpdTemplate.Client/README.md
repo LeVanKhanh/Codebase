@@ -49,7 +49,7 @@ once with `npx playwright install chromium`, or use an installed one: `PLAYWRIGH
 
 ## Make it your shop
 
-The name, the welcome text, the picture and the colours are in one folder: follow [`src/shared/shop/README.md`](src/shared/shop/README.md).
+The name, the welcome text, the languages, the picture and the colours are in one folder: follow [`src/shared/shop/README.md`](src/shared/shop/README.md).
 
 ## Change it
 

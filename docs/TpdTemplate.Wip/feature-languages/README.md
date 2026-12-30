@@ -2,7 +2,7 @@
 
 - **Outcome for the user:** a visitor uses the site in English or in Vietnamese
 - **From idea:** `coffee-shop-site.md`, part L1 · **Depends on:** none
-- **Branch:** `feature/languages` · **Specs approved:** not yet
+- **Branch:** `feature/languages` · **Specs approved:** `95461a4`, 2026-12-30, "Approved, write the code"
 - **Started:** 2026-12-30 · **State:** in progress
 
 ## Request
@@ -35,8 +35,8 @@ language in the address of a page; the form for signing in during development; t
 
 | Part | Owner | State | Evidence |
 |---|---|---|---|
-| [Specs](specs/plan.md) | `manage-specs-agent` | in progress: drafted, waiting for approval | |
-| [Development](development/plan.md) | `development-agent` | not started | |
+| [Specs](specs/plan.md) | `manage-specs-agent` | done | `95461a4` |
+| [Development](development/plan.md) | `development-agent` | done, not committed | [Result](development/plan.md#result) |
 | [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | not started | |
 | Review | `code-review-agent` | not started | |
 
@@ -46,7 +46,7 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 
 - [x] Confirm the acceptance criteria and the list of files in [specs/plan.md](specs/plan.md).
 - [x] Answer Q1 to Q4 in [specs/challenge.md](specs/challenge.md).
-- [ ] Approve the text of the specs.
+- [x] Approve the text of the specs.
 - [ ] Agree to a new rule in the front-end quick guide, once development proposes it: no text directly in a component, and a translation for each new error code.
 - [ ] Read the Vietnamese texts before the feature is done: no test can say whether they sound right.
 
@@ -57,3 +57,4 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 | 2026-12-30 | English is the main language; others can be added; the first is Vietnamese | requester |
 | 2026-12-30 | This feature goes before all other parts of the idea | requester: "Do the languages first" |
 | 2026-12-30 | Q1: the language of the browser, otherwise English. Q2: refusals are translated by their code, the rest stays English. Q3: the welcome text and the two words have a value per language, the name does not. Q4: the e-mail stays English for now | requester: "Agreed, write the specs" |
+| 2026-12-30 | The specs are approved, the main language set by the shop (finding 19) included | requester: "Approved, write the code" |

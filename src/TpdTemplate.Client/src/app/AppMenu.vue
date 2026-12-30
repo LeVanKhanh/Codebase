@@ -3,6 +3,8 @@ import { computed, useId } from 'vue'
 import { useRoute } from 'vue-router'
 import { useSessionStore } from '@/features/auth/session'
 import { useCartStore } from '@/features/cart/cart'
+import { formatNumber } from '@/shared/format'
+import { shopText, t } from '@/shared/language/language'
 import { shop } from '@/shared/shop/shop'
 import AppMenuUser from './AppMenuUser.vue'
 
@@ -31,19 +33,19 @@ const cart = useCartStore()
 
 const groups = computed<{ label: string; items: MenuItem[] }[]>(() => [
   {
-    label: 'Shop',
+    label: t('menu.shop'),
     items: [
-      { label: 'Home', icon: 'i-lucide-house', color: 'var(--shop-icon-home)', routes: ['home'] },
-      { label: shop.productsName, icon: 'i-lucide-coffee', color: 'var(--shop-icon-products)', routes: ['products'] },
-      { label: shop.bagName, icon: 'i-lucide-shopping-bag', color: 'var(--shop-icon-bag)', routes: ['cart'], count: cart.itemCount },
+      { label: t('page.home'), icon: 'i-lucide-house', color: 'var(--shop-icon-home)', routes: ['home'] },
+      { label: shopText(shop.productsName), icon: 'i-lucide-coffee', color: 'var(--shop-icon-products)', routes: ['products'] },
+      { label: shopText(shop.bagName), icon: 'i-lucide-shopping-bag', color: 'var(--shop-icon-bag)', routes: ['cart'], count: cart.itemCount },
     ],
   },
   ...(session.token
     ? [
         {
-          label: 'My account',
+          label: t('menu.account'),
           items: [
-            { label: 'My orders', icon: 'i-lucide-receipt-text', color: 'var(--shop-icon-orders)', routes: ['orders', 'order'] },
+            { label: t('page.orders'), icon: 'i-lucide-receipt-text', color: 'var(--shop-icon-orders)', routes: ['orders', 'order'] },
           ] satisfies MenuItem[],
         },
       ]
@@ -60,8 +62,8 @@ const isCurrent = (item: MenuItem) => item.routes.includes(String(route.name))
     <div class="flex h-16 shrink-0 items-center border-b border-white/10 px-3">
       <AppMenuUser v-if="session.token" :narrow="narrow" @choose="emit('choose')" />
       <template v-else>
-        <p v-if="!narrow" class="flex-1 pl-3 font-serif text-xl font-bold text-primary">Welcome!</p>
-        <UTooltip text="Sign in" :disabled="!narrow" :content="{ side: 'right' }">
+        <p v-if="!narrow" class="flex-1 pl-3 font-serif text-xl font-bold text-primary">{{ t('menu.welcome') }}</p>
+        <UTooltip :text="t('menu.signIn')" :disabled="!narrow" :content="{ side: 'right' }">
           <!-- It can be touched a little beside what is drawn. -->
           <UButton
             :to="{ name: 'sign-in' }"
@@ -71,19 +73,19 @@ const isCurrent = (item: MenuItem) => item.routes.includes(String(route.name))
             :class="narrow ? 'mx-auto size-10' : 'h-9 px-4 font-semibold'"
             @click="emit('choose')"
           >
-            <span :class="{ 'sr-only': narrow }">Sign in</span>
+            <span :class="{ 'sr-only': narrow }">{{ t('menu.signIn') }}</span>
           </UButton>
         </UTooltip>
       </template>
     </div>
 
-    <nav aria-label="Main" class="flex flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto px-3 py-4">
-      <div v-for="(group, index) in groups" :key="group.label" :class="{ 'border-t border-accented pt-4': narrow && index > 0 }">
+    <nav :aria-label="t('menu.main')" class="flex flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto px-3 py-4">
+      <div v-for="(group, index) in groups" :key="index" :class="{ 'border-t border-accented pt-4': narrow && index > 0 }">
         <p :id="`${id}-${index}`" :class="narrow ? 'sr-only' : 'px-3 pb-2 text-xs tracking-widest text-toned uppercase'">
           {{ group.label }}
         </p>
         <ul :aria-labelledby="`${id}-${index}`" class="space-y-1">
-          <li v-for="item in group.items" :key="item.label">
+          <li v-for="item in group.items" :key="item.routes[0]">
             <UTooltip :text="item.label" :disabled="!narrow" :content="{ side: 'right' }">
               <RouterLink
                 :to="{ name: item.routes[0] }"
@@ -100,10 +102,10 @@ const isCurrent = (item: MenuItem) => item.routes.includes(String(route.name))
                 <span :class="narrow ? 'sr-only' : 'truncate'">{{ item.label }}</span>
                 <template v-if="item.count">
                   <span v-if="narrow" class="absolute top-2 right-2 size-2.5 rounded-full bg-primary">
-                    <span class="sr-only">not empty</span>
+                    <span class="sr-only">{{ t('menu.notEmpty') }}</span>
                   </span>
                   <span v-else class="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-inverted">
-                    {{ item.count }}
+                    {{ formatNumber(item.count) }}
                   </span>
                 </template>
               </RouterLink>

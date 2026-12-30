@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSessionStore } from '@/features/auth/session'
 import { useCurrentUser } from '@/features/users/queries'
+import { t } from '@/shared/language/language'
 
 defineProps<{
   /** The initials only. */
@@ -27,7 +28,7 @@ const initials = computed(() => {
 /** Somebody without a name already has their address in its place. */
 const otherEmail = computed(() => (session.email === session.displayName ? undefined : session.email))
 
-const items: DropdownMenuItem[] = [{ label: 'Sign out', icon: 'i-lucide-log-out', onSelect: signOut }]
+const items = computed<DropdownMenuItem[]>(() => [{ label: t('menu.signOut'), icon: 'i-lucide-log-out', onSelect: signOut }])
 
 function signOut(): void {
   session.signOut()
@@ -64,7 +65,7 @@ function signOut(): void {
         </span>
         <span :class="narrow ? 'sr-only' : 'min-w-0 flex-1 leading-tight'">
           <span class="block truncate font-semibold text-highlighted">{{ session.displayName }}</span>
-          <span v-if="currentUser?.isAdmin" class="block text-xs text-toned">Administrator</span>
+          <span v-if="currentUser?.isAdmin" class="block text-xs text-toned">{{ t('menu.administrator') }}</span>
         </span>
         <UIcon v-if="!narrow" name="i-lucide-chevron-down" class="mr-1.5 size-4 shrink-0 text-toned" />
       </button>
@@ -75,7 +76,7 @@ function signOut(): void {
       <div v-if="narrow || otherEmail" class="border-b border-white/10 px-4.5 py-3 text-sm wrap-anywhere text-toned">
         <p v-if="narrow" class="font-semibold text-highlighted">{{ session.displayName }}</p>
         <p v-if="otherEmail">{{ otherEmail }}</p>
-        <p v-if="narrow && currentUser?.isAdmin">Administrator</p>
+        <p v-if="narrow && currentUser?.isAdmin">{{ t('menu.administrator') }}</p>
       </div>
     </template>
   </UDropdownMenu>

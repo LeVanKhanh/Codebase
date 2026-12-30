@@ -5,6 +5,7 @@ import RegisterCustomerForm from '@/features/customers/RegisterCustomerForm.vue'
 import { useMyCustomer } from '@/features/customers/queries'
 import { usePlaceOrder } from '@/features/orders/queries'
 import { formatMoney } from '@/shared/format'
+import { shopText, t } from '@/shared/language/language'
 import { shop } from '@/shared/shop/shop'
 import ErrorAlert from '@/shared/ui/ErrorAlert.vue'
 import { useCartStore } from './cart'
@@ -38,11 +39,11 @@ function placeOrder(): void {
 
 <template>
   <section class="space-y-6">
-    <h1 class="text-2xl font-semibold text-highlighted">{{ shop.bagName }}</h1>
+    <h1 class="text-2xl font-semibold text-highlighted">{{ shopText(shop.bagName) }}</h1>
 
     <div v-if="cart.lines.length === 0" class="space-y-3 text-muted">
-      <p>Nothing here yet.</p>
-      <UButton to="/products" variant="soft">Browse products</UButton>
+      <p>{{ t('bag.empty') }}</p>
+      <UButton to="/products" variant="soft">{{ t('bag.browse') }}</UButton>
     </div>
 
     <template v-else>
@@ -51,7 +52,7 @@ function placeOrder(): void {
           <div class="min-w-40 flex-1">
             <p class="font-medium text-highlighted">{{ line.product.name }}</p>
             <p v-if="line.product.currency" class="text-sm text-muted">
-              {{ formatMoney(line.product.price, line.product.currency) }} each
+              {{ t('bag.each', { price: formatMoney(line.product.price, line.product.currency) }) }}
             </p>
           </div>
           <UInputNumber
@@ -59,13 +60,13 @@ function placeOrder(): void {
             :min="1"
             :max="MAX_QUANTITY"
             class="w-32"
-            :aria-label="`Quantity of ${line.product.name}`"
+            :aria-label="t('bag.quantityNamed', { name: line.product.name })"
           />
           <UButton
             icon="i-lucide-trash-2"
             color="neutral"
             variant="ghost"
-            :aria-label="`Remove ${line.product.name}`"
+            :aria-label="t('bag.removeNamed', { name: line.product.name })"
             @click="cart.remove(line.product.productId)"
           />
         </li>
@@ -77,12 +78,12 @@ function placeOrder(): void {
       <div v-else class="space-y-3">
         <ErrorAlert v-if="orderError" :error="orderError" />
         <div class="flex flex-wrap items-end gap-3">
-          <UFormField label="Currency">
+          <UFormField :label="t('bag.currency')">
             <USelect v-model="currency" :items="CURRENCIES" class="w-28" />
           </UFormField>
-          <UButton :loading="isPlacing" :disabled="!canPlace" @click="placeOrder">Place order</UButton>
+          <UButton :loading="isPlacing" :disabled="!canPlace" @click="placeOrder">{{ t('bag.placeOrder') }}</UButton>
         </div>
-        <p class="text-sm text-muted">The total is calculated at today's prices when you place the order.</p>
+        <p class="text-sm text-muted">{{ t('bag.totalHint') }}</p>
       </div>
     </template>
   </section>

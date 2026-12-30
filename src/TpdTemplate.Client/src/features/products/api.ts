@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { request } from '@/shared/api/http'
 import { pagedSchema } from '@/shared/api/paging'
+import { t } from '@/shared/language/language'
 
 const productSchema = z.object({
   productId: z.number(),
@@ -16,7 +17,7 @@ export type Product = z.output<typeof productSchema>
 const categorySchema = z.object({ categoryId: z.number(), name: z.string(), description: z.string().nullable() })
 export type Category = z.output<typeof categorySchema>
 
-const QUANTITY_MESSAGE = 'Enter a whole number between -10000 and 10000, and not 0.'
+const QUANTITY_MESSAGE = { error: () => t('stock.unitsInvalid') }
 
 /** What the administrator types. Same limits as ProductStockAdjust.Validator. */
 export const adjustStockSchema = z.object({

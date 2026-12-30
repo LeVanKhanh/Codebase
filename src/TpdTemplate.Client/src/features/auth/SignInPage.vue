@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { defineAsyncComponent } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { shopText, t } from '@/shared/language/language'
 import { shop } from '@/shared/shop/shop'
+import LanguageSwitch from '@/shared/ui/LanguageSwitch.vue'
 import GoogleSignInButton from './GoogleSignInButton.vue'
 import { useSessionStore } from './session'
 import { wantedPage } from './wantedPage'
@@ -31,21 +33,24 @@ function completeSignIn(token: string) {
       <div class="relative h-40 overflow-hidden rounded-2xl bg-primary/20 sm:h-56 lg:order-last lg:h-auto">
         <img :src="shop.picture" alt="" class="absolute inset-0 size-full object-cover" />
       </div>
-      <UColorModeButton class="absolute top-4 right-4 z-10 rounded-full bg-default sm:top-6 sm:right-6" />
+      <div class="absolute top-4 right-4 z-10 flex rounded-full bg-default sm:top-6 sm:right-6">
+        <LanguageSwitch />
+        <UColorModeButton class="rounded-full" />
+      </div>
 
       <div class="flex flex-col gap-4 px-2 py-3 sm:gap-6 sm:px-6 sm:py-4">
         <p class="max-w-full self-start rounded-full border border-accented px-4 py-1.5 wrap-anywhere text-highlighted">{{ shop.name }}</p>
 
         <div class="m-auto w-full max-w-xs space-y-6 pb-4 lg:pb-14">
           <div class="space-y-2 text-center">
-            <h1 class="text-3xl font-semibold text-highlighted">Sign in</h1>
-            <p class="text-balance text-toned">{{ shop.welcomeText }}</p>
+            <h1 class="text-3xl font-semibold text-highlighted">{{ t('page.signIn') }}</h1>
+            <p class="text-balance text-toned">{{ shopText(shop.welcomeText) }}</p>
           </div>
 
           <GoogleSignInButton v-if="googleClientId" :client-id="googleClientId" @signed-in="completeSignIn" />
           <USeparator v-if="googleClientId && DevelopmentSignInForm" label="or" />
           <DevelopmentSignInForm v-if="DevelopmentSignInForm" @signed-in="completeSignIn" />
-          <p v-else-if="!googleClientId" class="text-center text-toned">No sign-in provider is configured yet.</p>
+          <p v-else-if="!googleClientId" class="text-center text-toned">{{ t('signIn.noProvider') }}</p>
         </div>
       </div>
     </div>

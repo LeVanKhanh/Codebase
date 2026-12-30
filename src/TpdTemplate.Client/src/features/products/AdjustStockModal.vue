@@ -2,6 +2,9 @@
 import type { Form, FormSubmitEvent } from '@nuxt/ui'
 import { reactive, ref, shallowRef, useTemplateRef } from 'vue'
 import { ApiError } from '@/shared/api/apiError'
+import { formatNumber } from '@/shared/format'
+import { t } from '@/shared/language/language'
+import { useFormLanguage } from '@/shared/language/useFormLanguage'
 import ErrorAlert from '@/shared/ui/ErrorAlert.vue'
 import { adjustStockSchema, type AdjustStock, type Product } from './api'
 import { useAdjustStock } from './queries'
@@ -15,6 +18,7 @@ const props = defineProps<{
 const emit = defineEmits<{ close: []; adjusted: [stockQuantity: number]; reloadStock: [] }>()
 
 const form = useTemplateRef<Form<typeof adjustStockSchema>>('form')
+useFormLanguage(form)
 const quantityInput = useTemplateRef('quantityInput')
 const state = reactive<Partial<AdjustStock>>({})
 const { mutateAsync } = useAdjustStock()
@@ -60,7 +64,7 @@ function close(): void {
 <template>
   <UModal
     open
-    title="Adjust stock"
+    :title="t('stock.title')"
     :description="`${product.name} (${product.sku})`"
     :close="{ disabled: isSending }"
     @update:open="close"
@@ -74,28 +78,28 @@ function close(): void {
           color="warning"
           variant="subtle"
           icon="i-lucide-triangle-alert"
-          title="The adjustment may have been saved"
-          description="The server did not confirm it. Check the stock below before you send it again."
+          :title="t('stock.unconfirmed')"
+          :description="t('stock.unconfirmedHelp')"
         />
 
         <p aria-live="polite">
           <template v-if="stock !== undefined">
-            In stock: <span class="font-medium text-highlighted">{{ stock }}</span>
+            {{ t('stock.current') }} <span class="font-medium text-highlighted">{{ formatNumber(stock) }}</span>
           </template>
-          <template v-else-if="loadingStock">Loading the stock…</template>
+          <template v-else-if="loadingStock">{{ t('stock.loading') }}</template>
           <template v-else>
-            The stock could not be loaded.
-            <UButton color="secondary" variant="link" class="p-0" @click="emit('reloadStock')">Load it again</UButton>
+            {{ t('stock.notLoaded') }}
+            <UButton color="secondary" variant="link" class="p-0" @click="emit('reloadStock')">{{ t('stock.loadAgain') }}</UButton>
           </template>
         </p>
 
-        <UFormField label="Units to add" name="quantity" help="Use a minus sign to take units away, for example -3." required>
+        <UFormField :label="t('stock.units')" name="quantity" :help="t('stock.unitsHelp')" required>
           <UInput ref="quantityInput" v-model="state.quantity" type="number" autofocus class="w-full" />
         </UFormField>
 
         <div class="flex justify-end">
           <!-- After an unconfirmed adjustment, nothing is sent before the stock is known again. -->
-          <UButton type="submit" :loading="isSending" :disabled="isUnconfirmed && stock === undefined">Adjust stock</UButton>
+          <UButton type="submit" :loading="isSending" :disabled="isUnconfirmed && stock === undefined">{{ t('stock.title') }}</UButton>
         </div>
       </UForm>
     </template>

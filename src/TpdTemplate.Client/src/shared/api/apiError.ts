@@ -16,11 +16,12 @@ export class ApiError extends Error {
     /** HTTP status, or 0 when no answer arrived. */
     readonly status: number,
     readonly title: string,
+    /** Why, in the English of the API. Empty when it gave no reason, or did not answer. */
     message: string,
     /** Stable code from the API. Branch on this, never on the message. */
     readonly code?: string,
     readonly fieldErrors: Readonly<Record<string, string[]>> = {},
-    /** The numbers behind a refusal: for a support ticket, not for the user. */
+    /** The numbers behind a refusal: for a support ticket, and for a text in another language. */
     readonly diagnostic?: unknown,
   ) {
     super(message)
@@ -30,7 +31,7 @@ export class ApiError extends Error {
     const parsed = errorBodySchema.safeParse(await response.json().catch(() => null))
     // A 401 has no body, and a proxy may answer with HTML.
     if (!parsed.success) {
-      return new ApiError(response.status, 'Request failed', `The server answered with status ${response.status}.`)
+      return new ApiError(response.status, 'Request failed', '')
     }
 
     const { title = 'Request failed', detail, errorCode, errors, diagnostic } = parsed.data
@@ -38,7 +39,7 @@ export class ApiError extends Error {
       response.status,
       title,
       // A 400 of ASP.NET Core's own model binding has errors and no detail.
-      detail || Object.values(errors ?? {}).flat().join(' ') || title,
+      detail || Object.values(errors ?? {}).flat().join(' '),
       errorCode ?? undefined,
       errors ?? {},
       diagnostic,
@@ -46,6 +47,6 @@ export class ApiError extends Error {
   }
 
   static network(): ApiError {
-    return new ApiError(0, 'No connection', 'The server could not be reached. Check your connection and try again.')
+    return new ApiError(0, 'No connection', '')
   }
 }

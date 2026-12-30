@@ -31,13 +31,13 @@ Conflict: the old and the new cannot both hold, so it is a question in [challeng
 
 | # | File under `TpdTemplate.Specs` | New or change | What and why | Rules added or superseded | State |
 |---|---|---|---|---|---|
-| 1 | `Features/Languages/site-language-specs.md` | new | the language of the site, from the first visit to a missing text | `LANG:BR1`–`BR15` | drafted |
-| 2 | `Features/Shop/shop-identity-specs.md` | change | languages offered, values per language; scenarios `HP_006`, `HP_007` new | `SHOP:BR1`, `BR2` | drafted |
-| 3 | `Features/Navigation/app-navigation-specs.md` | change | the switch at the top of the page; scenario `BR_002` changed | `NAV:BR6` | drafted |
-| 4 | `Features/Auth/sign-in-specs.md` | change | the switch on the sign-in page; scenarios `HP_003`, `HP_004` changed | `SIGNIN:BR7` | drafted |
-| 5 | `Features/README.md` | change | row 13, graph, layout exception | | drafted |
-| 6 | `product.md` | change | the shop owner also sets the languages; what stays English | | drafted |
-| 7 | `Support/glossary.md`, `Support/ticket-analysis-playbook.md` | change | "Main language"; messages quoted in another language | | drafted |
+| 1 | `Features/Languages/site-language-specs.md` | new | the language of the site, from the first visit to a missing text | `LANG:BR1`–`BR15` | approved |
+| 2 | `Features/Shop/shop-identity-specs.md` | change | languages offered, values per language; scenarios `HP_006`, `HP_007` new | `SHOP:BR1`, `BR2` | approved |
+| 3 | `Features/Navigation/app-navigation-specs.md` | change | the switch at the top of the page; scenario `BR_002` changed | `NAV:BR6` | approved |
+| 4 | `Features/Auth/sign-in-specs.md` | change | the switch on the sign-in page; scenarios `HP_003`, `HP_004` changed | `SIGNIN:BR7` | approved |
+| 5 | `Features/README.md` | change | row 13, graph, layout exception | | approved |
+| 6 | `product.md` | change | the shop owner also sets the languages; what stays English | | approved |
+| 7 | `Support/glossary.md`, `Support/ticket-analysis-playbook.md` | change | "Main language"; messages quoted in another language | | approved |
 
 **Collision:** none, no other feature is in progress.
 
@@ -51,4 +51,4 @@ State: `to do`, `drafted` or `approved`.
 - [x] Write or change each file above
 - [x] Update the Spec Map
 - [x] Challenge the drafts again, as the developer and as the tester
-- [ ] Approval, recorded in [README.md](../README.md)
+- [x] Approval, recorded in [README.md](../README.md)
