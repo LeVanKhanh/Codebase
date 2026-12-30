@@ -63,7 +63,7 @@ because the router and the schemas of the forms need texts outside a component.
 
 ## Result
 
-2026-12-30, on the working tree of `feature/languages`:
+2026-12-30, on `cfb279a`:
 
 - `vitest run`: 110 of 110 passed, none changed. `vue-tsc --build`: 0 errors. `eslint . --max-warnings 0`: 0 problems. `vite build`: succeeded.
 - Playwright in Edge, on a copy of the client with the same source: 42 of 42 passed, none changed.

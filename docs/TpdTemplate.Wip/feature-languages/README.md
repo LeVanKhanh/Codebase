@@ -36,7 +36,7 @@ language in the address of a page; the form for signing in during development; t
 | Part | Owner | State | Evidence |
 |---|---|---|---|
 | [Specs](specs/plan.md) | `manage-specs-agent` | done | `95461a4` |
-| [Development](development/plan.md) | `development-agent` | done, not committed | [Result](development/plan.md#result) |
+| [Development](development/plan.md) | `development-agent` | done | `cfb279a`, [Result](development/plan.md#result) |
 | [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | not started | |
 | Review | `code-review-agent` | not started | |
 
