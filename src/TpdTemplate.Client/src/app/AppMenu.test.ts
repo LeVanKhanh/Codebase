@@ -1,7 +1,7 @@
 import { DOMWrapper, flushPromises } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { createToken } from '@/features/auth/testing'
-import { menuOf, open, signOut, type Answer } from './testing'
+import { languageSwitches, menuOf, open, signOut, type Answer } from './testing'
 
 // The menu in the whole client. Sizes, places, colours, motion and the menu of a small screen are in e2e/menu.spec.ts: jsdom has no layout.
 
@@ -117,12 +117,14 @@ describe('the top of the page', () => {
   it.each([
     ['signed in', createToken()],
     ['not signed in', undefined],
-  ])('NAV_ANY_MNU_BR_002: has the name of the shop and the colour mode for somebody who is %s', async (_, token) => {
+  ])('NAV_ANY_MNU_BR_002: has the name of the shop, the language and the colour mode for somebody who is %s', async (_, token) => {
     const { app } = await open('/', { token })
     expect(app.get('header').text()).toContain('Coffee Shop')
     const switches = (part: string) => app.get(part).findAll('button').filter((button) => /^Switch to (light|dark) mode$/.test(button.attributes('aria-label') ?? ''))
     expect(switches('header')).toHaveLength(1)
     expect(switches('aside')).toHaveLength(0)
+    expect(languageSwitches(app.get('header'))).toHaveLength(1)
+    expect(languageSwitches(app.get('aside'))).toHaveLength(0)
     expect(menuOf(app).sidebar().text()).not.toContain('Coffee Shop')
   })
 })

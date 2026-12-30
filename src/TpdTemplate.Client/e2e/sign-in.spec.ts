@@ -51,7 +51,16 @@ test.describe('the sign-in page', () => {
         expect(picture.y + picture.height).toBeLessThanOrEqual(title.y)
         expect(picture.width).toBeGreaterThan(picture.height)
       }
-      // It is drawn over the picture, and must not disappear behind it.
+      // Both switches are together in the corner of the card, over the picture, and must not disappear behind it.
+      const languageBox = (await page.getByRole('button', { name: 'Change language' }).boundingBox())!
+      const modeBox = (await page.getByRole('button', { name: /^Switch to (light|dark) mode$/ }).boundingBox())!
+      expect(Math.abs(languageBox.y - modeBox.y)).toBeLessThanOrEqual(1)
+      expect(Math.abs(modeBox.x - (languageBox.x + languageBox.width))).toBeLessThanOrEqual(8)
+      expect(Math.abs(picture.x + picture.width - (modeBox.x + modeBox.width))).toBeLessThanOrEqual(40)
+      expect(Math.abs(modeBox.y - picture.y)).toBeLessThanOrEqual(40)
+      await page.getByRole('button', { name: 'Change language' }).click()
+      await expect(page.getByRole('menuitemcheckbox', { name: 'Tiếng Việt' })).toBeVisible()
+      await page.keyboard.press('Escape')
       const html = page.locator('html')
       const before = await html.getAttribute('class')
       await page.getByRole('button', { name: /^Switch to (light|dark) mode$/ }).click()
@@ -59,16 +68,25 @@ test.describe('the sign-in page', () => {
     })
   }
 
-  test('SIN_ANY_USR_HP_004: on a small phone the Google button is visible without scrolling', async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 667 })
-    await connectGoogle(page)
-    await page.goto('/sign-in')
-    const button = page.getByRole('button', { name: 'Sign in with Google' })
-    await expect(button).toBeInViewport({ ratio: 1 })
-    const picture = (await page.locator('main img').boundingBox())!
-    expect(picture.y + picture.height).toBeLessThanOrEqual((await button.boundingBox())!.y)
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
-  })
+  for (const { language, locale } of [
+    { language: 'English', locale: 'en-US' },
+    { language: 'Vietnamese', locale: 'vi-VN' },
+  ]) {
+    test.describe(`in ${language}`, () => {
+      test.use({ locale })
+      test(`SIN_ANY_USR_HP_004: on a small phone the Google button is visible without scrolling, in ${language}`, async ({ page }) => {
+        await page.setViewportSize({ width: 375, height: 667 })
+        await connectGoogle(page)
+        await page.goto('/sign-in')
+        await expect(page.locator('html')).toHaveAttribute('lang', locale.slice(0, 2))
+        const button = page.getByRole('button', { name: 'Sign in with Google' })
+        await expect(button).toBeInViewport({ ratio: 1 })
+        const picture = (await page.locator('main img').boundingBox())!
+        expect(picture.y + picture.height).toBeLessThanOrEqual((await button.boundingBox())!.y)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+      })
+    })
+  }
 
   test('SIGNIN:BR4: another tab asks for a sign-in of its own', async ({ page, context }) => {
     await page.goto('/orders')
