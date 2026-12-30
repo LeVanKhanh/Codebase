@@ -4,7 +4,6 @@ import { reactive, ref, shallowRef, useTemplateRef } from 'vue'
 import { ApiError } from '@/shared/api/apiError'
 import { formatNumber } from '@/shared/format'
 import { t } from '@/shared/language/language'
-import { useFormLanguage } from '@/shared/language/useFormLanguage'
 import ErrorAlert from '@/shared/ui/ErrorAlert.vue'
 import { adjustStockSchema, type AdjustStock, type Product } from './api'
 import { useAdjustStock } from './queries'
@@ -18,7 +17,6 @@ const props = defineProps<{
 const emit = defineEmits<{ close: []; adjusted: [stockQuantity: number]; reloadStock: [] }>()
 
 const form = useTemplateRef<Form<typeof adjustStockSchema>>('form')
-useFormLanguage(form)
 const quantityInput = useTemplateRef('quantityInput')
 const state = reactive<Partial<AdjustStock>>({})
 const { mutateAsync } = useAdjustStock()

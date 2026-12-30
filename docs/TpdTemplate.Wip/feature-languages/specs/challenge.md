@@ -31,6 +31,8 @@ Owner: `manage-specs-agent`. What was tried against the requirement, and what it
 | 21 | Numbers follow the language | The stock is shown as `1200` today, without a separator | it becomes `1,200`, in English too: `LANG:BR8` |
 | 22 | A refusal without a code stays English | Its heading, "Validation Failure", comes from the API as well | the heading is the site's own: `LANG:BR9` |
 | 23 | A user writes to support with a message in Vietnamese | Support looks for the English text | a line in the playbook |
+| 24 | Every code a page can receive is listed (review) | The stock changes while an order is being placed: `PRODUCT_STOCK_INSUFFICIENT`, without numbers | listed under Output of the languages spec, with a text that names no number: `LANG:BR9` |
+| 25 | The API gives no reason (review) | It refuses with an empty 403: "try again later" is wrong advice | a refusal is called a refusal: `LANG:BR11` |
 
 Checked: Nuxt UI, already installed, brings its own texts (close, next page, no data) in English and in Vietnamese. No library for translations is installed; choosing one belongs to the
 development plan.

@@ -2,7 +2,7 @@
 
 - **Outcome for the user:** a visitor uses the site in English or in Vietnamese
 - **From idea:** `coffee-shop-site.md`, part L1 · **Depends on:** none
-- **Branch:** `feature/languages` · **Specs approved:** `95461a4`, 2026-12-30, "Approved, write the code"
+- **Branch:** `feature/languages` · **Specs approved:** `3449546`, 2026-12-30, "Approved, but write it in English"; before that `95461a4`, "Approved, write the code"
 - **Started:** 2026-12-30 · **State:** in progress
 
 ## Request
@@ -35,10 +35,10 @@ language in the address of a page; the form for signing in during development; t
 
 | Part | Owner | State | Evidence |
 |---|---|---|---|
-| [Specs](specs/plan.md) | `manage-specs-agent` | done | `95461a4` |
+| [Specs](specs/plan.md) | `manage-specs-agent` | done | `95461a4`, `3449546` |
 | [Development](development/plan.md) | `development-agent` | done | `cfb279a`, [Result](development/plan.md#result) |
 | [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | in progress: M1, somebody reads the Vietnamese texts | 174 of 174 and 63 of 63 passed, `b7509e9`: [Result](testing/plan.md#result) |
-| Review | `code-review-agent` | not started | |
+| Review | `code-review-agent` | done | Approve on `8c8506e`, 2026-12-30: no blocker, 4 minor findings, all solved afterwards: [Result](testing/plan.md#after-the-review) |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.
 
@@ -57,4 +57,5 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 | 2026-12-30 | English is the main language; others can be added; the first is Vietnamese | requester |
 | 2026-12-30 | This feature goes before all other parts of the idea | requester: "Do the languages first" |
 | 2026-12-30 | Q1: the language of the browser, otherwise English. Q2: refusals are translated by their code, the rest stays English. Q3: the welcome text and the two words have a value per language, the name does not. Q4: the e-mail stays English for now | requester: "Agreed, write the specs" |
+| 2026-12-30 | The four findings of the review are solved. For that `LANG:BR11` also covers a refusal without a reason, with scenario `IN_005`, and `PRODUCT_STOCK_INSUFFICIENT` joins the codes of `BR9` | requester: "Solve all 4", and the text of the specs: "Approved, but write it in English" |
 | 2026-12-30 | The specs are approved, the main language set by the shop (finding 19) included | requester: "Approved, write the code" |

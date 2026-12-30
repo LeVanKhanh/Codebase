@@ -90,7 +90,9 @@ export const texts: Partial<Record<TextKey, string>> = {
   'error.noConnection': 'Mất kết nối',
   'error.noConnectionHelp': 'Không kết nối được với máy chủ. Hãy kiểm tra mạng rồi thử lại.',
   'error.noReasonHelp': 'Máy chủ chưa thực hiện được. Vui lòng thử lại sau.',
+  'error.refusedHelp': 'Máy chủ đã từ chối yêu cầu này và không nêu lý do.',
   'error.notAllowed': 'Không được phép',
+  'error.notAllowedHelp': 'Tài khoản của bạn không được phép làm việc này.',
   'error.notFound': 'Không tìm thấy',
   'error.changedMeanwhile': 'Dữ liệu vừa thay đổi',
   'error.notAvailable': 'Tạm thời chưa dùng được',
@@ -109,6 +111,8 @@ export const refusals: Partial<Record<RefusalCode, string>> = {
   ORDER_NOT_FOUND: 'Không tìm thấy đơn hàng, hoặc bạn không có quyền xem đơn này.',
   ORDER_STOCK_INSUFFICIENT: 'Không đủ hàng cho: {skus}.',
   PRODUCT_ADJUSTMENT_EXCEEDS_STOCK: 'Chỉ còn {stock} đơn vị {sku} trong kho.',
-  PRODUCT_NOT_FOUND: 'Sản phẩm này không còn nữa.',
+  // Of an order too: it does not say which product.
+  PRODUCT_NOT_FOUND: 'Có sản phẩm không còn nữa.',
+  PRODUCT_STOCK_INSUFFICIENT: 'Tồn kho vừa thay đổi. Vui lòng đặt hàng lại.',
   PRODUCT_STOCK_TOO_HIGH: 'Tồn kho của sản phẩm sẽ vượt quá mức cho phép.',
 }

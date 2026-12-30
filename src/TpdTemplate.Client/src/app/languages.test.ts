@@ -344,10 +344,10 @@ describe('dates, numbers and amounts', () => {
   })
 })
 
-describe('messages in Vietnamese', () => {
+describe('messages', () => {
   /** An administrator asks for this adjustment of the stock. */
-  async function adjustStock(quantity: number, answer?: Answer) {
-    browserPrefers('vi')
+  async function adjustStock(quantity: number, answer?: Answer, language = 'vi') {
+    browserPrefers(language)
     const { app, fetch } = await open('/products', { token: createToken(), api: { ...(answer && { '/stock-adjustments': answer }), ...shopWithData } })
     const dialog = () => document.querySelector('[role="dialog"]')!
     await vi.waitFor(() => expect(app.findAll('tbody button')).toHaveLength(2))
@@ -425,6 +425,18 @@ describe('messages in Vietnamese', () => {
     expect(alert).toContain(detail)
     expect(isVietnamese(alert.replace(detail, ''))).toBe(true)
     expect(alert).not.toContain('Validation Failure')
+  })
+
+  it.each([
+    ['en', /not allowed/i, /again|later/i],
+    ['vi', /không được phép/i, /thử lại|lát nữa/i],
+  ])('LNG_ANY_SIT_IN_005: in "%s", somebody who is no administrator any more is told so, and not to try again', async (language, notAllowed, advice) => {
+    const { dialog } = await adjustStock(5, () => new Response(null, { status: 403 }), language)
+    await vi.waitFor(() => expect(dialog().querySelector('[role="alert"]')).not.toBeNull())
+    const alert = dialog().querySelector('[role="alert"]')!.textContent!
+    expect(alert).toMatch(notAllowed)
+    expect(alert).not.toMatch(advice)
+    expect(isVietnamese(alert)).toBe(language === 'vi')
   })
 
   // The client asks three times before it gives up, which takes 3 seconds.

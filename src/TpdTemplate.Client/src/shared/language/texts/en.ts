@@ -90,7 +90,9 @@ export const texts = {
   'error.noConnection': 'No connection',
   'error.noConnectionHelp': 'The server could not be reached. Check your connection and try again.',
   'error.noReasonHelp': 'The server could not do this. Please try again later.',
+  'error.refusedHelp': 'The server refused this and gave no reason.',
   'error.notAllowed': 'Not allowed',
+  'error.notAllowedHelp': 'Your account is not allowed to do this.',
   'error.notFound': 'Not found',
   'error.changedMeanwhile': 'Changed in the meantime',
   'error.notAvailable': 'Not available right now',
@@ -115,4 +117,5 @@ export type RefusalCode =
   | 'ORDER_STOCK_INSUFFICIENT'
   | 'PRODUCT_ADJUSTMENT_EXCEEDS_STOCK'
   | 'PRODUCT_NOT_FOUND'
+  | 'PRODUCT_STOCK_INSUFFICIENT'
   | 'PRODUCT_STOCK_TOO_HIGH'

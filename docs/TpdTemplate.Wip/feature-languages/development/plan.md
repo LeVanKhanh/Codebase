@@ -18,7 +18,7 @@ because the router and the schemas of the forms need texts outside a component.
 | `LANG:BR5`, `LANG:BR6` | `firstLanguage`, `chooseLanguage` in `shared/language/language.ts` | | done |
 | `LANG:BR7` | `t` and `shopText` in `shared/language/language.ts` | | done |
 | `LANG:BR8` | `shared/format.ts` | | done |
-| `LANG:BR9` | `refusalText` in `shared/language/language.ts`, `shared/ui/ErrorAlert.vue`, `refusals` in `shared/language/texts/vi.ts` | the 12 codes of the spec, as the type `RefusalCode` | done |
+| `LANG:BR9` | `refusalText` in `shared/language/language.ts`, `shared/ui/ErrorAlert.vue`, `refusals` in `shared/language/texts/vi.ts` | the 13 codes of the spec, as the type `RefusalCode` | done |
 | `LANG:BR10` | `features/customers/api.ts`, `features/products/api.ts` | | done |
 | `LANG:BR11` | `shared/api/apiError.ts` (an empty message means: no reason given), `shared/ui/ErrorAlert.vue` | | done |
 | `LANG:BR12` | `app/App.vue` | | done |
@@ -46,7 +46,7 @@ because the router and the schemas of the forms need texts outside a component.
   > - No text directly in a component: add it to `shared/language/texts/en.ts` and to each other language, and show it with `t('…')`. Never keep the result of `t` in a constant: use it in the
   >   template or in a `computed`.
   > - A page that can receive another error code adds it to `RefusalCode`, with its text in each other language.
-  > - A form calls `useFormLanguage`, so that messages already on its fields change with the language.
+  > - A form on a page calls `useFormLanguage`, so that messages already on its fields change with the language.
   > - Write numbers, amounts and dates with `shared/format.ts`.
 
 ## Contract for the tests
@@ -55,10 +55,10 @@ because the router and the schemas of the forms need texts outside a component.
   `refusalText(code, values)`. The language is shared by the whole module: a test that changes it sets it back.
 - Mounting `App.vue` starts a visit: it reads `localStorage['tpdtemplate.language']`, then `navigator.languages`, then the first of `shop.languages`. jsdom's browser is `en-US`.
 - `shop.languages`, `shop.welcomeText`, `shop.productsName` and `shop.bagName` can be changed in a test. A plain text counts for all languages.
-- The switch: a button "Change language" / "Đổi ngôn ngữ", with items of role `menuitemcheckbox` "English" and "Tiếng Việt". It reads the offered languages when it is mounted.
+- The switch: a button "Change language", in Vietnamese `language.change` of `vi.ts`, with items of role `menuitemcheckbox` "English" and "Tiếng Việt". It reads the offered languages when it is mounted.
 - `ApiError.message` is empty when the API gave no reason. `ErrorAlert` then writes the text.
-- Headings of a refusal: 403 "Not allowed", 404 "Not found", 409 "Changed in the meantime", other 4xx "Not possible", 5xx with a reason "Not available right now"; no reason "Something went
-  wrong"; no answer "No connection".
+- Headings of a refusal, with a reason or without: 403 "Not allowed", 404 "Not found", 409 "Changed in the meantime", other 4xx "Not possible". 5xx with a reason "Not available right now",
+  without "Something went wrong"; no answer "No connection".
 - In English the text of a refusal is the one of the API, unchanged. In Vietnamese a refusal whose text needs a value that the API did not give shows the API's text.
 
 ## Result

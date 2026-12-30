@@ -18,7 +18,7 @@ After changing a colour, check that text is still easy to read, in both modes: a
 
 ## Another language
 
-The site is in English (`en`) and Vietnamese (`vi`). To add one, for example French:
+The site is in English (`en`) and Vietnamese (`vi`). A language has its short code: `fr`, not `fr-CA`. To add one, for example French:
 
 1. Copy `../language/texts/vi.ts` to `fr.ts` and translate it. What is in curly brackets, such as `{name}`, stays. A text that you leave out is shown in English.
 2. Add a line for `fr` in `../language/texts/index.ts`.

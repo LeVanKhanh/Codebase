@@ -16,8 +16,11 @@ const content = computed(() => {
   // Anything else is a bug: its message is for the console, not for the user.
   if (!(error instanceof ApiError)) return { title: t('error.unexpected'), description: t('error.unexpectedHelp') }
   if (error.status === 0) return { title: t('error.noConnection'), description: t('error.noConnectionHelp') }
-  if (!error.message) return { title: t('error.unexpected'), description: t('error.noReasonHelp') }
-  return { title: headingOf(error.status), description: refusalText(error.code, valuesOf(error)) ?? error.message }
+  if (error.message) return { title: headingOf(error.status), description: refusalText(error.code, valuesOf(error)) ?? error.message }
+  // A refusal without a reason stays one: only a failure of the server may be over later.
+  if (error.status === 403) return { title: headingOf(403), description: t('error.notAllowedHelp') }
+  if (error.status < 500) return { title: headingOf(error.status), description: t('error.refusedHelp') }
+  return { title: t('error.unexpected'), description: t('error.noReasonHelp') }
 })
 const actions = computed(() =>
   props.onRetry ? [{ label: t('error.tryAgain'), color: 'error' as const, variant: 'outline' as const, onClick: props.onRetry }] : [],
