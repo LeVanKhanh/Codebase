@@ -131,7 +131,7 @@ test.describe('the colours of the shop', () => {
 
     await signIn(page)
     await menu.getByRole('link', { name: 'Menu' }).click()
-    await expect(page.getByRole('button', { name: 'Add Domain-Driven Design' })).toHaveCSS('color', blue)
+    await expect(page.getByRole('button', { name: 'Add Brownie' })).toHaveCSS('background-color', blue)
     await expect(menu.getByRole('link', { name: 'Menu' })).toHaveCSS('color', blue)
     expect(await inWood()).toEqual([])
 
@@ -200,14 +200,15 @@ test.describe('the colours of the shop', () => {
       await expectReadable('AM', 'Alice Martin', 'Administrator', 'My account', 'My orders')
 
       await page.getByRole('link', { name: 'Menu' }).click()
-      const add = page.getByRole('button', { name: 'Add Domain-Driven Design' })
+      const add = page.getByRole('button', { name: 'Add Brownie' })
       await expect(add).toBeVisible()
-      await expectReadable('Menu', 'Domain-Driven Design', 'Add')
+      await expect(page.getByText('In stock: 50').first()).toBeVisible()
+      await expectReadable('Menu', 'All', 'Matcha', 'Brownie', 'Sô cô la đen, bơ', '₫38,000', 'CK-BROWN')
       await add.click()
 
       await page.getByRole('link', { name: /^My bag/ }).click()
       await expect(page.getByRole('button', { name: /Register|Place order/ })).toBeVisible()
-      await expectReadable('My bag', '1', 'Domain-Driven Design')
+      await expectReadable('My bag', '1', 'Brownie')
 
       await page.getByRole('link', { name: 'My orders' }).click()
       await expect(page.getByRole('link', { name: 'ORD-2026-000001' })).toBeVisible()

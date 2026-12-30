@@ -9,8 +9,8 @@ const admin: Answer = () => Response.json({ isAdmin: true })
 const SIDEBAR_KEY = 'tpdtemplate.sidebar-narrow'
 
 const drinks = [
-  { productId: 1, sku: 'CAP', name: 'Cappuccino', stockQuantity: 20, price: 4, currency: 'EUR' },
-  { productId: 2, sku: 'MOC', name: 'Mocha', stockQuantity: 20, price: 5, currency: 'EUR' },
+  { productId: 1, sku: 'CAP', name: 'Cappuccino', description: null, picture: null, canBeOrdered: true, stockQuantity: null, price: 4, currency: 'EUR' },
+  { productId: 2, sku: 'MOC', name: 'Mocha', description: null, picture: null, canBeOrdered: true, stockQuantity: null, price: 5, currency: 'EUR' },
 ]
 const order = {
   orderId: 7,

@@ -33,7 +33,7 @@ const createRoutes = (): RouteRecordRaw[] => [
     path: '/products',
     name: 'products',
     component: () => import('@/features/products/ProductsPage.vue'),
-    meta: { title: () => shopText(shop.productsName) },
+    meta: { title: () => shopText(shop.productsName), allowAnonymous: true },
   },
   {
     path: '/cart',

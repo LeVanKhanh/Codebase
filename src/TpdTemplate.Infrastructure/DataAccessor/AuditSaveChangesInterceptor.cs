@@ -57,7 +57,7 @@ internal sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser, IDat
     private EntityChangeHistory? Describe(EntityEntry entry, BaseEntity entity, DateTime now)
     {
         var changes = entry.Properties
-            .Where(p => p.IsModified && !s_ignored.Contains(p.Metadata.Name) && !Equals(p.OriginalValue, p.CurrentValue))
+            .Where(p => p.IsModified && !IsIgnored(p) && !Equals(p.OriginalValue, p.CurrentValue))
             .Select(p => new { field = LabelOf(p), oldValue = Text(p.OriginalValue), newValue = Text(p.CurrentValue) })
             .ToList();
         if (changes.Count == 0) return null;
@@ -71,6 +71,9 @@ internal sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser, IDat
             ChangedDate = now
         };
     }
+
+    private static bool IsIgnored(PropertyEntry property) =>
+        s_ignored.Contains(property.Metadata.Name) || property.Metadata.PropertyInfo?.GetCustomAttribute<HistoryIgnoredAttribute>() is not null;
 
     private static string LabelOf(PropertyEntry property) =>
         property.Metadata.PropertyInfo?.GetCustomAttribute<HistoryReadableAttribute>()?.Label ?? property.Metadata.Name;

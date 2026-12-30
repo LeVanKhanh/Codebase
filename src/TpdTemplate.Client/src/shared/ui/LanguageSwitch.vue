@@ -17,6 +17,6 @@ const items = computed<DropdownMenuItem[]>(() =>
 
 <template>
   <UDropdownMenu v-if="offered.length > 1" :items="items" :content="{ align: 'end' }">
-    <UButton icon="i-lucide-languages" color="neutral" variant="ghost" :aria-label="t('language.change')" />
+    <UButton icon="i-lucide-languages" color="neutral" variant="ghost" class="size-11 justify-center" :aria-label="t('language.change')" />
   </UDropdownMenu>
 </template>

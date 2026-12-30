@@ -289,14 +289,14 @@ test.describe('the bag', () => {
     const bag = menu(page).getByRole('link', { name: 'My bag' })
     const add = (product: string) => page.getByRole('button', { name: `Add ${product}` }).click()
     await menu(page).getByRole('link', { name: 'Menu' }).click()
-    await add('Mechanical keyboard')
-    await add('Domain-Driven Design')
-    await add('Domain-Driven Design')
+    await add('Croissant bơ')
+    await add('Brownie')
+    await add('Brownie')
     await expect(bag).toHaveText(/^My bag\s*3$/)
 
     // Only the real field shows what it leaves behind when somebody empties it.
     await bag.click()
-    const quantity = page.getByLabel('Quantity of Mechanical keyboard')
+    const quantity = page.getByLabel('Quantity of Croissant bơ')
     await quantity.fill('')
     await quantity.press('Tab')
     await expect(quantity).not.toBeFocused()
@@ -311,7 +311,7 @@ test.describe('the bag', () => {
     await sidebarButton(page).click()
 
     await menu(page).getByRole('link', { name: 'Menu' }).click()
-    await add('Mechanical keyboard')
+    await add('Croissant bơ')
     await expect(bag).toHaveText(/^My bag\s*3$/)
     await bag.click()
     await expect(quantity).toHaveValue('1')
@@ -321,11 +321,11 @@ test.describe('the bag', () => {
     await signInAt(page)
     const bag = menu(page).getByRole('link', { name: 'My bag' })
     await menu(page).getByRole('link', { name: 'Menu' }).click()
-    await page.getByRole('button', { name: 'Add Mechanical keyboard' }).click()
+    await page.getByRole('button', { name: 'Add Croissant bơ' }).click()
     await expect(bag).toHaveText(/^My bag\s*1$/)
 
     await bag.click()
-    const quantity = page.getByLabel('Quantity of Mechanical keyboard')
+    const quantity = page.getByLabel('Quantity of Croissant bơ')
     await quantity.fill('')
     await quantity.press('Tab')
     await expect(quantity).not.toBeFocused()
@@ -455,7 +455,7 @@ test.describe('the end of a sign-in', () => {
   test('nothing of one user is shown to the next one', async ({ page }) => {
     const run = Date.now()
     const item = (name: string) => menu(page).getByRole('link', { name })
-    const add = page.getByRole('button', { name: 'Add Mechanical keyboard' })
+    const add = page.getByRole('button', { name: 'Add Croissant bơ' })
     const sidebar = page.getByRole('complementary')
 
     // Alice is an administrator, has an order, and has something in her bag again.

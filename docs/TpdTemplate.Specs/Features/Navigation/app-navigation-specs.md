@@ -51,7 +51,7 @@ The texts quoted here are the English ones (`LANG:BR2`).
 - **Menu and top of the page:** `src/TpdTemplate.Client/src/app/App.vue` · `src/TpdTemplate.Client/src/app/AppMenu.vue` · `src/TpdTemplate.Client/src/app/AppMenuUser.vue`
 - **Home:** `src/TpdTemplate.Client/src/app/HomePage.vue`
 - **Pages and who may open them:** `src/TpdTemplate.Client/src/app/router.ts`
-- **Name and sign-out:** `src/TpdTemplate.Client/src/features/auth/session.ts` · `src/TpdTemplate.Client/src/main.ts`
+- **Name and sign-out:** `src/TpdTemplate.Client/src/features/auth/session.ts` · `src/TpdTemplate.Client/src/app/userChange.ts`
 - **Administrator:** `src/TpdTemplate.Client/src/features/users/queries.ts`
 - **Units in the bag:** `src/TpdTemplate.Client/src/features/cart/cart.ts`
 - **Colours and words:** `src/TpdTemplate.Client/src/shared/shop/`

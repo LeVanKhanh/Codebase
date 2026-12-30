@@ -20,6 +20,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     {
         modelBuilder.HasDefaultSchema(Schema);
         modelBuilder.ApplyConfigurationsFromAssembly(GetType().Assembly);
+
+        // Compared character by character: under a language collation "c" is not always found in "ch". Only SQL Server knows this name.
+        if (Database.IsSqlServer())
+            modelBuilder.Entity<Product>().Property(p => p.SearchText).UseCollation("Latin1_General_100_BIN2");
     }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)

@@ -5,14 +5,15 @@ import { adjustStock, getCategories, getProducts, type ProductFilters } from './
 /** Every key starts with its feature: invalidating ['products'] refreshes all product data. */
 export const productKeys = {
   all: ['products'] as const,
-  list: (filters: Ref<ProductFilters>) => [...productKeys.all, 'list', filters] as const,
+  // What the API tells about a product depends on who asks.
+  list: (filters: Ref<ProductFilters>, isSignedIn: Ref<boolean>) => [...productKeys.all, 'list', filters, { isSignedIn }] as const,
 }
 
-export const useProducts = (filters: Ref<ProductFilters>) =>
+export const useProducts = (filters: Ref<ProductFilters>, isSignedIn: Ref<boolean>) =>
   useQuery({
-    queryKey: productKeys.list(filters),
+    queryKey: productKeys.list(filters, isSignedIn),
     queryFn: ({ signal }) => getProducts(filters.value, signal),
-    // Keeps the table on screen while the next page loads.
+    // Keeps the page numbers on screen while the next page loads.
     placeholderData: keepPreviousData,
   })
 

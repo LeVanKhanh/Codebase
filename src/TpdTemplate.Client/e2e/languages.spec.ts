@@ -11,13 +11,25 @@ const orders = ['Pending', 'Confirmed', 'Cancelled'].map((status, index) => ({
   total: 1234.5,
   currency: 'EUR',
 }))
-const product = { productId: 1, sku: 'CAPPU', name: 'Cappuccino', stockQuantity: 1200, price: 1234.5, currency: 'EUR' }
+const product = {
+  productId: 1,
+  sku: 'CAPPU',
+  name: 'Cappuccino',
+  description: 'Espresso, bọt sữa nóng',
+  picture: 'cappuccino.webp',
+  canBeOrdered: true,
+  stockQuantity: 1200,
+  price: 1234.5,
+  currency: 'EUR',
+}
+const withoutPrice = { ...product, productId: 2, sku: 'MOCHA', name: 'Mocha', picture: null, canBeOrdered: false, currency: null }
+const soldOut = { ...product, productId: 3, sku: 'LATTE', name: 'Latte', canBeOrdered: false, stockQuantity: 0 }
 const list = (items: object[]) => ({ currentPage: 1, totalItems: items.length, totalPages: 1, items })
 
 /** Data with long numbers, the same in each run. Signing in and "who am I" are those of the API. */
 async function fakeData(page: Page, isCustomer: boolean): Promise<void> {
   const answers: [RegExp, object, number?][] = [
-    [/^\/api\/v1\/products$/, list([product, { ...product, productId: 2, sku: 'MOCHA', name: 'Mocha', stockQuantity: 0, currency: null }])],
+    [/^\/api\/v1\/products$/, list([product, withoutPrice, soldOut])],
     [/^\/api\/v1\/categories$/, [{ categoryId: 1, name: 'Coffee', description: null }]],
     [/^\/api\/v1\/orders$/, list(orders)],
     [/^\/api\/v1\/orders\/1$/, { ...orders[0], lines: [{ productId: 1, productName: 'Cappuccino', quantity: 1200, unitPrice: 1234.5 }] }],
@@ -54,9 +66,9 @@ for (const { language, locale, names } of [
     async function openBag(page: Page, isCustomer: boolean): Promise<void> {
       await openPage(page, '/products', { isCustomer })
       await page.getByRole('button', { name: names.add }).click()
-      // The confirmation lies over the page until it is closed, or disappears by itself.
+      // The confirmation lies over the page until it is closed. With the keyboard: a click waits until it stands still, and by then it may be gone.
       const confirmation = page.locator('[data-slot="viewport"] li')
-      await confirmation.getByRole('button').click()
+      await confirmation.getByRole('button').press('Enter')
       await expect(confirmation).toHaveCount(0)
       await page.getByRole('button', { name: names.menu }).click()
       await page.getByRole('dialog').locator('a[href="/cart"]').click()
@@ -71,7 +83,7 @@ for (const { language, locale, names } of [
 
     for (const { name, url, sign } of [
       { name: 'Home', url: '/', sign: 'h1' },
-      { name: 'the list of products', url: '/products', sign: 'td:has-text("Mocha")' },
+      { name: 'the list of products', url: '/products', sign: 'article:has-text("Mocha")' },
       { name: 'the bag, empty', url: '/cart', sign: 'main a' },
       { name: 'the orders', url: '/orders', sign: 'td:has-text("ORD-2026-000003")' },
       { name: 'an order', url: '/orders/1', sign: 'main li' },

@@ -2,7 +2,7 @@
 
 - **Outcome for the user:** everybody chooses from a menu with pictures, priced in the money of the shop
 - **From idea:** `coffee-shop-site.md` (B1, B10, and the picture and description of B3) · **Depends on:** none
-- **Branch:** `feature/menu-cards` · **Specs approved:** not yet
+- **Branch:** `feature/menu-cards` · **Specs approved:** `c3c528b`, 2026-12-30: "Approved, start coding"
 - **Started:** 2026-12-30 · **State:** in progress
 
 ## Request
@@ -24,18 +24,18 @@ size and ice. The page is not stored here; what counts is written below and in [
 
 Confirmed by the requester on 2026-12-30, together with the specs: "Approved, start coding".
 
-- [ ] Everybody can open the menu without signing in. The exact stock and the SKU are shown to an administrator only.
-- [ ] Each product is a card with a picture, its name, its description and its price. Without a picture there is a drawing in the colours of the shop.
-- [ ] There are two columns on a phone, three on a wider screen and four on a very wide one. On a phone of 375 pixels nothing is cut off.
-- [ ] The categories are a row of buttons, with "All" first. Category and search work together, and a reload keeps both.
-- [ ] The search finds "Cà phê sữa đá" with "ca phe sua da".
-- [ ] The + button and the chosen category have the wood colour of the page, the prices the garden green, in light and in dark mode.
-- [ ] + puts one unit in the bag. What a visitor put there is still there after they sign in.
-- [ ] What is sold out, or has no price yet, says so and cannot be added.
-- [ ] An administrator still adjusts the stock from this page.
-- [ ] The currencies of the shop are set in one place, next to its name. The sample sells in VND only, and its bag no longer offers EUR, USD and GBP.
-- [ ] A new development database has the nine products of the design, with their pictures and prices in VND.
-- [ ] Vietnamese headings are whole: "muối" does not fall apart. The site loads no font from another company.
+- [x] Everybody can open the menu without signing in. The exact stock and the SKU are shown to an administrator only.
+- [x] Each product is a card with a picture, its name, its description and its price. Without a picture there is a drawing in the colours of the shop.
+- [x] There are two columns on a phone, three on a wider screen and four on a very wide one. On a phone of 375 pixels nothing is cut off.
+- [x] The categories are a row of buttons, with "All" first. Category and search work together, and a reload keeps both.
+- [x] The search finds "Cà phê sữa đá" with "ca phe sua da".
+- [x] The + button and the chosen category have the wood colour of the page, the prices the garden green, in light and in dark mode.
+- [x] + puts one unit in the bag. What a visitor put there is still there after they sign in.
+- [x] What is sold out, or has no price yet, says so and cannot be added.
+- [x] An administrator still adjusts the stock from this page.
+- [x] The currencies of the shop are set in one place, next to its name. The sample sells in VND only, and its bag no longer offers EUR, USD and GBP.
+- [x] A new development database has the nine products of the design, with their pictures and prices in VND.
+- [x] Vietnamese headings are whole: "muối" does not fall apart. The site loads no font from another company.
 
 **Out of scope:** favourites; size, ice and other options; the label "Best seller"; an icon for each category; a page or dialog for one product; a screen to edit
 products and upload pictures (B2, B3); a bag that opens without signing in; the look of Home and of the other pages.
@@ -45,8 +45,8 @@ products and upload pictures (B2, B3); a bag that opens without signing in; the 
 | Part | Owner | State | Evidence |
 |---|---|---|---|
 | [Specs](specs/plan.md) | `manage-specs-agent` | done | approved, 2026-12-30 |
-| [Development](development/plan.md) | `development-agent` | not started | |
-| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | not started | |
+| [Development](development/plan.md) | `development-agent` | done | build and lint without a problem, 2026-12-30 |
+| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | 27 scenarios passed, 2026-12-30; one open point |
 | Review | `code-review-agent` | not started | |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.

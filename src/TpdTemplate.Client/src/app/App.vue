@@ -81,10 +81,10 @@ const prefersLessMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
               />
             </template>
           </USlideover>
-          <RouterLink to="/" class="min-w-0 truncate font-serif text-xl font-bold text-primary">{{ shop.name }}</RouterLink>
+          <RouterLink to="/" class="min-w-0 truncate font-heading text-xl font-bold text-primary">{{ shop.name }}</RouterLink>
           <div class="ml-auto flex shrink-0">
             <LanguageSwitch />
-            <UColorModeButton />
+            <UColorModeButton class="size-11 justify-center" />
           </div>
         </header>
         <UMain>

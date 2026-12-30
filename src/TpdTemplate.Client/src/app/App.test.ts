@@ -43,7 +43,7 @@ describe('signing in', () => {
   it('SIN_ANY_USR_HP_003: has no app menu, but can change the language, and switch between light and dark', async () => {
     const { app, signInWithGoogle } = await open('/orders')
     expect(app.text()).toContain('Coffee Shop')
-    expect(app.text()).toContain('Sign in to see the menu and place your order.')
+    expect(app.text()).toContain('Sign in to place your order and follow it.')
     expect(app.find('nav').exists()).toBe(false)
     expect(app.find('aside').exists()).toBe(false)
     expect(app.find('header').exists()).toBe(false)
@@ -75,13 +75,13 @@ describe('the identity of the shop', () => {
     Object.assign(shop, { welcomeText: 'Good to see you.', picture: '/garden.jpg' })
     const { app } = await open('/sign-in')
     expect(app.text()).toContain('Good to see you.')
-    expect(app.text()).not.toContain('Sign in to see the menu')
+    expect(app.text()).not.toContain('Sign in to place your order')
     expect(app.findAll('img').map((image) => image.attributes('src'))).toEqual(['/garden.jpg'])
   })
 
   it('SHP_ANY_SIT_HP_004: uses its own words for the list of products and the bag', async () => {
     Object.assign(shop, { productsName: 'Our books', bagName: 'My basket' })
-    const novel = { productId: 1, sku: 'N', name: 'Novel', stockQuantity: 5, price: 10, currency: 'EUR' }
+    const novel = { productId: 1, sku: 'N', name: 'Novel', description: null, picture: null, canBeOrdered: true, stockQuantity: null, price: 10, currency: 'EUR' }
     const { app, title } = await open('/products', {
       token: createToken(),
       api: {

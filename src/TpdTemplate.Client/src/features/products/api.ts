@@ -7,7 +7,13 @@ const productSchema = z.object({
   productId: z.number(),
   sku: z.string(),
   name: z.string(),
-  stockQuantity: z.number(),
+  description: z.string().nullable(),
+  /** The name of a file in shared/shop/products. */
+  picture: z.string().nullable(),
+  /** In stock, and with a price in force today. */
+  canBeOrdered: z.boolean(),
+  /** Null unless an administrator asks. */
+  stockQuantity: z.number().nullable(),
   price: z.number(),
   /** Null when no price is in force today: the product cannot be sold yet. */
   currency: z.string().nullable(),
@@ -35,7 +41,7 @@ export interface ProductFilters {
   page: number
 }
 
-export const PRODUCTS_PER_PAGE = 10
+export const PRODUCTS_PER_PAGE = 12
 
 export const getProducts = (filters: ProductFilters, signal?: AbortSignal) =>
   request(pagedSchema(productSchema), '/api/v1/products', {

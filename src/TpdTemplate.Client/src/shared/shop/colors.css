@@ -33,11 +33,13 @@
 /* Everything that lies on the page follows its background. The standard greys are too pale for it. */
 :root {
   --ui-bg: var(--shop-background);
+  --shop-card: color-mix(in oklab, var(--shop-background) 30%, white);
   --ui-text-muted: var(--ui-color-neutral-600);
   --ui-text-dimmed: var(--ui-color-neutral-600);
 }
 .dark {
   --ui-bg: var(--shop-background);
+  --shop-card: color-mix(in oklab, var(--shop-background) 93%, white);
   --ui-text-muted: var(--ui-color-neutral-400);
   --ui-text-dimmed: var(--ui-color-neutral-400);
 }

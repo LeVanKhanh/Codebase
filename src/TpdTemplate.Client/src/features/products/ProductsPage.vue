@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { useToast } from '@nuxt/ui/composables'
 import { watchDebounced } from '@vueuse/core'
-import { computed, ref, watch } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useSessionStore } from '@/features/auth/session'
 import { useCartStore } from '@/features/cart/cart'
 import { useCurrentUser } from '@/features/users/queries'
 import { formatNumber } from '@/shared/format'
@@ -10,29 +11,39 @@ import { shopText, t } from '@/shared/language/language'
 import { shop } from '@/shared/shop/shop'
 import ErrorAlert from '@/shared/ui/ErrorAlert.vue'
 import AdjustStockModal from './AdjustStockModal.vue'
+import CategoryButtons from './CategoryButtons.vue'
 import { PRODUCTS_PER_PAGE, type Product, type ProductFilters } from './api'
 import { parseFilters } from './filters'
-import ProductTable from './ProductTable.vue'
+import ProductList from './ProductList.vue'
 import { useCategories, useProducts } from './queries'
-
-const ALL_CATEGORIES = 0
 
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
 const cart = useCartStore()
+const session = useSessionStore()
 
 // The URL owns the filters, so a filtered list can be shared, reloaded and reached with the Back button.
 const filters = computed(() => parseFilters(route.query))
-const { data, error, isFetching, fetchStatus, refetch } = useProducts(filters)
+const isSignedIn = computed(() => session.token !== '')
+const { data, error, isPending, isPlaceholderData, fetchStatus, refetch } = useProducts(filters, isSignedIn)
 const { data: categories } = useCategories()
-const { data: currentUser } = useCurrentUser()
+const { data: currentUser } = useCurrentUser(isSignedIn)
+// Once the sign-in has ended, the last answer about the user may still be there.
+const isAdmin = computed(() => isSignedIn.value && currentUser.value?.isAdmin === true)
 
 function applyFilters(change: Partial<ProductFilters>): void {
   // Any other change starts again from the first page.
   const { page, ...rest } = { ...filters.value, page: 1, ...change }
-  void router.replace({ query: { ...rest, search: rest.search || undefined, page: page > 1 ? page : undefined } })
+  const query = { ...rest, search: rest.search || undefined, page: page > 1 ? page : undefined }
+  // The Back button undoes a choice, not each pause while typing.
+  void router.push({ query, replace: 'search' in change })
 }
+
+const category = computed({
+  get: () => filters.value.categoryId,
+  set: (categoryId) => applyFilters({ categoryId }),
+})
 
 const search = ref(filters.value.search ?? '')
 watchDebounced(
@@ -44,10 +55,13 @@ watchDebounced(
 )
 watch(() => filters.value.search, (value) => (search.value = value ?? ''))
 
-const categoryItems = computed(() => [
-  { label: t('products.allCategories'), value: ALL_CATEGORIES },
-  ...(categories.value ?? []).map((category) => ({ label: category.name, value: category.categoryId })),
-])
+// The page numbers are below the list: without this, the next page would be seen from its end.
+const list = useTemplateRef('list')
+watch(
+  () => filters.value.page,
+  () => list.value?.scrollIntoView({ block: 'start' }),
+  { flush: 'post' },
+)
 
 function addToCart(product: Product): void {
   cart.add(product)
@@ -60,7 +74,7 @@ const isStockLoading = computed(() => fetchStatus.value !== 'idle')
 const currentStock = computed(() =>
   isStockLoading.value || error.value
     ? undefined
-    : data.value?.items.find((product) => product.productId === adjusting.value?.productId)?.stockQuantity,
+    : (data.value?.items.find((product) => product.productId === adjusting.value?.productId)?.stockQuantity ?? undefined),
 )
 
 function onAdjusted(product: Product, stockQuantity: number): void {
@@ -70,36 +84,47 @@ function onAdjusted(product: Product, stockQuantity: number): void {
 </script>
 
 <template>
-  <section class="space-y-4">
-    <h1 class="text-2xl font-semibold text-highlighted">{{ shopText(shop.productsName) }}</h1>
-
-    <div class="flex flex-wrap gap-2">
-      <UInput v-model="search" icon="i-lucide-search" :placeholder="t('products.searchHint')" :aria-label="t('products.search')" />
-      <USelect
-        :model-value="filters.categoryId ?? ALL_CATEGORIES"
-        :items="categoryItems"
-        class="w-48"
-        :aria-label="t('products.category')"
-        @update:model-value="applyFilters({ categoryId: $event || undefined })"
+  <section class="space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+      <h1 class="text-3xl font-semibold text-highlighted sm:text-4xl">{{ shopText(shop.productsName) }}</h1>
+      <UInput
+        v-model="search"
+        type="search"
+        icon="i-lucide-search"
+        class="w-full sm:w-80"
+        :ui="{ base: 'h-11 rounded-full bg-(--shop-card)' }"
+        :placeholder="t('products.searchHint')"
+        :aria-label="t('products.search')"
       />
     </div>
+    <CategoryButtons v-model="category" :categories="categories ?? []" />
 
-    <ErrorAlert v-if="error" :error="error" @retry="refetch()" />
-    <template v-else>
-      <ProductTable :products="data?.items ?? []" :loading="isFetching" :can-adjust="currentUser?.isAdmin" @add="addToCart" @adjust="adjusting = $event" />
-      <UPagination
-        v-if="data && data.totalPages > 1"
-        :page="filters.page"
-        :total="data.totalItems"
-        :items-per-page="PRODUCTS_PER_PAGE"
-        active-color="secondary"
-        @update:page="applyFilters({ page: $event })"
-      />
-    </template>
+    <!-- Moved into view, it stays clear of the header, which covers the top of the page. -->
+    <div ref="list" class="scroll-mt-20 space-y-8">
+      <ErrorAlert v-if="error" :error="error" @retry="refetch()" />
+      <template v-else>
+        <ProductList
+          :products="data?.items ?? []"
+          :loading="isPending || isPlaceholderData"
+          :can-adjust="isAdmin"
+          @add="addToCart"
+          @adjust="adjusting = $event"
+        />
+        <UPagination
+          v-if="data && data.totalPages > 1"
+          :page="filters.page"
+          :total="data.totalItems"
+          :items-per-page="PRODUCTS_PER_PAGE"
+          :sibling-count="1"
+          :ui="{ list: 'justify-center', first: 'hidden', last: 'hidden', prev: 'size-11 justify-center', next: 'size-11 justify-center', item: 'size-11 justify-center' }"
+          @update:page="applyFilters({ page: $event })"
+        />
+      </template>
+    </div>
 
     <!-- Outside the list, so that it stays open when reading the stock again fails. -->
     <AdjustStockModal
-      v-if="adjusting"
+      v-if="adjusting && isAdmin"
       :product="adjusting"
       :stock="currentStock"
       :loading-stock="isStockLoading"

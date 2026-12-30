@@ -55,6 +55,7 @@
 | `GET /api/v1/categories` | `GetCategories.Handler` | `[AllowAnonymous]` |
 
 ## Code Files (Dev input Context)
+- **Search without accents:** `src/TpdTemplate.Domain/Primitives/SearchableText.cs`
 - **Product handlers:** `src/TpdTemplate.Application/Features/Products/Commands/ProductUpdate.cs` · `src/TpdTemplate.Application/Features/Products/Commands/ProductDelete.cs` · `src/TpdTemplate.Application/Features/Products/Queries/GetProductById.cs` · `src/TpdTemplate.Application/Features/Products/Queries/GetProductsPaged.cs`
 - **Category handlers:** `src/TpdTemplate.Application/Features/Categories/Commands/CategoryAdd.cs` · `src/TpdTemplate.Application/Features/Categories/Queries/GetCategories.cs`
 - **Base validator:** `src/TpdTemplate.Application/Features/Products/Validators/ProductBaseValidator.cs` (shared with `ProductAdd`)

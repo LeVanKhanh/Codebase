@@ -18,6 +18,8 @@ public sealed class FakeCurrentUser : ICurrentUser
     /// <summary>What an account with an unverified address looks like.</summary>
     public void LoseEmail() => Email = null;
 
+    public void SignOut() => (Id, Name, Email, IsAdmin) = ("system", null, null, false);
+
     public void SignIn(string name, bool isAdmin = false)
     {
         Id = $"Test|{name}";

@@ -18,8 +18,8 @@ In Development the API creates and seeds its database, then opens Swagger on <ht
 { "email": "admin@example.com", "name": "Admin", "isAdmin": true }
 ```
 
-Then follow the example flow: `POST /customers/me` → `POST /orders` (try `"currency": "USD"` for the external service, or a huge quantity for
-the refusal diagnostic) → `PATCH /orders/status`.
+Then follow the example flow: `POST /customers/me` → `POST /orders` with `"currency": "VND"` (try a huge quantity for the refusal diagnostic)
+→ `PATCH /orders/status`. To see the external service at work, add a product priced in `EUR` and order it in `USD`: the service has no rates for VND.
 
 To use the web client, keep the API running and follow [its README](src/TpdTemplate.Client/README.md).
 

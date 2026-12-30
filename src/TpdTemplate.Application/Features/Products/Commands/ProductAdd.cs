@@ -6,7 +6,9 @@ namespace TpdTemplate.Application.Features.Products.Commands;
 
 public static class ProductAdd
 {
-    public sealed record Command(string Sku, string Name, int CategoryId, int StockQuantity, decimal Price, string Currency)
+    public sealed record Command(
+        string Sku, string Name, int CategoryId, int StockQuantity, decimal Price, string Currency,
+        string? Description = null, string? Picture = null)
         : IProductDetails, IRequest<Result>;
 
     public sealed record Result(int ProductId);
@@ -44,7 +46,8 @@ public static class ProductAdd
         {
             Product product = Product.Create(
                 request.Sku, request.Name, request.CategoryId, request.StockQuantity,
-                Money.Of(request.Price, request.Currency), clock.Today);
+                Money.Of(request.Price, request.Currency), clock.Today,
+                request.Description, request.Picture);
 
             await unitOfWork.Product.AddAsync(product, cancellationToken);
             await unitOfWork.SaveChangesAsync(cancellationToken);

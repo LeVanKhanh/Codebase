@@ -6,7 +6,7 @@ namespace TpdTemplate.Api.Tests;
 /// <summary>What a caller gets for each kind of token, through the real HTTP pipeline.</summary>
 public sealed class AuthenticationTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
-    private const string Url = "/api/v1/products";
+    private const string Url = "/api/v1/orders";
 
     public static TheoryData<string, string?> RefusedTokens => new()
     {
@@ -33,6 +33,39 @@ public sealed class AuthenticationTests(ApiFactory factory) : IClassFixture<ApiF
     [Fact]
     public async Task A_valid_token_is_accepted() =>
         (await factory.CreateClientWith(TestTokens.Local()).GetAsync(Url)).StatusCode.Should().Be(HttpStatusCode.OK);
+
+    /// <summary>MAINT:BR1. Everybody may look at the shop; only what is for a signed-in user asks for a token.</summary>
+    [Theory]
+    [InlineData("/api/v1/products", HttpStatusCode.OK)]
+    [InlineData("/api/v1/categories", HttpStatusCode.OK)]
+    [InlineData("/api/v1/products/1", HttpStatusCode.Unauthorized)]
+    public async Task A_visitor_reads_the_catalogue_but_not_a_product_detail(string url, HttpStatusCode expected) =>
+        (await factory.CreateClientWith(null).GetAsync(url)).StatusCode.Should().Be(expected);
+
+    /// <summary>MAINT:BR14. The stock follows the token, although the address is open to everybody.</summary>
+    [Fact]
+    public async Task The_catalogue_gives_the_stock_to_an_administrator_only()
+    {
+        HttpClient admin = factory.CreateClientWith(TestTokens.Local("root", isAdmin: true));
+        JsonElement category = await (await admin.PostAsJsonAsync("/api/v1/categories", new { name = "Drinks" })).Content.ReadFromJsonAsync<JsonElement>();
+        (await admin.PostAsJsonAsync("/api/v1/products", new
+        {
+            sku = "TEA", name = "Trà đào", categoryId = category.GetProperty("categoryId").GetInt32(), stockQuantity = 7, price = 40000, currency = "VND",
+            description = "Trà đen, đào", picture = "tra-dao.webp"
+        })).StatusCode.Should().Be(HttpStatusCode.Created);
+
+        (await Stock(admin)).GetInt32().Should().Be(7);
+        (await Stock(factory.CreateClientWith(TestTokens.Local()))).ValueKind.Should().Be(JsonValueKind.Null);
+        (await Stock(factory.CreateClientWith(null))).ValueKind.Should().Be(JsonValueKind.Null);
+
+        static async Task<JsonElement> Stock(HttpClient client)
+        {
+            JsonElement product = (await client.GetFromJsonAsync<JsonElement>("/api/v1/products?search=tra dao")).GetProperty("items").EnumerateArray().Single();
+            product.GetProperty("canBeOrdered").GetBoolean().Should().BeTrue();
+            product.GetProperty("picture").GetString().Should().Be("tra-dao.webp");
+            return product.GetProperty("stockQuantity");
+        }
+    }
 
     [Theory]
     [InlineData(false, HttpStatusCode.Forbidden)]

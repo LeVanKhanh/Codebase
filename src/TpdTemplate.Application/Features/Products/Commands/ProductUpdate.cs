@@ -6,7 +6,8 @@ namespace TpdTemplate.Application.Features.Products.Commands;
 
 public static class ProductUpdate
 {
-    public sealed record Command(int ProductId, string Name, int CategoryId) : IProductDetails, IRequest;
+    public sealed record Command(int ProductId, string Name, int CategoryId, string? Description, string? Picture)
+        : IProductDetails, IRequest;
 
     public sealed class Validator(IUnitOfWork unitOfWork) : ProductBaseValidator<Command>(unitOfWork);
 
@@ -18,7 +19,7 @@ public static class ProductUpdate
                 .FirstOrDefaultAsync(p => p.Id == request.ProductId, cancellationToken)
                 ?? throw ProductErrors.NotFound.NotFoundException(request.ProductId);
 
-            product.Update(request.Name, request.CategoryId);
+            product.Update(request.Name, request.CategoryId, request.Description, request.Picture);
             await unitOfWork.SaveChangesAsync(cancellationToken);
         }
     }

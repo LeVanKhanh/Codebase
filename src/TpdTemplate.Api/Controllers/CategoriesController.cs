@@ -7,7 +7,8 @@ namespace TpdTemplate.Api.Controllers;
 [Route("api/v{version:apiVersion}/categories")]
 public sealed class CategoriesController(IMediator mediator) : ControllerBase
 {
-    [HttpGet]
+    // Open to everybody: a visitor reads the menu before signing in (MAINT:BR1).
+    [HttpGet, AllowAnonymous]
     public Task<IReadOnlyList<GetCategories.Result>> GetAll(CancellationToken cancellationToken) =>
         mediator.Send(new GetCategories.Query(), cancellationToken);
 

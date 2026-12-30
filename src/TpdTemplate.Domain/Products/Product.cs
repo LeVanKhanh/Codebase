@@ -1,12 +1,15 @@
+using System.Text.RegularExpressions;
 using TpdTemplate.Domain.Primitives;
 using TpdTemplate.Domain.ValueObjects;
 
 namespace TpdTemplate.Domain.Products;
 
-public sealed class Product : AggregateRoot, ITrackingHistoryEntity
+public sealed partial class Product : AggregateRoot, ITrackingHistoryEntity
 {
     public const int SkuMaxLength = 32;
     public const int NameMaxLength = 128;
+    public const int DescriptionMaxLength = 200;
+    public const int PictureMaxLength = 64;
 
     /// <summary>Far below the largest int, so that a cancelled order can always give its units back.</summary>
     public const int MaxAdjustedStock = 1_000_000_000;
@@ -17,6 +20,14 @@ public sealed class Product : AggregateRoot, ITrackingHistoryEntity
 
     public string Sku { get; private set; } = string.Empty;
     public string Name { get; private set; } = string.Empty;
+    public string? Description { get; private set; }
+
+    /// <summary>The name of a picture file that comes with the site, never an address.</summary>
+    public string? Picture { get; private set; }
+
+    /// <summary>What the catalogue is searched in: name, description and SKU, see <see cref="SearchableText"/>.</summary>
+    [HistoryIgnored]
+    public string SearchText { get; private set; } = string.Empty;
 
     /// <summary>Other aggregates are referenced by id, never by navigation.</summary>
     [HistoryReadable("Category")]
@@ -30,17 +41,18 @@ public sealed class Product : AggregateRoot, ITrackingHistoryEntity
 
     public IReadOnlyCollection<ProductPrice> Prices => _prices;
 
-    public static Product Create(string sku, string name, int categoryId, int stockQuantity, Money price, DateOnly effectiveFrom)
+    public static Product Create(
+        string sku, string name, int categoryId, int stockQuantity, Money price, DateOnly effectiveFrom,
+        string? description = null, string? picture = null)
     {
         if (stockQuantity < 0) throw new DomainException("PRODUCT_STOCK_NEGATIVE", "The stock cannot be negative.");
 
         var product = new Product
         {
             Sku = NormalizeSku(sku),
-            Name = name.Trim(),
-            CategoryId = categoryId,
             StockQuantity = stockQuantity
         };
+        product.SetDetails(name, categoryId, description, picture);
         product._prices.Add(new ProductPrice(price, effectiveFrom));
         return product;
     }
@@ -48,10 +60,13 @@ public sealed class Product : AggregateRoot, ITrackingHistoryEntity
     /// <summary>One rule for what is stored and what uniqueness is checked against.</summary>
     public static string NormalizeSku(string sku) => sku.Trim().ToUpperInvariant();
 
-    public void Update(string name, int categoryId)
+    /// <summary>A file name only: an address elsewhere would tell another company who looks at the catalogue.</summary>
+    public static bool IsPictureName(string picture) => picture.Length <= PictureMaxLength && PictureName().IsMatch(picture);
+
+    /// <summary>Replaces all of them: a description or a picture that is null is removed.</summary>
+    public void Update(string name, int categoryId, string? description, string? picture)
     {
-        Name = name.Trim();
-        CategoryId = categoryId;
+        SetDetails(name, categoryId, description, picture);
         MarkChanged();
     }
 
@@ -109,6 +124,18 @@ public sealed class Product : AggregateRoot, ITrackingHistoryEntity
     public Money PriceAt(DateOnly date) =>
         _prices.Where(p => p.EffectiveFrom <= date).MaxBy(p => p.EffectiveFrom)?.Price
         ?? throw new DomainException("PRODUCT_PRICE_MISSING", $"Product {Sku} has no price on {date:yyyy-MM-dd}.");
+
+    private void SetDetails(string name, int categoryId, string? description, string? picture)
+    {
+        Name = name.Trim();
+        CategoryId = categoryId;
+        Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
+        Picture = string.IsNullOrEmpty(picture) ? null : picture;
+        SearchText = SearchableText.Of(Name, Description, Sku);
+    }
+
+    [GeneratedRegex(@"\A[a-z0-9-]+\.(webp|avif|jpg|jpeg|png)\z")]
+    private static partial Regex PictureName();
 
     private static void EnsurePositive(int quantity)
     {

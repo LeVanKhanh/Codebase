@@ -11,6 +11,8 @@ public static class GetProductById
         public required int ProductId { get; init; }
         public required string Sku { get; init; }
         public required string Name { get; init; }
+        public required string? Description { get; init; }
+        public required string? Picture { get; init; }
         public required int CategoryId { get; init; }
         public required string? CategoryName { get; init; }
         public required int StockQuantity { get; init; }
@@ -29,6 +31,8 @@ public static class GetProductById
                     ProductId = p.Id,
                     Sku = p.Sku,
                     Name = p.Name,
+                    Description = p.Description,
+                    Picture = p.Picture,
                     CategoryId = p.CategoryId,
                     CategoryName = unitOfWork.Category.Entities.Where(c => c.Id == p.CategoryId).Select(c => c.Name).FirstOrDefault(),
                     StockQuantity = p.StockQuantity,

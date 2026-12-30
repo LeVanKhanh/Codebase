@@ -32,7 +32,17 @@ const withState = ({ name, isAdmin = false, units = 0 }: State): Story => ({
 
         const cart = useCartStore()
         cart.clear()
-        const product = { productId: 1, sku: 'BOOK-DDD', name: 'Domain-Driven Design', stockQuantity: 25, price: 49.9, currency: 'EUR' }
+        const product = {
+          productId: 1,
+          sku: 'CF-SALT',
+          name: 'Cà phê muối',
+          description: null,
+          picture: null,
+          canBeOrdered: true,
+          stockQuantity: null,
+          price: 35_000,
+          currency: 'VND',
+        }
         for (let unit = 0; unit < units; unit++) cart.add(product)
         return { width: args.narrow ? 'w-18' : 'w-62' }
       },

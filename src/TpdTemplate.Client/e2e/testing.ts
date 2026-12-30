@@ -138,6 +138,7 @@ export function measureColours(page: Page): Promise<Colours> {
       '--shop-background',
       '--shop-background-end',
       '--shop-menu-background',
+      '--shop-card',
     )
     // Refusals, warnings and the status of an order: SHOP:BR4 does not cover them.
     const withMeaning = colours('--ui-error', '--ui-warning', '--ui-success', '--ui-info')

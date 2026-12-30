@@ -1,7 +1,7 @@
 # TpdTemplate.Client
 
 The web client of TpdTemplate: Vue 3, TypeScript, Vite, Nuxt UI and Tailwind CSS, Vue Router, Pinia, TanStack Vue Query, Zod and VueUse.
-It covers the example flow of the API: sign in, find a product, fill the cart, register, place an order, cancel it.
+It covers the example flow of the API: find a product, fill the bag, sign in, register, place an order, cancel it.
 
 ## Run it
 
@@ -49,7 +49,7 @@ once with `npx playwright install chromium`, or use an installed one: `PLAYWRIGH
 
 ## Make it your shop
 
-The name, the welcome text, the languages, the picture and the colours are in one folder: follow [`src/shared/shop/README.md`](src/shared/shop/README.md).
+The name, the welcome text, the languages, the currencies, the pictures, the colours and the font of the headings are in one folder: follow [`src/shared/shop/README.md`](src/shared/shop/README.md).
 
 ## Change it
 

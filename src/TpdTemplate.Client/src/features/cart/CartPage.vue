@@ -12,11 +12,10 @@ import { useCartStore } from './cart'
 
 // Same limits as OrderPlace.Validator. The API stays the judge: these only save a round trip.
 const MAX_QUANTITY = 10_000
-const CURRENCIES = ['EUR', 'USD', 'GBP']
 
 const router = useRouter()
 const cart = useCartStore()
-const currency = ref('EUR')
+const currency = ref(shop.currencies[0])
 
 const { data: customer, error: customerError, isPending, refetch } = useMyCustomer()
 const { mutate, error: orderError, isPending: isPlacing } = usePlaceOrder()
@@ -78,12 +77,15 @@ function placeOrder(): void {
       <div v-else class="space-y-3">
         <ErrorAlert v-if="orderError" :error="orderError" />
         <div class="flex flex-wrap items-end gap-3">
-          <UFormField :label="t('bag.currency')">
-            <USelect v-model="currency" :items="CURRENCIES" class="w-28" />
+          <UFormField v-if="shop.currencies.length > 1" :label="t('bag.currency')">
+            <USelect v-model="currency" :items="shop.currencies" class="w-28" />
           </UFormField>
           <UButton :loading="isPlacing" :disabled="!canPlace" @click="placeOrder">{{ t('bag.placeOrder') }}</UButton>
         </div>
-        <p class="text-sm text-muted">{{ t('bag.totalHint') }}</p>
+        <p class="text-sm text-muted">
+          <template v-if="shop.currencies.length === 1">{{ t('bag.onlyCurrency', { currency }) }}</template>
+          {{ t('bag.totalHint') }}
+        </p>
       </div>
     </template>
   </section>
