@@ -84,12 +84,14 @@ git cat-file -e <approved>:$SPEC && git diff --quiet <approved> -- $SPEC && echo
 | 9 | **Know who is signed in** · an administrator does not see an action | [`user-current-specs.md`](Users/user-current-specs.md) — `USER:` | BR1 about themselves only · BR2 same answer as the API uses · BR3 no need to be a customer | `GET /api/v1/users/me` · `GetCurrentUser` | [`GetCurrentUser.feature`](../../../tests/TpdTemplate.Application.Tests/Features/Users/GetCurrentUser.feature) (`UGT_`) |
 | 10 | **Sign in** · back on the sign-in page · "Google sign-in could not be loaded" · asked to sign in again | [`sign-in-specs.md`](Auth/sign-in-specs.md) — `SIGNIN:` | BR1 Google only · BR2 back to the wanted page · BR3 never to another site · BR4 one tab, until the token expires · BR5 no development form in production · BR7 the page · VR1 Google blocked · VR2 not connected | none: page `/sign-in` of the web client | none: tests of the web client (`SIN_`) |
 | 11 | **The identity of the shop** · name, welcome text, picture, colours, the words "Menu" and "My bag", the languages offered, the currencies of the bag, the font of the headings, what Home and First visit say, address and opening hours, topics of the articles · taking the site over | [`shop-identity-specs.md`](Shop/shop-identity-specs.md) — `SHOP:` | BR2 set in one place · BR3 wood and green on every page · BR4 easy to read · BR6 pictures others may use · BR7 currencies, VND in the sample · BR8 headings with every accent | none: web client | none: tests of the web client (`SHP_`) |
-| 12 | **Find the way around the site** · Home, sidebar, menu on a phone · "My orders is not in the menu" · where to sign in and out | [`app-navigation-specs.md`](Navigation/app-navigation-specs.md) — `NAV:` | BR1 starts on Home, open to everybody · BR3 a visitor sees Home, "Menu", "My bag", Articles · BR5 name, administrator, sign out · BR8 full or narrow from 1024 pixels · BR11 behind a button below that · BR17 Home after signing out · BR18 another page starts at its top, and back returns to the place | none: web client, start page `/` | none: tests of the web client (`NAV_`) |
-| 13 | **Use the site in one's own language** · English or Vietnamese · a text or a refusal still in English · how dates and amounts are written | [`site-language-specs.md`](Languages/site-language-specs.md) — `LANG:` | BR2 what is translated and what is not · BR5 the first visit · BR6 the browser remembers · BR7 English when a translation is missing · BR9 refusals by their code · BR15 adding a language | none: web client | none: tests of the web client (`LNG_`) |
+| 12 | **Find the way around the site** · Home, sidebar, menu on a phone · "My orders is not in the menu" · where to sign in and out | [`app-navigation-specs.md`](Navigation/app-navigation-specs.md) — `NAV:` | BR1 starts on Home, open to everybody · BR3 a visitor sees Home, "Menu", "My bag", Articles; an administrator also the group "Admin" · BR5 name, administrator, sign out · BR8 full or narrow from 1024 pixels · BR11 behind a button below that · BR17 Home after signing out · BR18 another page starts at its top, and back returns to the place | none: web client, start page `/` | none: tests of the web client (`NAV_`) |
+| 13 | **Use the site in one's own language** · English or Vietnamese · a text or a refusal still in English · how dates and amounts are written | [`site-language-specs.md`](Languages/site-language-specs.md) — `LANG:` | BR2 what is translated and what is not · BR5 the first visit, after the default of the site · BR6 the browser remembers · BR7 English when a translation is missing · BR9 refusals by their code · BR15 adding a language | none: web client | none: tests of the web client (`LNG_`) |
 | 14 | **Choose from the menu** · cards with pictures · categories and search · "Out of stock" · "No price yet" · the bag is empty after signing out | [`product-menu-specs.md`](Products/product-menu-specs.md) — `MENU:` | BR1 open to everybody · BR3 a drawing without a picture · BR6 category and search together · BR10 cannot be ordered · BR11 the bag survives signing in · BR12 what only an administrator sees | none of its own: page `/products` of the web client, on `GET /api/v1/products` | none: tests of the web client (`MEN_`) |
 | 15 | **See the first page of the shop** · Home · slogan · "Coffee of today" is missing or sold out · the message | [`home-page-specs.md`](Home/home-page-specs.md) — `HOME:` | BR1 open to everybody · BR3 the buttons to the list of products, to Articles and to First visit · BR4 the product that the shop names by its SKU, as on the menu · BR5 cannot be ordered · BR7 left out when it is not in the catalogue · BR8 the rest never waits · BR10 text on the picture · BR12 the newest articles · BR13 the suggested book | none of its own: page `/` of the web client, on `GET /api/v1/products` | none: tests of the web client (`HOM_`) |
 | 16 | **Learn how a visit works** · First visit · the pond with the fish · address, opening hours, phone, map · "it says closed, but the shop is open" | [`first-visit-page-specs.md`](FirstVisit/first-visit-page-specs.md) — `VISIT:` | BR1 open to everybody, not in the menu · BR3 food for the fish · BR5 less motion · BR9 address, phone and map · BR10 open now, by the clock at the shop · BR11 nothing from another site before the map is opened | none: page `/first-visit` of the web client | none: tests of the web client (`VIS_`) |
 | 17 | **Read articles by topic** · Articles, a post · a link to one article · a new article is not there, or the build stops on it · "the article is not in English" | [`article-read-specs.md`](Articles/article-read-specs.md) — `ART:` | BR1 open to everybody · BR3 an address of its own · BR4 newest first · BR6 topics · BR10 the language it was written in · BR11 HTML is never carried out · BR14 nothing leads there without an article · BR15 an incomplete one stops the build | none: pages `/articles` and `/articles/…` of the web client | none: tests of the web client (`ART_`) |
+| 18 | **Change the site settings** · default language, default for light or dark · "Site settings is not in the menu" · an administrator saved it and sees no difference | [`site-settings-change-specs.md`](Settings/site-settings-change-specs.md) — `SETTINGS:` | BR1 admin only · BR2 two settings, "By device" at first · BR3 only what was changed · BR4 recorded · BR5 says for whom and from when · BR6 "Save", sent once · VR1 form of a language code · VR3 `CONCURRENCY_CONFLICT` | `PATCH /api/v1/site-settings` · `SiteSettingsChange`; page `/site-settings` of the web client | `SiteSettingsChange.feature`, to be created (`SSC_`) |
+| 19 | **Start with the defaults of the site** · the site opens in the wrong language, or dark · a new default does not show · "it was in English yesterday" | [`site-settings-defaults-specs.md`](Settings/site-settings-defaults-specs.md) — `DEFAULTS:` | BR1 own choice, then the default, then the device · BR2 a default never replaces a choice · BR6 from the next time the site is loaded · BR7 waits at most 1 second · BR8 a language that is not offered | `GET /api/v1/site-settings` · `GetSiteSettings` | `GetSiteSettings.feature`, to be created (`SDF_`), and tests of the web client |
 
 No feature has a `general.md` yet: the slices share too little to need one.
 
@@ -104,7 +106,7 @@ Behaviour that exists in the code and has no spec of its own:
 
 ### Known gaps
 
-- **Every rule is `[inferred-from-code]`, except those of `STOCK:`, `USER:`, `SHOP:`, `NAV:`, `LANG:`, `HOME:`, `VISIT:` and `ART:`, most of `SIGNIN:` and `MENU:`, and what `ADD:` and `MAINT:` name under *Provenance*.** The others describe the example implementation; no PO has confirmed them.
+- **Every rule is `[inferred-from-code]`, except those of `STOCK:`, `USER:`, `SHOP:`, `NAV:`, `LANG:`, `HOME:`, `VISIT:`, `ART:`, `SETTINGS:` and `DEFAULTS:`, most of `SIGNIN:` and `MENU:`, and what `ADD:` and `MAINT:` name under *Provenance*.** The others describe the example implementation; no PO has confirmed them.
 - Each spec lists its own gaps under *Rules without a scenario*.
 - **Layout exception:** `product-maintenance-specs.md` groups three writes (update, delete, add a category) and three reads, because
   they share one `.feature`. The rule is one slice per write: split it when one of them grows.
@@ -133,6 +135,8 @@ graph LR
     HOME["HOME: see the first page"]
     VISIT["VISIT: learn how a visit works"]
     ART["ART: read articles"]
+    SETTINGS["SETTINGS: change the site settings"]
+    DEFAULTS["DEFAULTS: start with the defaults"]
     FX[("Exchange rates and currencies")]
     IDENTITY[("Identity in the access token")]
 
@@ -181,6 +185,13 @@ graph LR
     ART --> SHOP
     ART --> LANG
     ART --> MENU
+    SETTINGS ==> DEFAULTS
+    SETTINGS --> SHOP
+    SETTINGS --> LANG
+    SETTINGS --> USER
+    NAV ==> SETTINGS
+    DEFAULTS ==> LANG
+    DEFAULTS --> SHOP
 ```
 
 | Edge | Meaning |
@@ -196,6 +207,7 @@ Stored in the database: extend, never renumber. The API sends and accepts the na
 | Enum | Values | Declared in |
 |---|---|---|
 | `OrderStatus` | `Pending` = 1 · `Confirmed` = 2 · `Cancelled` = 3 | `src/TpdTemplate.Domain/Enums/OrderStatus.cs` |
+| `Appearance` | `ByDevice` = 1 · `Light` = 2 · `Dark` = 3 | `src/TpdTemplate.Domain/Enums/Appearance.cs`, to be created |
 
 Error codes are stable too: clients and support match on them, and the site translates refusals by them (`LANG:BR9`). They are all listed in the
 [playbook](../Support/ticket-analysis-playbook.md#5-decode-the-refusal--the-fastest-root-cause).

@@ -1,8 +1,8 @@
 # Feature: Use the site in one's own language
 
 ## Spec Links
-- **Source Feature:** `feature-articles`
-- **Depends on:** [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (the languages offered, and the texts of the shop in each of them)
+- **Source Feature:** `feature-site-settings`
+- **Depends on:** [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (the languages offered, and the texts of the shop in each of them) · [`site-settings-defaults-specs.md`](../Settings/site-settings-defaults-specs.md) (must stay consistent: the default language)
 - **Citation prefix:** `LANG:` · **Scenario-id prefix:** `LNG_ANY_SIT`
 - **Last synced:** 2026-12-31
 
@@ -11,6 +11,7 @@
 | ID | Title | Summary (Purpose & Expectation) | Status | Date |
 |---|---|---|---|---|
 | `feature-languages` | English and Vietnamese | The site is in English and can be translated into other languages, Vietnamese first, so that guests read it in their own | Active | 2026-12-30 |
+| `feature-site-settings` | A default language | Somebody who has not chosen gets the language that the administrator set, before the one of their browser | Active | 2026-12-31 |
 
 ## Persona
 - **Visitor**, signed in or not: reads the site in the language they choose.
@@ -25,7 +26,7 @@ The specs quote the English texts of the site. In another language the site says
 - **BR2:** Everything that the site itself writes is in the chosen language: pages, menu, buttons, messages, the status of an order, the title of the browser tab, and the texts that only a screen reader reads. What people entered stays as they wrote it: names of products, categories and persons, and the articles (`ART:BR10`).
 - **BR3:** Everybody, signed in or not, can change the language on every page, the sign-in page included. Each language is listed under its own name: "English", "Tiếng Việt".
 - **BR4:** A choice applies at once to everything on the screen, messages that are already there included. The user stays on the page, and nothing that they typed or put in the bag is lost. Only a confirmation that disappears by itself may keep the earlier language.
-- **BR5:** Without an earlier choice, the site has the first of the languages set in the user's browser that the shop offers. A regional form, such as English of the United Kingdom, counts as its language. When the shop offers none of them, the site has the main language of the shop.
+- **BR5:** Without an earlier choice, the site has the default language that an administrator set (`DEFAULTS:BR1`). When that is "By device", as long as nobody changes it, the site has the first of the languages set in the user's browser that the shop offers. A regional form, such as English of the United Kingdom, counts as its language. When the shop offers none of them, the site has the main language of the shop.
 - **BR6:** The browser remembers the choice, whoever uses it and also after signing out. A remembered language that the shop no longer offers counts as no choice.
 - **BR7:** A text without a translation is shown in English, never as an empty place or a technical name.
 - **BR8:** Dates, numbers and amounts are written the way of the chosen language. Only the writing changes, never the value or the currency.
@@ -38,7 +39,7 @@ The specs quote the English texts of the site. In another language the site says
 - **BR15:** Another language is added by adding its texts and naming it among the languages offered. No page has to be changed.
 
 ## Target (Dev input)
-- **API:** none. It answers as before, in English and with the same error codes.
+- **API:** none of its own. It answers in English, whatever the language of the site is, and with the same error codes. The default language comes from `DEFAULTS:`.
 - **Handler:** none. The language is part of the web client.
 
 ## Code Files (Dev input Context)
@@ -66,6 +67,7 @@ None.
 - **Main language:** one of them - English in the sample
 - **Choice of the user:** kept in the browser; nothing is kept until they choose
 - **Languages of the browser:** a list in the order the user prefers
+- **Default language:** set by an administrator, "By device" at first (`SETTINGS:BR2`)
 
 ## Output (Dev input)
 **Error codes that a page can receive today** (BR9). Their English texts are in the specs named here. A page that can receive another code adds it to this list, with its translations.
@@ -77,6 +79,7 @@ None.
 | Read an order | `ORDER_NOT_FOUND` (`QUERY:`) |
 | Cancel an order | `ORDER_NOT_FOUND`, `ORDER_NOT_ELIGIBLE`, `CONCURRENCY_CONFLICT` (`STATUS:`) |
 | Adjust the stock | `PRODUCT_NOT_FOUND`, `PRODUCT_ADJUSTMENT_EXCEEDS_STOCK`, `PRODUCT_STOCK_TOO_HIGH`, `CONCURRENCY_CONFLICT` (`STOCK:`) |
+| Change the site settings | `CONCURRENCY_CONFLICT` (`SETTINGS:`) |
 
 `PRODUCT_STOCK_INSUFFICIENT` comes only when the stock changes while the order is being placed (Edge Cases of `PLACE:`), and without the numbers behind it. So its translation names neither the
 product nor the stock: it says that the stock has just changed, and to place the order again, which succeeds.
@@ -86,7 +89,8 @@ None: the site refuses no language. A language that is not offered cannot be cho
 
 ## Scenario Matrix (Tester input)
 
-In all scenarios the shop offers English and Vietnamese, with English as its main language, unless a scenario says otherwise.
+In all scenarios the shop offers English and Vietnamese, with English as its main language, and the default language is "By device", unless a scenario says otherwise.
+What another default does is in the scenarios of `DEFAULTS:`.
 
 ### Happy Path Scenarios
 

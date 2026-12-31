@@ -197,6 +197,8 @@ Match the message to the `VR` of the spec.
 | (no code) | "Quantity must be between 1 and 10000." | `Lines[n].Quantity` |
 | (no code) | "Quantity must be between -10000 and 10000, and not 0." | `Quantity` of a stock adjustment |
 | (no code) | "'To' must not be before 'From', and the period cannot exceed 366 days." | `To` of the export |
+| (no code) | "Language must be 'device', or a language code of two or three lower-case letters." | `Language` of the site settings |
+| (no code) | "Appearance must be ByDevice, Light or Dark." | `Appearance` of the site settings |
 
 ---
 
