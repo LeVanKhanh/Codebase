@@ -386,4 +386,4 @@ None.
 - "Menu" and "My bag" are shown to visitors. "Menu" is open to them (`MENU:BR1`); the page of the bag still needs a sign-in.
 - A long name is cut off in the menu. It never makes the menu wider.
 - Signing out also empties the bag (`MENU:BR11`).
-- Going back from another site, or loading a page again, returns to the place only as far as the page is long at that moment. The list of products is still loading then, so somebody who was far down is a little higher than before. Within the site the place is exact.
+- Going back from another site, or loading a page again, returns to the place only as far as the page is long at that moment. The list of products is still loading then, so somebody who was far down can be a whole screen higher than before. Within the site the place is exact.
