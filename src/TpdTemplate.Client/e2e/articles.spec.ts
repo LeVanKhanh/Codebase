@@ -37,19 +37,43 @@ for (const { width, height } of [
   })
 }
 
+/** The dev server gives the text of an article as a file of its own: here "Bàn nhỏ bên cửa sổ" starts with a link. */
+async function putLinkInText(page: Page, href: string, text: string): Promise<void> {
+  await page.route(/ban-nho-ben-cua-so\.md\?.*article-text/, async (route) => {
+    const response = await route.fetch()
+    const link = { tag: 'p', children: [{ tag: 'a', href, children: [text] }] }
+    const body = (await response.text()).replace('export default [', `export default [${JSON.stringify(link)},`)
+    await route.fulfill({ response, body })
+  })
+}
+
+test('NAV:BR18: Back from an address without an article returns to where one was', async ({ page }) => {
+  await putLinkInText(page, '/articles/gone', 'Another article')
+  const notFound = page.getByRole('heading', { name: 'Page not found' })
+  const article = page.getByRole('heading', { name: samples[3] })
+  await openPage(page, '/articles')
+  await page.getByRole('link', { name: `Read on ${samples[3]}` }).click()
+  await page.getByRole('link', { name: 'Another article' }).click()
+  await expect(notFound).toBeVisible()
+  await expect(page).toHaveURL('/articles/gone')
+  await page.goBack()
+  await expect(article).toBeVisible()
+  await page.goForward()
+  await expect(notFound).toBeVisible()
+  await expect(page).toHaveURL('/articles/gone')
+  await page.goBack()
+  await expect(article).toBeVisible()
+  await page.goBack()
+  await expect(page).toHaveURL('/articles')
+})
+
 test('ART_ANY_PAG_BR_007: only a link in the text asks another site, in a new tab', async ({ page, context }) => {
   const elsewhere: string[] = []
   context.on('request', (request) => {
     if (/^https?:/.test(request.url()) && new URL(request.url()).hostname !== 'localhost') elsewhere.push(request.url())
   })
   await context.route('https://example.com/**', (route) => route.fulfill({ contentType: 'text/html', body: 'Another site' }))
-  // The dev server gives the text of an article as a file of its own: here with a link in it.
-  await page.route(/ban-nho-ben-cua-so\.md\?.*article-text/, async (route) => {
-    const response = await route.fetch()
-    const link = { tag: 'p', children: [{ tag: 'a', href: 'https://example.com/rain', children: ['About rain'] }] }
-    const body = (await response.text()).replace('export default [', `export default [${JSON.stringify(link)},`)
-    await route.fulfill({ response, body })
-  })
+  await putLinkInText(page, 'https://example.com/rain', 'About rain')
   await openPage(page, '/articles')
   for (const image of await page.getByRole('main').locator('img').all()) {
     await image.scrollIntoViewIfNeeded()

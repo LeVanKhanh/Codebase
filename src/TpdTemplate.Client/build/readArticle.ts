@@ -113,15 +113,21 @@ const inline = (tokens: Token[]): ArticleNode[] =>
         return element(token.type, inline(token.tokens!))
       case 'br':
         return element('br', [])
-      case 'link':
-        return isSafe(token.href) ? element('a', inline(token.tokens!), { href: token.href }) : token.raw
+      case 'link': {
+        // An address copied from HTML has "&amp;" for "&".
+        const href = token.href.replaceAll('&amp;', '&')
+        return isSafe(href) ? element('a', inline(token.tokens!), { href }) : token.raw
+      }
       default:
         return token.raw
     }
   })
 
-/** To another site, a mail program, a telephone, or a page of this site. Never something that runs, such as "javascript:". */
-const isSafe = (href: string) => /^(https?:\/\/|mailto:|tel:|\/(?!\/))/i.test(href)
+/**
+ * To another site, a mail program, a telephone, or a page of this site. Never something that runs, such as "javascript:", or another site
+ * that looks like a page of this one: a browser reads "\" as "/" and leaves out a tab, so "/\example.com" is "//example.com".
+ */
+const isSafe = (href: string) => /^(https?:\/\/|mailto:|tel:|\/(?![/\\]))\P{Cc}*$/iu.test(href)
 
 const isInline = (node: ArticleNode) => typeof node === 'string' || ['strong', 'em', 'a'].includes(node.tag)
 

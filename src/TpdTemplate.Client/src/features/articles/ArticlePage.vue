@@ -14,7 +14,7 @@ const article = computed(() => findArticle(props.address))
 </script>
 
 <template>
-  <!-- The router leads an address without an article to "Page not found". -->
+  <!-- The router knows only the addresses of articles: any other is "Page not found". -->
   <article v-if="article" class="mx-auto max-w-180">
     <ArticleLink :to="{ name: 'articles' }" back>{{ t('articles.all') }}</ArticleLink>
     <p class="mt-4 text-xs font-semibold tracking-widest wrap-break-word text-secondary uppercase">{{ shopText(topicName(article.topic)) }}</p>

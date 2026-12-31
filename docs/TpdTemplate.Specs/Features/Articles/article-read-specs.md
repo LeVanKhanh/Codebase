@@ -36,7 +36,7 @@
 - **BR12:** The site brings the articles and their pictures itself: opening Articles or an article asks no other site for anything. A link in an article to another site opens it in a new tab.
 - **BR13:** The cover of a book is drawn in the colours of the site, with the title and the author that the article gives, so no picture of a real cover is needed. When a picture cannot be loaded, the drawing of `MENU:BR3` has its place, never an empty or broken one.
 - **BR14:** When the shop has no article, nothing leads to Articles: the menu has no item for it, and Home has neither the button nor the articles. Whoever opens its address reads that there is no article yet.
-- **BR15:** An article that lacks something BR2 asks for, or has a topic that the shop does not have, a date that does not exist, or an address that another article has, stops the build of the site. The message names the article and what is wrong with it.
+- **BR15:** An article that lacks something BR2 asks for, or has both a picture and the cover of a book, a line at the top of its file that is not known, a topic that the shop does not have, a date that does not exist, or an address that another article has, stops the build of the site. The message names the article and what is wrong with it.
 - **BR16:** Every text is easy to read in light and in dark mode: its contrast is at least 4.5 to 1. Everything can be reached and used with the keyboard, and every button, the links "Read on" and "All articles" included, can be touched on an area of at least 44 × 44 pixels. On a screen that is 375 pixels wide or more, every text is shown whole and the page does not move sideways.
 
 ## Target (Dev input)
@@ -247,6 +247,8 @@ Examples:
   | without a title                                  | the title |
   | without a text                                   | the text  |
   | without a picture and without a cover            | the picture |
+  | with a picture and with a cover                  | the picture and the cover |
+  | with the line "titel: Tea" at its top            | that line |
   | with the topic "Travel", which the shop does not have | the topic |
   | with the date 2026-02-30                         | the date  |
 ```

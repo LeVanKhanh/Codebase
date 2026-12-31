@@ -17,7 +17,7 @@ const complete = {
   picture: 'tea.webp',
   pictureText: 'Ly trà',
 }
-type Top = Partial<Record<keyof typeof complete | 'bookTitle' | 'bookAuthor', string>>
+type Top = Partial<Record<keyof typeof complete | 'bookTitle' | 'bookAuthor' | 'titel', string>>
 
 let site: string
 beforeEach(() => {
@@ -61,6 +61,8 @@ it.each<[string, Top, string | undefined, string]>([
   ['with an empty title', { title: '' }, undefined, 'title'],
   ['without a text', {}, '', 'text'],
   ['without a picture and without a cover', { picture: undefined, pictureText: undefined }, undefined, 'picture'],
+  ['with a picture and with a cover', { bookTitle: 'Tea', bookAuthor: 'A guest' }, undefined, 'a picture and the cover of a book'],
+  ['with a line at its top that is not known', { titel: 'Tea' }, undefined, '"titel: Tea"'],
   ['with the topic "Travel", which the shop does not have', { topic: 'travel' }, undefined, 'topic'],
   ['with the date 2026-02-30', { date: '2026-02-30' }, undefined, 'date'],
   ['with a date in another order', { date: '30/12/2026' }, undefined, 'date'],

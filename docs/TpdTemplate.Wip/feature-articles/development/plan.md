@@ -57,7 +57,7 @@ Paths start at `src/TpdTemplate.Client/src/`, those with `build/` at `src/TpdTem
 
 - `readArticle(address, source, topics)` in `build/readArticle.ts` reads the file of one article. It gives the `article`, or its `problems` as sentences. The plugin `articles({ folder, shop })` in `build/articles.ts` stops the build with `The article "<address>" cannot be used: <problem>.`, all problems in one message.
 - `articles` and `articleTexts` in `shared/shop/` can be changed in a test before the site is opened. `writeArticles` in `app/testing.ts` does it from what an owner writes, through `readArticle`.
-- Addresses: `/articles`, `/articles?topic=<id>`, `/articles/<address>`. An unknown article shows `not-found`, and the address stays.
+- Addresses: `/articles`, `/articles?topic=<id>`, `/articles/<address>`. The route `article` has only the addresses that exist, so an unknown one is `not-found` like every wrong address, and the address stays. Without any article there is no such route.
 - The topics are a group named "Topic", with `aria-pressed` on the chosen button. A card is an `article`; its link is named "Read on <title>". On Home the blocks are regions named by their headings.
 - The title, the opening, the text and the description of the picture have the `lang` of the article.
 
@@ -74,7 +74,6 @@ Different from the mockup, as the rules ask for it:
 
 For the reviewer:
 
-- An article with both a picture and a cover is refused, and so is a line at the top that is not known, such as `titel:`. The spec does not name these two cases of `ART:BR15`.
 - A picture that is named but is not next to the file counts as missing, and stops the build.
 - `package.json` and the lock file were changed by hand, as npm is not on this computer: `marked` was already installed through Nuxt UI, in the same version. **Not verified:** `npm ci` with the changed lock file.
 - The entry of the site is now 602 kB, 187 kB gzipped, over the limit of 600 kB at which Vite warns. The limit is now 650: nothing in it can be loaded later without a change of the whole site.

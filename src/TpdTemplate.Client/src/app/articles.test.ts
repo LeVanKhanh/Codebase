@@ -139,6 +139,7 @@ describe('Articles', () => {
     expect(title()).toBe('Articles')
     expect(main().text()).toContain('There is no article yet.')
     expect(topics()).toEqual([])
+    expect((await openArticles('/articles/gone')).title()).toBe('Page not found')
   })
 })
 
@@ -222,6 +223,45 @@ describe('an article', () => {
     expect(main().find('script').exists()).toBe(false)
     expect(main().findAll('a')).toHaveLength(1)
     expect(alert).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['https://example.com/rain?a=1#b', '_blank'],
+    ['http://example.com', '_blank'],
+    ['tel:+84901234567', undefined],
+    ['/articles/tea#top', undefined],
+  ])('ART:BR11: a link to %s is one', async (href, target) => {
+    writeArticles({ tea: { text: `[Press](${href})` } })
+    const { main } = await openArticles('/articles/tea')
+    const link = main().findAll('a').find((candidate) => candidate.text() === 'Press')!
+    expect([link.attributes('href'), link.attributes('target')]).toEqual([href, target])
+  })
+
+  it('ART:BR11: a link that was copied from HTML has its real address', async () => {
+    writeArticles({ tea: { text: '[Press](https://example.com/rain?a=1&amp;b=2)' } })
+    const { main } = await openArticles('/articles/tea')
+    expect(main().findAll('a').at(-1)!.attributes('href')).toBe('https://example.com/rain?a=1&b=2')
+  })
+
+  // A browser takes each of these for "http://example.com/", though they look like a page of this site.
+  it.each(['//example.com', '/\\example.com', '/\t/example.com', '/\t\\example.com'])('ART:BR11: %j is shown as it was typed', async (href) => {
+    expect(new URL(href, 'http://shop.test').host).toBe('example.com')
+    writeArticles({ tea: { text: `[Press](<${href}>)` } })
+    const { main } = await openArticles('/articles/tea')
+    expect(main().text()).toContain('[Press](<')
+    expect(main().findAll('a').map((link) => link.text())).toEqual(['All articles'])
+  })
+
+  it.each(['/articles/gone', '/articles/Tea', '/gone'])('NAV:BR18: Back from a link to %s returns to the article with the link', async (href) => {
+    writeArticles({ tea: { title: 'Tea', text: `[Press](${href})` } })
+    const { title, router, use } = await openArticles()
+    await use('Read on Tea', 'Tea')
+    await use('Press', 'Page not found')
+    expect(router.currentRoute.value.fullPath).toBe(href)
+    router.back()
+    await vi.waitFor(() => expect(title()).toBe('Tea'), { timeout: 5000 })
+    router.back()
+    await vi.waitFor(() => expect(title()).toBe('Articles'), { timeout: 5000 })
   })
 
   it.each(['/articles', '/articles/khu-vuon-bi-mat'])('ART_ANY_PAG_BR_008: on %s the book has a drawn cover', async (url) => {

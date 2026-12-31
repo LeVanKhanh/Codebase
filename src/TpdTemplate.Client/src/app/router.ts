@@ -3,6 +3,7 @@ import { findArticle } from '@/features/articles/articles'
 import { useSessionStore } from '@/features/auth/session'
 import { wantedPage } from '@/features/auth/wantedPage'
 import { shopText, t } from '@/shared/language/language'
+import { articles } from '@/shared/shop/articles'
 import { shop } from '@/shared/shop/shop'
 
 declare module 'vue-router' {
@@ -15,6 +16,24 @@ declare module 'vue-router' {
     fullPage?: boolean
   }
 }
+
+/**
+ * Only the address of an article leads to its page, so any other is not found like every wrong address. A redirect in the guard would
+ * take the place of the page before it, and Back would skip that one. An address has only letters, digits and hyphens: see readArticle.
+ */
+const createArticleRoute = (): RouteRecordRaw[] =>
+  articles.length === 0
+    ? []
+    : [
+        {
+          path: `/articles/:address(${articles.map(({ address }) => address).join('|')})`,
+          name: 'article',
+          sensitive: true,
+          component: () => import('@/features/articles/ArticlePage.vue'),
+          props: true,
+          meta: { title: (route) => findArticle(String(route.params.address))!.title, allowAnonymous: true },
+        },
+      ]
 
 // Pages are loaded on demand: each one becomes its own chunk.
 const createRoutes = (): RouteRecordRaw[] => [
@@ -36,13 +55,7 @@ const createRoutes = (): RouteRecordRaw[] => [
     component: () => import('@/features/articles/ArticlesPage.vue'),
     meta: { title: () => t('page.articles'), allowAnonymous: true },
   },
-  {
-    path: '/articles/:address',
-    name: 'article',
-    component: () => import('@/features/articles/ArticlePage.vue'),
-    props: true,
-    meta: { title: (route) => findArticle(String(route.params.address))?.title ?? t('page.notFound'), allowAnonymous: true },
-  },
+  ...createArticleRoute(),
   {
     path: '/sign-in',
     name: 'sign-in',
@@ -97,9 +110,6 @@ export function createAppRouter(history = createWebHistory(import.meta.env.BASE_
     if (!isSignedIn && session.token) session.signOut()
     // The sign-in page has no menu, so it would be a dead end for somebody who is already signed in.
     if (to.name === 'sign-in' && isSignedIn) return wantedPage(to)
-    // The page changes, and the address stays as it was typed.
-    if (to.name === 'article' && !findArticle(String(to.params.address)))
-      return { name: 'not-found', params: { path: ['articles', String(to.params.address)] }, query: to.query, hash: to.hash, replace: true }
     if (to.meta.allowAnonymous || isSignedIn) return true
     return { name: 'sign-in', query: { redirect: to.fullPath } }
   })

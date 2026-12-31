@@ -8,6 +8,7 @@ import BookCover from './BookCover.vue'
 
 const props = defineProps<{ book: SuggestedBook }>()
 
+// The link is a path, as the dev server only warns when the article does not exist. The build stops.
 // The cover is that of the article. An article with a picture has none, so the shop's words for the book are on it.
 const cover = computed(() => {
   const image = findArticle(props.book.article)?.image
@@ -27,7 +28,7 @@ const cover = computed(() => {
     <div class="min-w-0">
       <h3 class="font-heading text-[1.625rem]/snug font-semibold wrap-break-word text-highlighted">{{ shopText(book.title) }}</h3>
       <p class="mt-1 mb-1.5 wrap-break-word text-muted">{{ shopText(book.author) }}</p>
-      <ArticleLink :to="{ name: 'article', params: { address: book.article } }">{{ t('home.aboutBook') }}</ArticleLink>
+      <ArticleLink :to="`/articles/${book.article}`">{{ t('home.aboutBook') }}</ArticleLink>
     </div>
   </section>
 </template>

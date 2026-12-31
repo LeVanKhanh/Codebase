@@ -55,6 +55,8 @@ These have no scenario, and a test of their own:
 
 - the article keeps its language when the site changes to another (`ART:BR10`): `articles.test.ts`
 - everything the site itself writes on Articles and on an article is translated (`LANG:BR2`): `languages.test.ts`; whether it fits on a phone: `e2e/languages.spec.ts`
+- Back from a link in an article to an address without an article returns to that article (`NAV:BR18`): `articles.test.ts`, and in a browser with Forward as well: `e2e/articles.spec.ts`
+- which links in a text are links, and that one that only looks like a page of the site is shown as typed (`ART:BR11`, `ART:BR12`), and that "&amp;" in an address is "&": `articles.test.ts`
 - a file without the lines at its top, and an address that cannot be one (`ART:BR15`): `build/articles.test.ts`
 
 **Tests adapted:** those that count or name the items of the menu, the buttons of Home or its blocks, as there are more now: `App.test.ts`, `AppMenu.test.ts`, `home.test.ts`, `languages.test.ts`, `e2e/home.spec.ts`, `e2e/menu.spec.ts`, `e2e/sign-in.spec.ts`. No other expectation was changed.
@@ -84,3 +86,9 @@ These have no scenario, and a test of their own:
 - The browser tests found two defects, both corrected: on a phone the cover on the page of an article lost the name of its author, and a screen reader heard a space before the colon in the name of "Read on".
 - .NET was not run: nothing there is changed.
 - Not tried: a real phone, a screen reader, Safari or Firefox, and the new story in Storybook.
+
+2026-12-31, after the corrections of the first review:
+
+- Vitest: 342 passed. Playwright, in Edge, on a copy of the client: 133 passed. Type check, lint and build are clean.
+- F1 and F2 were first shown by tests that failed on the reviewed code. The test of Back in a browser was run on the old route as well, and failed there.
+- Each of 10 changes that undo a part of the corrections, made in the copy one at a time, was caught by a test of Vitest. Three of them are those that the review had found without a test (F3).

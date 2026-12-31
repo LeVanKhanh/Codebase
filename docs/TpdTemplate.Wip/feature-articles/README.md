@@ -39,8 +39,8 @@ the bottom of a phone that the design draws.
 |---|---|---|---|
 | [Specs](specs/plan.md) | `manage-specs-agent` | done | approved, 2026-12-31 |
 | [Development](development/plan.md) | `development-agent` | done | type check, lint and build clean, 2026-12-31 |
-| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | Vitest 328 passed, Playwright 132 passed, 2026-12-31 |
-| Review | `code-review-agent` | not started | |
+| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | Vitest 342 passed, Playwright 133 passed, 2026-12-31 |
+| Review | `code-review-agent` | in progress | first review of `87f9c3c`, 2026-12-31: **Request changes**. F1 to F5 are corrected and need a second review |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.
 
@@ -57,3 +57,5 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 | 2026-12-31 | The suggested book stays in this feature, although the idea thought of a split: its button leads to an article, so it is of no use without them | proposed as one feature; requester: "Agreed" |
 | 2026-12-31 | The specs and the acceptance criteria are approved, the findings marked **to see** included, after a mockup of the three pages. The sample articles may be used again by others | requester: "I want to see the design of the page", then "Approved, start the code" |
 | 2026-12-31 | The page of an article looks as in that mockup: one narrow column, a large picture, the opening in larger letters. It is not stored here | requester: "Approved" |
+| 2026-12-31 | All five findings of the first review are corrected before the merge | requester: "Pass it on to be corrected" (F1 to F3), "Do all three" (F4, F5 and the next row) |
+| 2026-12-31 | `ART:BR15` also names what the build already refused: a picture together with the cover of a book, and a line at the top that is not known | requester: "Do all three" |
