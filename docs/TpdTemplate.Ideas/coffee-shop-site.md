@@ -1,6 +1,6 @@
 # Idea: The whole coffee-shop site, in parts
 
-- **Status:** being split; L1, the menu with pictures (`feature-menu-cards`), Home (`feature-home`) and First visit (`feature-first-visit`) are done, Articles (`feature-articles`) is in progress, 2026-12-31
+- **Status:** being split; L1, the menu with pictures (`feature-menu-cards`), Home (`feature-home`), First visit (`feature-first-visit`) and Articles (`feature-articles`) are done, 2026-12-31
 - **Date:** 2026-12-30
 
 ## Idea
