@@ -194,6 +194,10 @@ test.describe('the colours of the shop', () => {
       await expectReadable('Coffee Shop', 'Welcome!', 'Sign in', 'Shop', 'Home', 'Menu', 'My bag')
       await expectReadable('Coffee of today', 'Cà phê phin, kem muối', '₫35,000', 'View menu', 'Message of the morning', 'Nguyễn Bỉnh Khiêm')
 
+      await page.getByRole('link', { name: 'First visit' }).click()
+      await expect(page.getByRole('heading', { name: 'Watch the fish' })).toBeVisible()
+      await expectReadable('Your first visit', 'Corners', 'Visit us', 'The reading room, air-conditioned')
+
       await page.getByRole('link', { name: 'Sign in' }).click()
       await signIn(page, { name: 'Alice Martin', isAdmin: true })
       await expect(page.getByRole('heading', { name: homeTitle })).toBeVisible()

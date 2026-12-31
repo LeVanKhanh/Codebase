@@ -71,7 +71,7 @@ for (const { why, prepare, isAsked } of [
 
 /** The lowest contrast between each text of the opening and what the browser really paints behind it. */
 async function contrastsOfOpening(page: Page): Promise<{ text: string; contrast: number }[]> {
-  const texts = page.locator('main section').first().locator('p, h1 > span, a > span:first-child')
+  const texts = page.locator('main section').first().locator('p, h1 > span, a > [data-slot="label"]')
   const results: { text: string; contrast: number }[] = []
   for (const text of await texts.all()) {
     const colour = await text.evaluate((element) => getComputedStyle(element).color)
@@ -127,7 +127,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       expect(isReplaced).toBe(true)
       await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${colorScheme}\\b`))
       const contrasts = await contrastsOfOpening(page)
-      expect(contrasts.map(({ text }) => text.toLowerCase())).toEqual(['coffee & books', 'the shop without a name, without sorrow,', 'the shop with you, with love', 'menu'])
+      expect(contrasts.map(({ text }) => text.toLowerCase())).toEqual(['coffee & books', 'the shop without a name, without sorrow,', 'the shop with you, with love', 'menu', 'first visit'])
       expect(contrasts.filter(({ contrast }) => contrast < 4.5)).toEqual([])
     })
   }
@@ -153,7 +153,7 @@ for (const { language, locale, titles } of [
             .filter(({ width, height }) => width < 44 || height < 44)
             .map(({ name, width, height }) => `${name}: ${width} × ${height}`),
         )
-      await expect(page.locator('main a')).toHaveCount(2)
+      await expect(page.locator('main a')).toHaveCount(3)
       expect(await tooSmall()).toEqual([])
 
       await page.route(/\/api\/v1\/products\?/, (route) => route.abort())
@@ -172,7 +172,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await openHome(page)
     await expect(page.getByRole('heading', { name: homeTitle })).toBeVisible()
     const reached: string[] = []
-    for (let i = 0; i < 30 && reached.length < 2; i++) {
+    for (let i = 0; i < 30 && reached.length < 3; i++) {
       await page.keyboard.press('Tab')
       const focused = page.locator('main a:focus')
       if ((await focused.count()) === 0) continue
@@ -180,7 +180,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect.poll(() => focusRingContrast(focused)).toBeGreaterThanOrEqual(3)
       reached.push((await focused.innerText()).trim())
     }
-    expect(reached).toEqual(['Menu', 'View menu'])
+    expect(reached).toEqual(['Menu', 'First visit', 'View menu'])
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL('/products')
   })

@@ -12,7 +12,10 @@ import { createAppRouter } from './router'
 
 const loadError = () => Promise.reject(new Error('The file could not be loaded'))
 
-beforeEach(() => sessionStorage.clear())
+beforeEach(() => {
+  sessionStorage.clear()
+  vi.stubGlobal('scrollTo', vi.fn())
+})
 
 /** Alice is signed in and on a page. `refuse` is the API answering 401. */
 async function openAt(path: string) {

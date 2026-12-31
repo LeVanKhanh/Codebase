@@ -40,12 +40,13 @@ The texts quoted here are the English ones (`LANG:BR2`). "Visit us" with a capit
 - **Handler:** none. Page `/first-visit` of the web client, open to everybody
 
 ## Code Files (Dev input Context)
-- **Page and pond:** `src/TpdTemplate.Client/src/app/`, *to be created*
+- **Page:** `src/TpdTemplate.Client/src/app/FirstVisitPage.vue`; whether the shop is open: `openingHours.ts` in the same folder
+- **Pond:** `src/TpdTemplate.Client/src/app/FishPond.vue`; the fish and their food: `pond.ts` in the same folder
 - **Address of the page:** `src/TpdTemplate.Client/src/app/router.ts`
 - **The button that leads here:** `src/TpdTemplate.Client/src/app/HomePage.vue`
-- **What the shop sets:** `src/TpdTemplate.Client/src/shared/shop/shop.ts`; the pictures in the same folder, *to be created*
+- **What the shop sets:** `src/TpdTemplate.Client/src/shared/shop/shop.ts`; the pictures in `first-visit/` in the same folder
 - **Texts:** `src/TpdTemplate.Client/src/shared/language/texts/`
-- **Tests:** *to be created*
+- **Tests:** `src/TpdTemplate.Client/src/app/firstVisit.test.ts`, `src/TpdTemplate.Client/e2e/first-visit.spec.ts`
 
 ## Domain Dependencies
 None.

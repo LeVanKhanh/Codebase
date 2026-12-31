@@ -24,6 +24,12 @@ const createRoutes = (): RouteRecordRaw[] => [
     meta: { title: () => t('page.home'), allowAnonymous: true },
   },
   {
+    path: '/first-visit',
+    name: 'first-visit',
+    component: () => import('./FirstVisitPage.vue'),
+    meta: { title: () => t('page.firstVisit'), allowAnonymous: true },
+  },
+  {
     path: '/sign-in',
     name: 'sign-in',
     component: () => import('@/features/auth/SignInPage.vue'),
@@ -63,7 +69,12 @@ const createRoutes = (): RouteRecordRaw[] => [
 ]
 
 export function createAppRouter(history = createWebHistory(import.meta.env.BASE_URL)) {
-  const router = createRouter({ history, routes: createRoutes() })
+  const router = createRouter({
+    history,
+    routes: createRoutes(),
+    // Another page starts at its top, and Back returns to where one was. A filter or a page number leaves the place alone.
+    scrollBehavior: (to, from, saved) => saved ?? (to.path === from.path ? false : { top: 0 }),
+  })
 
   router.beforeEach((to) => {
     const session = useSessionStore()

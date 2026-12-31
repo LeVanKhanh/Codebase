@@ -5,6 +5,7 @@ export const texts: Partial<Record<TextKey, string>> = {
   'language.change': 'Đổi ngôn ngữ',
 
   'page.home': 'Trang chủ',
+  'page.firstVisit': 'Lần đầu',
   'page.signIn': 'Đăng nhập',
   'page.orders': 'Đơn của tôi',
   'page.order': 'Đơn hàng',
@@ -13,6 +14,23 @@ export const texts: Partial<Record<TextKey, string>> = {
 
   'home.viewProducts': 'Xem {products}',
   'home.message': 'Lời nhắn ban mai',
+
+  'firstVisit.intro': 'Lần đầu ghé quán',
+  'firstVisit.pond': 'Ngắm cá',
+  'firstVisit.feed': 'Hồ có đàn cá đang bơi: thả thức ăn',
+  'firstVisit.feedHint': 'Chạm vào hồ ở bất cứ đâu để thả thức ăn.',
+  'firstVisit.feedWithKeys': 'Nhấn Enter hoặc phím cách để thả ở giữa hồ.',
+  'firstVisit.toCorners': 'Góc ngồi',
+  'firstVisit.corners': 'Chọn một góc cho mình',
+  'firstVisit.steps': 'Lần đầu ghé quán?',
+  'firstVisit.visitUs': 'Ghé quán',
+  'firstVisit.address': 'Địa chỉ',
+  'firstVisit.hours': 'Giờ mở cửa',
+  'firstVisit.everyDay': '{opens} đến {closes}, mỗi ngày',
+  'firstVisit.open': 'Quán đang mở cửa',
+  'firstVisit.closed': 'Quán đang đóng cửa, mở lại lúc {opens}',
+  'firstVisit.phone': 'Điện thoại',
+  'firstVisit.map': 'Mở bản đồ',
 
   'menu.title': 'Điều hướng',
   'menu.open': 'Mở điều hướng',

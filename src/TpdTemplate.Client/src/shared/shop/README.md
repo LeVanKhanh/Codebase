@@ -13,6 +13,11 @@ Everything that says whose shop this is. Change it here, and it changes everywhe
 | the slogan on Home, and the line above it | `slogan` and `sloganIntro` in `shop.ts`, once for each language | the slogan has two lines. A long one breaks on a phone |
 | the coffee of today on Home | `productOfToday` in `shop.ts` | see *The product of today* |
 | the message on Home | `message` in `shop.ts`: text, author and work, once for each language | `\n` starts a new line. Name the right author and work, and use only a text that you may use |
+| the pond on First visit | replace `first-visit/pond.webp`, or change `pondPicture` in `shop.ts` | wide, about 2000 × 800 pixels, without fish: they are drawn on top. A phone shows only a part a little left of the middle |
+| the corners on First visit | `corners` in `shop.ts`: picture, what is on it, name and a sentence, the texts once for each language | pictures 3 wide to 2 high, about 1080 × 720 pixels. Three corners fill a row on a wide screen |
+| the steps on First visit | `steps` in `shop.ts`: title and text, once for each language | as many as you need; the page numbers them |
+| the address, the phone number and the map | `address`, `phone` and `map` in `shop.ts` | with `+` and the country in the phone number, people can call from abroad. `map` is the link that Google Maps gives under "Share". The sample has an invented address and number: **change them before you open** |
+| the opening hours | `openingHours` in `shop.ts` | see *The opening hours* |
 | the colours | the values at the top of `colors.css` | the primary and the secondary colour and the background of the pages have one value for light and one for dark mode |
 | the colours of the menu | `--shop-menu-background` and `--shop-icon-…` in `colors.css` | one value for both modes. Keep the background dark: the texts on it are light, and the current page has the primary colour of dark mode |
 | the pictures of the products | put the file into `products/`, and give the product its name, such as `latte.webp` | see *A picture for a product* |
@@ -39,6 +44,13 @@ come from the catalogue. Sold out, or without a price today, it stays on Home an
 
 When Home shows only the message, no product has this SKU: look for a typing error, or for a product that was deleted. If you recommend nothing, delete `productOfToday`.
 
+## The opening hours
+
+They are the same every day, and the shop closes later on the same day than it opens. Write the times with 24 hours, such as `'7:00'` and `'21:30'`: the page shows them the way each language does.
+
+`timeZone` is the name of your time zone, such as `Europe/Paris`, from the column "TZ identifier" of <https://en.wikipedia.org/wiki/List_of_tz_database_time_zones>. With it the page knows what time it is
+at the shop, in summer too, and says "Open now" rightly to somebody far away. `timeZoneName` is what you call it, such as "Paris time"; the page adds "(GMT+1)" itself.
+
 ## Another currency
 
 1. Set `currencies` in `shop.ts`, for example `['EUR', 'USD']`.
@@ -62,6 +74,7 @@ No page has to be changed. Names of products and categories are shown as you ent
 | File | Source | Licence |
 |---|---|---|
 | `picture.webp` | designed by the owner of this repository, December 2026 | free to use, change and share, with this site or a site made from it |
+| the four pictures in `first-visit/` | designed by the owner of this repository, December 2026 | the same |
 | the nine pictures in `products/` | designed by the owner of this repository, December 2026 | the same |
 | the files in `heading-font/` | Lora, © The Lora Project Authors, from the package `@fontsource-variable/lora` 6.0.1 | SIL Open Font License 1.1, in `heading-font/OFL.txt`. It stays with the files |
 | the sample message in `shop.ts` | two lines of the poem "Nhàn" by Nguyễn Bỉnh Khiêm (16th century), translated into English for this site | the poem is in the public domain; the translation is free to use, like the pictures |

@@ -6,6 +6,7 @@ export const texts = {
   'language.change': 'Change language',
 
   'page.home': 'Home',
+  'page.firstVisit': 'First visit',
   'page.signIn': 'Sign in',
   'page.orders': 'My orders',
   'page.order': 'Order',
@@ -14,6 +15,23 @@ export const texts = {
 
   'home.viewProducts': 'View {products}',
   'home.message': 'Message of the morning',
+
+  'firstVisit.intro': 'Your first visit',
+  'firstVisit.pond': 'Watch the fish',
+  'firstVisit.feed': 'A pond with a shoal of fish: drop food',
+  'firstVisit.feedHint': 'Touch the pond anywhere to drop food.',
+  'firstVisit.feedWithKeys': 'Press Enter or the space bar to drop food in the middle.',
+  'firstVisit.toCorners': 'Corners',
+  'firstVisit.corners': 'Choose a corner',
+  'firstVisit.steps': 'First time at the shop?',
+  'firstVisit.visitUs': 'Visit us',
+  'firstVisit.address': 'Address',
+  'firstVisit.hours': 'Opening hours',
+  'firstVisit.everyDay': '{opens} to {closes}, every day',
+  'firstVisit.open': 'Open now',
+  'firstVisit.closed': 'Closed now, opens at {opens}',
+  'firstVisit.phone': 'Phone',
+  'firstVisit.map': 'Open the map',
 
   'menu.title': 'Navigation',
   'menu.open': 'Open navigation',

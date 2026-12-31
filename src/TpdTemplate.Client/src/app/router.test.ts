@@ -12,6 +12,7 @@ vi.mock('@/features/orders/OrderPage.vue', () => ({ default: {} }))
 describe('router', () => {
   beforeEach(() => {
     sessionStorage.clear()
+    vi.stubGlobal('scrollTo', vi.fn())
     setActivePinia(createPinia())
   })
 
