@@ -18,11 +18,11 @@ Paths start at `src/TpdTemplate.Client/src/`.
 |---|---|---|---|
 | `HOME:BR1`, `NAV:BR1` | `app/router.ts`: was so already; `app/HomePage.vue` | | done |
 | `HOME:BR2`, `BR3`, `BR9`, `BR10` | `app/HomePage.vue` | | done |
-| `HOME:BR4` | `features/products/api.ts`: `getProductBySku`; `ProductOfToday.vue` | | done |
+| `HOME:BR4` | `features/products/api.ts`: `getProductBySku`; `ProductOfToday.vue`; `shared/language/language.ts`: `shopTextInSentence` | | done |
 | `HOME:BR5`, `BR6` | `features/products/ProductPicture.vue`, `ProductOfToday.vue` | | done |
 | `HOME:BR7` | `app/HomePage.vue`: no SKU, or the answer is null | | done |
 | `HOME:BR8` | `features/products/ProductOfToday.vue` | | done |
-| `HOME:BR11` | `app/HomePage.vue`, `ProductOfToday.vue` | | done |
+| `HOME:BR11` | `app/HomePage.vue`, `ProductOfToday.vue`; the focus ring of every button: `../vite.config.ts` | | done |
 | `SHOP:BR1`, `BR2` | `shared/shop/shop.ts`: `sloganIntro`, `slogan`, `productOfToday`, `message` | | done |
 
 ## Steps, in build order
@@ -52,4 +52,4 @@ Paths start at `src/TpdTemplate.Client/src/`.
 Build, type check, lint and the build of Storybook are clean (2026-12-31). The API and the database are not touched, so the .NET tests were not run again.
 
 Looked at in a browser: 1360, 1024, 768, 700 and 375 pixels, light and dark, English and Vietnamese; sold out, without price and picture, loading and failed in Storybook. Two things
-were changed after that: a faint line where two dark layers met in the opening, and a line of the poem that left one word alone on a phone.
+were changed after that: a faint line where two dark layers met in the opening, and a line of the poem that left one word alone on a phone. The review found that line again at 1024 pixels; the text now follows the width of its block, seen at 375, 690, 1024 and 1360 pixels.

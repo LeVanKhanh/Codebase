@@ -30,7 +30,7 @@ says how each one is proven.
 
 State: `planned`, `written`, `passed` or `failed: <cause>`.
 
-Two parts of `HOME:BR4` have no scenario, and a test named after the rule: the product is found behind more similar ones than the API gives at once, and the button uses the word of the shop.
+Two parts of `HOME:BR4` have no scenario, and a test named after the rule: the product is found behind more similar ones than the API gives at once, and the button uses the word of the shop, with its capitals when it is a name or German.
 
 **Tests adapted:** 14 tests of the client and those in `e2e/menu.spec.ts` and `e2e/sign-in.spec.ts` knew Home by its old heading, "Home". They now know it by the slogan. What they prove is the same, except
 that `NAV_ANY_MNU_HP_001` no longer says that Home is empty, as `NAV:BR1` changed.
@@ -39,7 +39,7 @@ that `NAV_ANY_MNU_HP_001` no longer says that Home is empty, as `NAV:BR1` change
 
 | Rule | Why | Who can close it | Accepted by |
 |---|---|---|---|
-| `HOME:BR9`, that the author and the work are right | a person has to read the source | the review | |
+| `HOME:BR9`, that the author and the work are right | a person has to read the source | the review | the review found both lines in "Nhàn" by Nguyễn Bỉnh Khiêm, 2026-12-31 |
 
 ## Steps
 
@@ -50,9 +50,9 @@ that `NAV_ANY_MNU_HP_001` no longer says that Home is empty, as `NAV:BR1` change
 
 ## Result
 
-2026-12-31, on the code of the commit "Build the Home page of the shop":
+2026-12-31, after the corrections of the review:
 
-- Vitest: 230 passed, 22 of them new, in `home.test.ts`.
-- Playwright, in Edge, on a copy of the client, as the dev server of the requester was running: 86 passed.
-- Each new rule was seen to fail once: 20 changes that break a rule, made one at a time in a throwaway copy, 15 for Vitest and 5 for Playwright. All were caught.
+- Vitest: 233 passed, 25 of them new, in `home.test.ts`.
+- Playwright, in Edge, on a copy of the client, as the dev server of the requester was running: 88 passed.
+- Each new rule was seen to fail once: 24 changes that break a rule, made one at a time in a throwaway copy, 17 for Vitest and 7 for Playwright. All were caught.
 - An earlier run found one failure, `SHP_ANY_SIT_EC_001`: the text of the opening had no dark background of its own. The opening has one now.

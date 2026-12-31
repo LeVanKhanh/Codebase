@@ -30,9 +30,14 @@ export default defineConfig({
       ui: {
         // Defined in src/shared/shop/colors.css. The greys are warm: the standard ones look blue on the background of the shop.
         colors: { primary: 'shop-primary', secondary: 'shop-secondary', neutral: 'stone' },
-        // The standard hover shade (75 %) makes the text on the button hard to read.
+        // The standard hover shade (75 %) makes the text on the button hard to read, and the standard focus ring (25 %) is hard to see.
+        // The gap sets the ring apart from a button of the same colour.
         button: {
           compoundVariants: [
+            { color: 'primary', class: 'outline-primary outline-offset-2 focus-visible:outline-2' },
+            { color: 'secondary', class: 'outline-secondary outline-offset-2 focus-visible:outline-2' },
+            { color: 'neutral', class: 'outline-inverted outline-offset-2 focus-visible:outline-2' },
+            { color: 'error', class: 'outline-error outline-offset-2 focus-visible:outline-2' },
             { color: 'primary', variant: 'solid', class: 'hover:bg-primary/90 active:bg-primary/90' },
           ],
         },

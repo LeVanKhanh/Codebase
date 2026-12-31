@@ -1,6 +1,8 @@
+import { de } from '@nuxt/ui/locale'
 import { flushPromises } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createToken } from '@/features/auth/testing'
+import { languages } from '@/shared/language/texts'
 import { shop } from '@/shared/shop/shop'
 import { homeTitle, menuOf, open, type Answer } from './testing'
 
@@ -178,13 +180,29 @@ describe('the coffee of today', () => {
     await expectToday('₫35,000')
   })
 
-  it('HOME:BR4: leads to the list of products in the words of the shop', async () => {
-    shop.productsName = 'Our books'
+  it.each([
+    ['Our books', 'View our books'],
+    ['BBQ & Grill', 'View BBQ & Grill'],
+    ['Our Garden', 'View Our Garden'],
+  ])('HOME:BR4: leads to the list of products in the words of the shop: "%s"', async (word, label) => {
+    shop.productsName = word
     const { app, expectToday, opening, today } = await openHome()
     await expectToday('Cà phê muối')
-    expect(opening().get('a').text()).toBe('Our books')
-    expect(today()!.get('a').text()).toBe('View our books')
+    expect(opening().get('a').text()).toBe(word)
+    expect(today()!.get('a').text()).toBe(label)
     expect(app.get('main').text()).not.toMatch(/menu/i)
+  })
+
+  it('HOME:BR4: keeps the capital of a German noun', async () => {
+    languages.de = { name: 'Deutsch', texts: { 'home.viewProducts': '{products} ansehen' }, refusals: {}, ui: de }
+    Object.assign(shop, { languages: ['de'], productsName: { en: 'Menu', de: 'Speisekarte' } })
+    try {
+      const { app } = await openHome()
+      await vi.waitFor(() => expect(app.get('main').text()).toContain('Cà phê muối'))
+      expect(app.findAll('main a').map((link) => link.text())).toEqual(['Speisekarte', 'Speisekarte ansehen'])
+    } finally {
+      delete languages.de
+    }
   })
 })
 

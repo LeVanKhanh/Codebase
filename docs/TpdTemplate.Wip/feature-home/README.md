@@ -40,10 +40,24 @@ shows; the further items of the menu, the search and the bag at the top, and the
 |---|---|---|---|
 | [Specs](specs/plan.md) | `manage-specs-agent` | done | approved, 2026-12-31 |
 | [Development](development/plan.md) | `development-agent` | done | build, type check and lint clean, 2026-12-31; commit "Build the Home page of the shop" |
-| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | Vitest 230 passed; Playwright 86 passed, 2026-12-31 |
-| Review | `code-review-agent` | not started | |
+| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | Vitest 233 passed; Playwright 88 passed, 2026-12-31, after the corrections of the review |
+| Review | `code-review-agent` | done | Approve for `5387d1f`, 2026-12-31, by an agent that did not write the code; its findings are below |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.
+
+## Review
+
+Verdict for `5387d1f`: **Approve**, with 3 minor findings and 3 nits. The reviewer ran Vitest, the type check and lint, but not Playwright. The requester agreed to correct all but finding 4.
+The corrections came after the verdict.
+
+| # | Finding | Result |
+|---|---|---|
+| 1 | "View" made the first letter of any word of the shop small: "View bBQ & Grill", and a German noun | corrected: a word with more capitals and a German word stay as the shop wrote them |
+| 2 | No test saw where the message goes when the shop names no product | a browser test added |
+| 3 | The ring around the button that has the keyboard was too faint, 1.5 to 1.7 : 1. It was so on every page | corrected in `vite.config.ts` for every button; the test asks for 3 : 1 |
+| 4 | A word of the shop with 52 letters runs out of a screen of 375 pixels; one with 36 fits | left: such a word is unlikely |
+| 5 | At 1024 pixels the poem left one word alone on a line | corrected: the size of the text follows the width of its block |
+| 6 | 16 tests failed when the slogan was changed, as they had a copy of it | corrected: they read it from `shop.ts` |
 
 ## You must do
 
@@ -57,3 +71,4 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 | 2026-12-31 | The design does not change the sidebar | requester |
 | 2026-12-31 | The shop names one coffee of today; one quote with its right source | requester: "Start Home", to the proposal of both |
 | 2026-12-31 | The specs and the acceptance criteria are approved, the findings marked **to see** and the slogan as it is in the design included | requester: "Approved, start coding" |
+| 2026-12-31 | Findings 1, 2, 3, 5 and 6 of the review are corrected, 4 is left as it is | requester: "Agreed, correct them" |

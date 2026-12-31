@@ -3,18 +3,12 @@ import { computed } from 'vue'
 import { useSessionStore } from '@/features/auth/session'
 import ProductOfToday from '@/features/products/ProductOfToday.vue'
 import { useProductBySku } from '@/features/products/queries'
-import { language, shopText, t } from '@/shared/language/language'
+import { shopText, shopTextInSentence, t } from '@/shared/language/language'
 import { shop } from '@/shared/shop/shop'
 
 const session = useSessionStore()
 const isSignedIn = computed(() => session.token !== '')
 const { data: product, error, refetch } = useProductBySku(shop.productOfToday?.sku, isSignedIn)
-
-/** "View menu": within a sentence the word of the shop starts with a small letter. */
-const viewProducts = computed(() => {
-  const products = shopText(shop.productsName)
-  return t('home.viewProducts', { products: products.charAt(0).toLocaleLowerCase(language.value) + products.slice(1) })
-})
 </script>
 
 <template>
@@ -46,7 +40,7 @@ const viewProducts = computed(() => {
       <ProductOfToday
         v-if="shop.productOfToday && product !== null"
         :title="shopText(shop.productOfToday.title)"
-        :link-label="viewProducts"
+        :link-label="t('home.viewProducts', { products: shopTextInSentence(shop.productsName) })"
         :product="product"
         :error="error"
         @retry="refetch()"
@@ -56,8 +50,9 @@ const viewProducts = computed(() => {
           <UIcon name="i-lucide-quote" class="size-5 shrink-0 text-primary" />
           {{ t('home.message') }}
         </h2>
-        <figure class="mt-4 space-y-4">
-          <blockquote class="font-heading text-[1.0625rem]/relaxed text-balance wrap-break-word whitespace-pre-line text-highlighted italic md:text-xl/relaxed xl:text-2xl/relaxed">{{ shopText(shop.message.text) }}</blockquote>
+        <!-- The text grows with the block, so that a short line of a poem stays on one line. -->
+        <figure class="@container mt-4 space-y-4">
+          <blockquote class="font-heading text-[clamp(1.0625rem,5.5cqw,1.5rem)]/relaxed text-balance wrap-break-word whitespace-pre-line text-highlighted italic">{{ shopText(shop.message.text) }}</blockquote>
           <figcaption class="text-right font-semibold wrap-break-word text-primary">
             <span>{{ shopText(shop.message.author) }}</span>, <cite>{{ shopText(shop.message.work) }}</cite>
           </figcaption>

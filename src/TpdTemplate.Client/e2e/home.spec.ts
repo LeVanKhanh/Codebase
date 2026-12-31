@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { homeTitle, unreadableTexts } from './testing'
+import { focusRingContrast, homeTitle, unreadableTexts } from './testing'
 
 // What only a real browser can show of Home: places, sizes, contrast and the keyboard. Its rules are in src/app/home.test.ts.
 
@@ -33,16 +33,41 @@ for (const { width, place } of [
   })
 }
 
-test('HOM_ANY_PAG_BR_004: without a coffee of today the message has the whole width', async ({ page }) => {
-  await page.route(/\/api\/v1\/products\?/, (route) => route.fulfill({ json: { currentPage: 1, totalItems: 0, totalPages: 0, items: [] } }))
-  await page.setViewportSize({ width: 1024, height: 900 })
-  await page.goto('/')
-  await expect(message(page)).toBeVisible()
-  await expect(today(page)).toHaveCount(0)
-  const opening = (await page.locator('main section').first().boundingBox())!
-  const { x, width } = (await message(page).boundingBox())!
-  expect({ x, width }).toEqual({ x: opening.x, width: opening.width })
-})
+/** The dev server gives the settings of the shop as a file of its own, here without a product of today. */
+async function nameNoProduct(page: Page): Promise<void> {
+  await page.route(/\/src\/shared\/shop\/shop\.ts(\?|$)/, async (route) => {
+    const response = await route.fetch()
+    const settings = await response.text()
+    const changed = settings.replace(/\bproductOfToday:/, 'nothing:')
+    expect(changed).not.toBe(settings)
+    await route.fulfill({ response, body: changed })
+  })
+}
+
+for (const { why, prepare, isAsked } of [
+  {
+    why: 'the catalogue does not have it',
+    prepare: (page: Page) => page.route(/\/api\/v1\/products\?/, (route) => route.fulfill({ json: { currentPage: 1, totalItems: 0, totalPages: 0, items: [] } })),
+    isAsked: true,
+  },
+  { why: 'the shop names none', prepare: nameNoProduct, isAsked: false },
+]) {
+  test(`HOM_ANY_PAG_BR_004: without a coffee of today, as ${why}, the message has the whole width`, async ({ page }) => {
+    const asked: string[] = []
+    page.on('request', (request) => {
+      if (request.url().includes('/api/v1/products?')) asked.push(request.url())
+    })
+    await prepare(page)
+    await page.setViewportSize({ width: 1024, height: 900 })
+    await page.goto('/')
+    await expect(message(page)).toBeVisible()
+    await expect(today(page)).toHaveCount(0)
+    expect(asked.length > 0).toBe(isAsked)
+    const opening = (await page.locator('main section').first().boundingBox())!
+    const { x, width } = (await message(page).boundingBox())!
+    expect({ x, width }).toEqual({ x: opening.x, width: opening.width })
+  })
+}
 
 /** The lowest contrast between each text of the opening and what the browser really paints behind it. */
 async function contrastsOfOpening(page: Page): Promise<{ text: string; contrast: number }[]> {
@@ -141,23 +166,22 @@ for (const { language, locale, titles } of [
   })
 }
 
-test('HOM_ANY_PAG_EC_006: with the keyboard only', async ({ page }) => {
-  await openHome(page)
-  await expect(page.getByRole('heading', { name: homeTitle })).toBeVisible()
-  const reached: string[] = []
-  for (let i = 0; i < 30 && reached.length < 2; i++) {
-    await page.keyboard.press('Tab')
-    const focused = page.locator('main a:focus')
-    if ((await focused.count()) === 0) continue
-    // It shows where the keyboard is.
-    const { outlineStyle, outlineWidth, boxShadow } = await focused.evaluate((link) => {
-      const { outlineStyle, outlineWidth, boxShadow } = getComputedStyle(link)
-      return { outlineStyle, outlineWidth, boxShadow }
-    })
-    expect((outlineStyle !== 'none' && outlineWidth !== '0px') || boxShadow !== 'none').toBe(true)
-    reached.push((await focused.innerText()).trim())
-  }
-  expect(reached).toEqual(['Menu', 'View menu'])
-  await page.keyboard.press('Enter')
-  await expect(page).toHaveURL('/products')
-})
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`HOM_ANY_PAG_EC_006: with the keyboard only, in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme })
+    await openHome(page)
+    await expect(page.getByRole('heading', { name: homeTitle })).toBeVisible()
+    const reached: string[] = []
+    for (let i = 0; i < 30 && reached.length < 2; i++) {
+      await page.keyboard.press('Tab')
+      const focused = page.locator('main a:focus')
+      if ((await focused.count()) === 0) continue
+      // She sees where she is: 3 is what WCAG 2.2 asks for in 1.4.11.
+      await expect.poll(() => focusRingContrast(focused)).toBeGreaterThanOrEqual(3)
+      reached.push((await focused.innerText()).trim())
+    }
+    expect(reached).toEqual(['Menu', 'View menu'])
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL('/products')
+  })
+}

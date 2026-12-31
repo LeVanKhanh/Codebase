@@ -15,8 +15,8 @@ import { createQueryClient } from './queryClient'
 import { createAppRouter } from './router'
 import { forgetOnUserChange } from './userChange'
 
-/** The heading of Home: the slogan of the sample shop. */
-export const homeTitle = 'The shop without a name, without sorrow, The shop with you, with love'
+/** The heading of Home: the slogan of the shop, in English. */
+export const homeTitle = shop.slogan.map((line) => (typeof line === 'string' ? line : line.en)).join(' ')
 
 /** Gets the address that was asked for. */
 export type Answer = (request: string) => Response | Promise<Response>
