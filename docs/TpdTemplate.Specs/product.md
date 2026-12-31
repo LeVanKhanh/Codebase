@@ -19,15 +19,15 @@ What the business wants to reach with it, and how that is measured: `[undetermin
 
 | Who | Does | Never |
 |---|---|---|
-| **Shop owner**, who takes the site over | sets the name, the welcome text, the picture, the colours, two words, the languages, the currencies and the font of the shop, and what Home says, in the source (`SHOP:BR1`, `SHOP:BR2`) | has to search the site for them |
-| **Visitor**, not signed in | opens Home, sees what the shop sells and fills the bag (`HOME:BR1`, `MENU:BR1`) | sees an order, or places one, before signing in |
+| **Shop owner**, who takes the site over | sets the name, the welcome text, the picture, the colours, two words, the languages, the currencies and the font of the shop, what Home and First visit say, and the address and the opening hours, in the source (`SHOP:BR1`, `SHOP:BR2`) | has to search the site for them |
+| **Visitor**, not signed in | opens Home, learns how a visit to the shop works, sees what it sells and fills the bag (`HOME:BR1`, `VISIT:BR1`, `MENU:BR1`) | sees an order, or places one, before signing in |
 | **Signed-in user** | reads the detail of a product, registers as a customer | orders before registering |
 | **Customer** | places, follows and cancels their own orders | sees or touches another customer's order |
 | **Administrator** | keeps products, prices, stock and categories; confirms, cancels and exports orders | orders for someone else |
 
 Everybody reads the site in English or Vietnamese, or in the languages the shop offers instead (`LANG:BR1`).
 
-Everything needs a sign-in, except Home, the list of products (`MENU:BR1`), the sign-in page, the "page not found" page and the health check. People sign in with Google (`SIGNIN:BR1`).
+Everything needs a sign-in, except Home, First visit, the list of products (`MENU:BR1`), the sign-in page, the "page not found" page and the health check. People sign in with Google (`SIGNIN:BR1`).
 
 ## Life cycles
 

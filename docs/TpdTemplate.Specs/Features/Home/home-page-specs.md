@@ -1,8 +1,8 @@
 # Feature: See the first page of the shop
 
 ## Spec Links
-- **Source Feature:** `feature-home`
-- **Depends on:** [`product-menu-specs.md`](../Products/product-menu-specs.md) (how a product is shown, and one that cannot be ordered) · [`product-maintenance-specs.md`](../Products/product-maintenance-specs.md) (what the catalogue answers) · [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (picture, slogan, product of today, message, colours) · [`app-navigation-specs.md`](../Navigation/app-navigation-specs.md) (the menu and the top of the page) · [`site-language-specs.md`](../Languages/site-language-specs.md) (texts and amounts)
+- **Source Feature:** `feature-first-visit`
+- **Depends on:** [`product-menu-specs.md`](../Products/product-menu-specs.md) (how a product is shown, and one that cannot be ordered) · [`product-maintenance-specs.md`](../Products/product-maintenance-specs.md) (what the catalogue answers) · [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (picture, slogan, product of today, message, colours) · [`app-navigation-specs.md`](../Navigation/app-navigation-specs.md) (the menu and the top of the page) · [`first-visit-page-specs.md`](../FirstVisit/first-visit-page-specs.md) (where the button "First visit" leads) · [`site-language-specs.md`](../Languages/site-language-specs.md) (texts and amounts)
 - **Citation prefix:** `HOME:` · **Scenario-id prefix:** `HOM_ANY_PAG`
 - **Last synced:** 2026-12-31
 
@@ -13,6 +13,7 @@
 | ID | Title | Summary (Purpose & Expectation) | Status | Date |
 |---|---|---|---|---|
 | `feature-home` | The first page shows the shop | Whoever opens the site sees at once what kind of place the shop is, what it recommends today and a thought for the day | Active | 2026-12-31 |
+| `feature-first-visit` | The way to First visit | Whoever does not know the shop yet finds from Home how a visit works | Active | 2026-12-31 |
 
 ## Persona
 - **Visitor**, not signed in: gets a first impression, and goes on to "Menu".
@@ -23,7 +24,7 @@
 ## Business Rules (PO input)
 - **BR1:** Everybody can open Home, signed in or not, and sees the same content there.
 - **BR2:** Home has three blocks, in this order: the opening, the product of today and the message. The product of today and the message are side by side, the product on the left, on a screen of 680 pixels or more; on a narrower one they are below each other.
-- **BR3:** The opening is the picture of the shop with, on it, the line above the slogan, the slogan in its two lines, and a button with the shop's word for the list of products, which leads there. The slogan is the heading of the page.
+- **BR3:** The opening is the picture of the shop with, on it, the line above the slogan, the slogan in its two lines, and two buttons: one with the shop's word for the list of products, which leads there and stands out, and "First visit", which leads to First visit (`VISIT:BR1`). The slogan is the heading of the page.
 - **BR4:** The product of today is the one that the shop names by its SKU. The block has the title that the shop gives it, the picture, the name, the description when there is one, and the price of today in the currency of the product, all as "Menu" shows them at that moment. Its button says "View" with the shop's word for the list of products, such as "View menu", and leads there. Nothing on Home puts a product in the bag.
 - **BR5:** A product of today that cannot be ordered stays on Home. Without a price of today the block says "No price yet" in place of the price; otherwise it says "Out of stock".
 - **BR6:** A product of today without a picture, or whose picture cannot be loaded, has the same drawing as on "Menu" (`MENU:BR3`).
@@ -101,6 +102,19 @@ Examples:
   | button    | block           |
   | Menu      | the opening     |
   | View menu | Coffee of today |
+```
+
+#### HOM_ANY_PAG_HP_004: On to First visit
+Validates: BR3
+```gherkin
+Given <person> opens Home
+When they use the button "First visit" of the opening
+Then they see First visit
+
+Examples:
+  | person                 |
+  | somebody not signed in |
+  | Alice                  |
 ```
 
 ### Business Rule Scenarios
@@ -235,7 +249,7 @@ Validates: BR11
 ```gherkin
 Given Alice uses only the keyboard
 When she goes through Home
-Then she reaches the button of the opening, then the button of "Coffee of today", and always sees where she is
+Then she reaches the two buttons of the opening, "Menu" first, then the button of "Coffee of today", and always sees where she is
 ```
 
 ### Rules without a scenario
@@ -249,4 +263,4 @@ Then she reaches the button of the opening, then the button of "Coffee of today"
 - The name and the description of the product are in the language in which the shop entered them (`LANG:BR2`).
 - The message is not chosen by the time of the day: "of the morning" is its title, and it is there in the evening too.
 - What is sold out while Home is open may be seen only when the page is opened again. "Menu" and the order check it anyway (`PLACE:VR6`).
-- Articles, a suggested book and the page for a first visit are not on Home yet, so nothing on it leads to them.
+- Articles and a suggested book are not on Home yet, so nothing on it leads to them.
