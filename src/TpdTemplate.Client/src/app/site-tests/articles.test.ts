@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { chooseLanguage, homeTitle, menuOf, open, writeArticles } from '@/app/testing'
 import { createToken } from '@/features/auth/testing'
 import { shop } from '@/shared/shop/shop'
-import { chooseLanguage, homeTitle, menuOf, open, writeArticles } from './testing'
 
 // Articles in the whole client. What needs a layout is in e2e/articles.spec.ts, and what the build refuses in build/articles.test.ts.
 

@@ -1,6 +1,7 @@
 import { fr } from '@nuxt/ui/locale'
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { allTexts, chooseLanguage, homeTitle, languageSwitches, open, openLanguages, signOut, type Answer } from '@/app/testing'
 import { createToken } from '@/features/auth/testing'
 import { isVietnamese } from '@/shared/language/testing'
 import { languages } from '@/shared/language/texts'
@@ -8,7 +9,6 @@ import { texts as vietnamese } from '@/shared/language/texts/vi'
 import { articles } from '@/shared/shop/articles'
 import { articleTexts } from '@/shared/shop/articleTexts'
 import { shop } from '@/shared/shop/shop'
-import { allTexts, chooseLanguage, homeTitle, languageSwitches, open, openLanguages, signOut, type Answer } from './testing'
 
 // The languages in the whole client. Whether longer texts fit is in e2e/languages.spec.ts: jsdom has no layout.
 

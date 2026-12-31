@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { focusRingContrast, homeTitle, measureColours, unreadableTexts } from './testing'
 
-// What only a real browser can show of First visit: the pond, places, sizes, contrast, the keyboard and the clock. The rest is in src/app/firstVisit.test.ts.
+// What only a real browser can show of First visit: the pond, places, sizes, contrast, the keyboard and the clock. The rest is in src/app/FirstVisitPage.test.ts.
 
 const pond = (page: Page) => page.getByRole('main').locator('canvas')
 const heading = (page: Page, name: string) => page.getByRole('main').getByRole('heading', { name, exact: true })

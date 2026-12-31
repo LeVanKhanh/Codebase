@@ -51,7 +51,7 @@
 - **Addresses of the pages:** `src/TpdTemplate.Client/src/app/router.ts`
 - **Item in the menu:** `src/TpdTemplate.Client/src/app/AppMenu.vue`
 - **Texts:** `src/TpdTemplate.Client/src/shared/language/texts/`
-- **Tests:** `src/TpdTemplate.Client/src/app/articles.test.ts` · `src/TpdTemplate.Client/build/articles.test.ts` · `src/TpdTemplate.Client/e2e/articles.spec.ts`
+- **Tests:** `src/TpdTemplate.Client/src/app/site-tests/articles.test.ts` · `src/TpdTemplate.Client/build/articles.test.ts` · `src/TpdTemplate.Client/e2e/articles.spec.ts`
 
 ## Domain Dependencies
 None.

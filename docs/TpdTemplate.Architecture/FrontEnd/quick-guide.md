@@ -82,10 +82,21 @@ ESLint checks the import direction, the use of other features, direct `fetch` an
 | I prove… | Write |
 |---|---|
 | logic: a filter, a store, a format, the retry rule | Vitest next to the file: `products/filters.test.ts` |
-| what a component emits, disables or requests | the page with route and API: `orders/OrdersPage.test.ts`; the whole site: `app/menu.test.ts` |
+| what a component emits, disables or requests | the page with route and API: `orders/OrdersPage.test.ts` |
+| a feature together with the menu, signing in or other pages | the whole site: `app/site-tests/products.test.ts` |
 | how each state looks | a story: `products/ProductList.stories.ts` |
 | a journey that matters, against the real API | Playwright: `e2e/order.spec.ts` |
 
+**Where a test file goes**
+- **Next to the file it tests, with its name** (`HomePage.vue`, `HomePage.test.ts`), in `app`, `features`, `shared` and `build` alike. This includes
+  Home, First visit and the menu: their components are in `app`, so their tests are there too, although they open the whole site.
+- **In `app/site-tests/`** when it tests a feature through the whole site. It cannot be in the folder of the feature: it needs `open` of `app/testing.ts`, and a feature
+  never imports from `app`. Name it after the folder of the feature (`products.test.ts`), or after the subject when it covers many (`languages.test.ts`).
+- **In `e2e/`** when it needs a real browser. Use the same name as in `site-tests`: `products.spec.ts`.
+- What several tests share is in the `testing.ts` of that folder: `app/testing.ts`, `features/auth/testing.ts`, `e2e/testing.ts`. `site-tests` uses that of `app`.
+- **To find all tests of a feature**, read the *Tests* line of its spec. Correct that line when you add, move or rename a test file.
+
+**How to write it**
 - Find elements as a user does, by role, label or text, never by CSS class. Fake `fetch`, not your own modules: the schema is then tested too.
 - Do not test again a rule the API owns; test that its refusal is **shown**.
 - A test must fail when the behaviour is removed. Neither jsdom nor a story proves the layout: look at the page.

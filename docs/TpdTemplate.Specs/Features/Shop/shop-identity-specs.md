@@ -49,7 +49,7 @@
 - **The articles:** see [`article-read-specs.md`](../Articles/article-read-specs.md)
 - **Colours:** `src/TpdTemplate.Client/vite.config.ts`, `src/TpdTemplate.Client/src/app/main.css`
 - **Header and tab title:** `src/TpdTemplate.Client/src/app/App.vue`, `src/TpdTemplate.Client/src/app/router.ts`, `src/TpdTemplate.Client/index.html`
-- **Tests:** `src/TpdTemplate.Client/src/app/App.test.ts` · `src/TpdTemplate.Client/src/app/home.test.ts` · `src/TpdTemplate.Client/src/app/articles.test.ts` · `src/TpdTemplate.Client/src/app/languages.test.ts` · `src/TpdTemplate.Client/src/app/menu.test.ts` · `src/TpdTemplate.Client/e2e/sign-in.spec.ts` · `src/TpdTemplate.Client/e2e/products.spec.ts`
+- **Tests:** `src/TpdTemplate.Client/src/app/App.test.ts` · `src/TpdTemplate.Client/src/app/HomePage.test.ts` · `src/TpdTemplate.Client/src/app/site-tests/articles.test.ts` · `src/TpdTemplate.Client/src/app/site-tests/languages.test.ts` · `src/TpdTemplate.Client/src/app/site-tests/products.test.ts` · `src/TpdTemplate.Client/e2e/sign-in.spec.ts` · `src/TpdTemplate.Client/e2e/products.spec.ts`
 
 ## Domain Dependencies
 None.

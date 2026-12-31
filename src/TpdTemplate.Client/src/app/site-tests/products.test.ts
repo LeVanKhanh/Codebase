@@ -1,8 +1,8 @@
 import { flushPromises } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { homeTitle, menuOf, open, signOut, type Answer } from '@/app/testing'
 import { createToken } from '@/features/auth/testing'
 import { shop } from '@/shared/shop/shop'
-import { homeTitle, menuOf, open, signOut, type Answer } from './testing'
 
 // The page with the products, in the whole client. What needs a layout, such as columns, colours and sizes, is in e2e/products.spec.ts.
 

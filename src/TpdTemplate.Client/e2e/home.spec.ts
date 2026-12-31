@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { focusRingContrast, homeTitle, tooSmallToTouch, unreadableTexts } from './testing'
 
-// What only a real browser can show of Home: places, sizes, contrast and the keyboard. Its rules are in src/app/home.test.ts.
+// What only a real browser can show of Home: places, sizes, contrast and the keyboard. Its rules are in src/app/HomePage.test.ts.
 
 const block = (page: Page, title: string) => page.getByRole('main').getByRole('region', { name: title })
 const today = (page: Page, title = 'Coffee of today') => block(page, title)

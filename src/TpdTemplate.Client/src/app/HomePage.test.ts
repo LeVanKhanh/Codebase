@@ -242,7 +242,7 @@ describe('what the shop sets', () => {
     ['en', ['Tea & Music', 'A garden in town,', 'open for you', 'Tea of today', 'Slowly is also a way.', 'A guest', 'The guest book']],
     ['vi', ['Trà & Nhạc', 'Khu vườn trong phố,', 'mở cửa chờ bạn', 'Trà hôm nay', 'Chậm cũng là một cách đi.', 'Một vị khách', 'Sổ lưu niệm']],
   ])('SHP_ANY_SIT_HP_010: in "%s" Home says what the shop set', async (language, expected) => {
-    // Those have a test of their own: SHP_ANY_SIT_HP_012 in articles.test.ts.
+    // Those have a test of their own: SHP_ANY_SIT_HP_012 in site-tests/articles.test.ts.
     writeArticles({})
     Object.assign(shop, {
       suggestedBook: undefined,

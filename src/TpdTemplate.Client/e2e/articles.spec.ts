@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { focusRingContrast, measureColours, tooSmallToTouch, unreadableTexts } from './testing'
 
-// What only a real browser can show of the articles: places, sizes, contrast, the keyboard and other sites. The rules are in src/app/articles.test.ts.
+// What only a real browser can show of the articles: places, sizes, contrast, the keyboard and other sites. The rules are in src/app/site-tests/articles.test.ts.
 
 const ARTICLE = '/articles/khu-vuon-bi-mat'
 const samples = ['Có gì trong một ly cà phê sữa đá?', 'Khu vườn bí mật và niềm vui chăm chút', 'Đọc xong một chương, bạn nhớ điều gì?', 'Bàn nhỏ bên cửa sổ']

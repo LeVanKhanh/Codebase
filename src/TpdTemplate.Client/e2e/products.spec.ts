@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { unreadableTexts } from './testing'
 
-// What only a real browser can show of the menu: columns, sizes, colours, scrolling, letters and the keyboard. Its rules are in src/app/menu.test.ts.
+// What only a real browser can show of the menu: columns, sizes, colours, scrolling, letters and the keyboard. Its rules are in src/app/site-tests/products.test.ts.
 
 const cards = (page: Page) => page.getByRole('article')
 const category = (page: Page, name: string) => page.getByRole('group').getByRole('button', { name, exact: true })

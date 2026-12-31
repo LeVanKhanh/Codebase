@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { signIn, unreadableTexts } from './testing'
 
-// What only a real browser can show of the languages: whether longer texts fit. The rules are in src/app/languages.test.ts.
+// What only a real browser can show of the languages: whether longer texts fit. The rules are in src/app/site-tests/languages.test.ts.
 
 const orders = ['Pending', 'Confirmed', 'Cancelled'].map((status, index) => ({
   orderId: index + 1,

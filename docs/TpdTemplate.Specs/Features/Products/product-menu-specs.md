@@ -49,7 +49,7 @@
 - **Access to the page:** `src/TpdTemplate.Client/src/app/router.ts`
 - **The bag, and when it is emptied:** `src/TpdTemplate.Client/src/features/cart/cart.ts`, `src/TpdTemplate.Client/src/app/userChange.ts`
 - **Sample products:** `src/TpdTemplate.Infrastructure/DataAccessor/DatabaseInitializer.cs`
-- **Tests:** `src/TpdTemplate.Client/src/app/menu.test.ts` · `src/TpdTemplate.Client/e2e/products.spec.ts` · `src/TpdTemplate.Client/e2e/order.spec.ts`
+- **Tests:** `src/TpdTemplate.Client/src/app/site-tests/products.test.ts` · `src/TpdTemplate.Client/e2e/products.spec.ts` · `src/TpdTemplate.Client/e2e/order.spec.ts`
 
 ## Domain Dependencies
 ### Product

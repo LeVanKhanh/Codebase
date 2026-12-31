@@ -47,7 +47,7 @@
 - **The product and its picture:** `src/TpdTemplate.Client/src/features/products/`: `ProductOfToday.vue`, `ProductPicture.vue`, `api.ts`, `queries.ts`; `src/TpdTemplate.Client/src/shared/shop/productPictures.ts`
 - **Articles and the suggested book:** `src/TpdTemplate.Client/src/features/articles/`: `NewArticles.vue`, `SuggestedBook.vue`; `src/TpdTemplate.Client/build/articles.ts`
 - **Texts:** `src/TpdTemplate.Client/src/shared/language/texts/`
-- **Tests:** `src/TpdTemplate.Client/src/app/home.test.ts` · `src/TpdTemplate.Client/build/articles.test.ts` · `src/TpdTemplate.Client/e2e/home.spec.ts`
+- **Tests:** `src/TpdTemplate.Client/src/app/HomePage.test.ts` · `src/TpdTemplate.Client/build/articles.test.ts` · `src/TpdTemplate.Client/e2e/home.spec.ts`
 
 ## Domain Dependencies
 ### Product
