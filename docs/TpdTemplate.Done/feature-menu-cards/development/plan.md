@@ -71,6 +71,4 @@ Paths of the client start at `src/TpdTemplate.Client/src/`, those of the back en
 - The migration also removes accents that are stored as characters of their own. Tried on SQL Server LocalDB with five names, each written in both ways: the search text is the one that the domain makes.
   A database that already has this migration keeps the old text of such a name until the product is updated.
 
-**Open:**
-
-- Q1 and Q2 in [challenge.md](../specs/challenge.md): whole dong, and exchange rates for VND. Neither touches the sample.
+**Open:** nothing. Q1 and Q2 in [challenge.md](../specs/challenge.md), whole dong and exchange rates for VND, are settled: they stay as they are.

@@ -50,7 +50,7 @@ Three parts of a rule have no scenario, and a test named after the rule: `MENU:B
 
 | Rule | Why | Who can close it | Accepted by |
 |---|---|---|---|
-| `SHOP:BR6` | whether a licence allows it is for a person to read | the review: `src/shared/shop/README.md`, `heading-font/OFL.txt` | |
+| `SHOP:BR6` | whether a licence allows it is for a person to read | the review: `src/shared/shop/README.md`, `heading-font/OFL.txt` | closed by the review of `83cc710`: passed |
 
 ## Steps
 
@@ -77,5 +77,8 @@ Three parts of a rule have no scenario, and a test named after the rule: `MENU:B
 - A search of 101 and of 4100 characters, and one with U+FFFE, were also sent to the API on SQL Server: refused, refused, found.
 - `ErrorMappingTests.The_whole_order_flow_over_http` failed now and then, on `main` too: all requests and the background service shared one SQLite connection. Its order steps, repeated without a
   pause in a copy: 113 of 3518 rounds failed before, 0 of 3546 with a connection for each.
+
+When the feature was closed, 2026-12-31, on `30925eb`: the same numbers again, 110, 69, 208 and 75, all passed. The review ran them too: one browser test ran out of time on a busy computer, and
+passed 16 of 16 times alone. Not tried: the real sign-in with Google, and other browsers than Edge.
 
 **Open:** nothing.

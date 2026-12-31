@@ -35,7 +35,7 @@ Owner: `manage-specs-agent`. What was tried against the requirement, and what it
 
 | # | Question | Options and recommendation | Blocks | Answer (who, date) |
 |---|---|---|---|---|
-| Q1 | Should amounts in a currency without cents, such as VND, be kept as whole numbers? | a) leave it, as long as nothing is converted to VND (recommended for now); b) round to whole dong everywhere: prices, orders, conversion | nothing here; needed before a shop converts to VND | open, not blocking |
-| Q2 | The rate service of `PLACE:BR5` has no rates for VND: found during the build, 2026-12-30. What should a shop do that sells in VND and in another currency? | a) nothing now: the sample sells in VND only, and the guide of the shop warns (done); b) another rate service, before a shop needs it | nothing here | open, not blocking |
+| Q1 | Should amounts in a currency without cents, such as VND, be kept as whole numbers? | a) leave it, as long as nothing is converted to VND (recommended for now); b) round to whole dong everywhere: prices, orders, conversion | nothing here; needed before a shop converts to VND | a) (requester, 2026-12-31) |
+| Q2 | The rate service of `PLACE:BR5` has no rates for VND: found during the build, 2026-12-30. What should a shop do that sells in VND and in another currency? | a) nothing now: the sample sells in VND only, and the guide of the shop warns (done); b) another rate service, before a shop needs it | nothing here | a) (requester, 2026-12-31) |
 
 An answer becomes a rule in the main spec. This table keeps who decided and why.

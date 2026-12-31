@@ -2,8 +2,8 @@
 
 - **Outcome for the user:** everybody chooses from a menu with pictures, priced in the money of the shop
 - **From idea:** `coffee-shop-site.md` (B1, B10, and the picture and description of B3) · **Depends on:** none
-- **Branch:** `feature/menu-cards` · **Specs approved:** `c3c528b`, 2026-12-30: "Approved, start coding"
-- **Started:** 2026-12-30 · **State:** in progress
+- **Branch:** `feature/menu-cards` · **Specs approved:** `30925eb`, 2026-12-31: "Approved, have it reviewed again"; before that `c3c528b`, 2026-12-30: "Approved, start coding"
+- **Started:** 2026-12-30 · **State:** done, 2026-12-31
 
 ## Request
 
@@ -44,17 +44,17 @@ products and upload pictures (B2, B3); a bag that opens without signing in; the 
 
 | Part | Owner | State | Evidence |
 |---|---|---|---|
-| [Specs](specs/plan.md) | `manage-specs-agent` | done | approved, 2026-12-30 |
+| [Specs](specs/plan.md) | `manage-specs-agent` | done | approved, 2026-12-31 |
 | [Development](development/plan.md) | `development-agent` | done | build and lint without a problem, 2026-12-30 |
 | [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | 30 scenarios passed, 2026-12-31 |
-| Review | `code-review-agent` | in progress | on `83cc710`, 2026-12-31: changes requested, 1 that blocks and 4 small ones. All corrected; the corrections are not reviewed yet |
+| Review | `code-review-agent` | done | on `30925eb`, 2026-12-31: approved, with 2 remarks that do not block. Before that on `83cc710`: changes requested, all corrected |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.
 
 ## You must do
 
 - [x] Confirm the acceptance criteria and approve the specs in [specs/plan.md](specs/plan.md).
-- [ ] After the build: recreate the development database. The sample products are only added to an empty one, so an old one keeps its books and keyboards.
+- [x] After the build: recreate the development database. Done on 2026-12-31, with a backup of the old one. The sample products are only added to an empty one, so an old one keeps its books and keyboards.
 
 ## Decisions
 
@@ -65,3 +65,5 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 | 2026-12-30 | The main action and the chosen category follow the tone of the page, wood; garden green is the second colour | requester |
 | 2026-12-30 | The currency of the shop can be configured; the sample and its prices are in VND. So B10 is part of this feature | requester |
 | 2026-12-31 | After the review: an address with an unknown category shows everything, with "All" chosen; a search has at most 100 characters | requester: "Fix all", to the proposal of both |
+| 2026-12-31 | The text of the rules and scenarios added after the review is approved; Q1 and Q2 stay as they are, option a | requester: "Approved, have it reviewed again", to the text of the rules and the proposal for both questions |
+| 2026-12-31 | The feature is complete. Left for later: the dialog to adjust the stock has buttons of 32 pixels, older than this feature, and `MENU:BR14` is not applied to it. Left as they are, the two remarks of the review: a few rare letters become longer without their accents, which may be too much for a product whose texts all have the greatest length; the migration keeps the accent of "ǎ" and "ǐ" | requester: "Agreed, close the feature" |
