@@ -35,7 +35,7 @@ export const shop: Shop = {
   sloganIntro: 'Coffee & Books',
   slogan: [
     { en: 'The shop without a name, without sorrow,', vi: 'Quán Không tên không muộn phiền,' },
-    { en: 'The shop with you, with love', vi: 'Quán có bạn có tình tình yêu' },
+    { en: 'The shop with you, with love', vi: 'Quán có bạn có tình yêu' },
   ],
   /** The SKU as in the catalogue. Without this part, or when no product has the SKU, Home shows the message only. */
   productOfToday: { sku: 'CF-SALT', title: { en: 'Coffee of today', vi: 'Cà phê hôm nay' } },

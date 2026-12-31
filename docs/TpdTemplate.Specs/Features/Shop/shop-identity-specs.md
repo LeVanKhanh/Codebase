@@ -73,7 +73,7 @@ All are required, except the product of today with its title (`HOME:BR7`). The v
 - **Currencies:** a list of three-letter ISO 4217 codes, the first is the main one - VND
 - **Font of the headings:** a serif with Vietnamese letters, in the weight of the headings - Lora, under the SIL Open Font License
 - **Line above the slogan:** text per language - "Coffee & Books" in both
-- **Slogan:** two lines of text per language - "The shop without a name, without sorrow," and "The shop with you, with love"; in Vietnamese "Quán Không tên không muộn phiền," and "Quán có bạn có tình tình yêu"
+- **Slogan:** two lines of text per language - "The shop without a name, without sorrow," and "The shop with you, with love"; in Vietnamese "Quán Không tên không muộn phiền," and "Quán có bạn có tình yêu"
 - **Product of today:** the SKU of a product - `CF-SALT`
 - **Title of the product of today:** text per language - "Coffee of today"; in Vietnamese "Cà phê hôm nay"
 - **Message:** text per language - "Foolish, I look for a quiet place; / the wise, they go where the crowd is.", translated for this site; in Vietnamese "Ta dại, ta tìm nơi vắng vẻ, / Người khôn, người đến chốn lao xao."
