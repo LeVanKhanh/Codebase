@@ -2,7 +2,7 @@
 
 - **Outcome for the user:** a visitor reads articles by topic
 - **From idea:** `coffee-shop-site.md` (F2) · **Depends on:** none in progress; `feature-home` and `feature-first-visit` are done
-- **Branch:** `feature/articles` · **Specs approved:** `7e4c112`, 2026-12-31: "Approved, start the code"
+- **Branch:** `feature/articles` · **Specs approved:** `7e4c112`, 2026-12-31: "Approved, start the code"; the change of `ART:BR15` in `1931f52`, 2026-12-31: "Do all three"
 - **Started:** 2026-12-31 · **State:** in progress
 
 ## Request
@@ -40,7 +40,7 @@ the bottom of a phone that the design draws.
 | [Specs](specs/plan.md) | `manage-specs-agent` | done | approved, 2026-12-31 |
 | [Development](development/plan.md) | `development-agent` | done | type check, lint and build clean, 2026-12-31 |
 | [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | Vitest 342 passed, Playwright 133 passed, 2026-12-31 |
-| Review | `code-review-agent` | in progress | first review of `87f9c3c`, 2026-12-31: **Request changes**. F1 to F5 are corrected and need a second review |
+| Review | `code-review-agent` | in progress | first review of `87f9c3c`, 2026-12-31: **Request changes**. F1 to F5 are corrected. Second review, of `1931f52`, on the same day: **Approve**, F1 to F5 closed, F6 and F7 minor. Both are corrected, and that change waits for a last look |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.
 

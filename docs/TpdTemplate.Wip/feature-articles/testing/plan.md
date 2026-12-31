@@ -85,10 +85,15 @@ These have no scenario, and a test of their own:
 - Each of 19 changes that break a rule, made in the copy one at a time, was caught by a test of Vitest.
 - The browser tests found two defects, both corrected: on a phone the cover on the page of an article lost the name of its author, and a screen reader heard a space before the colon in the name of "Read on".
 - .NET was not run: nothing there is changed.
-- Not tried: a real phone, a screen reader, Safari or Firefox, and the new story in Storybook.
+- Not tried: a real phone, a screen reader, Safari or Firefox, and the new story in Storybook, which is done below.
 
 2026-12-31, after the corrections of the first review:
 
 - Vitest: 342 passed. Playwright, in Edge, on a copy of the client: 133 passed. Type check, lint and build are clean.
 - F1 and F2 were first shown by tests that failed on the reviewed code. The test of Back in a browser was run on the old route as well, and failed there.
 - Each of 10 changes that undo a part of the corrections, made in the copy one at a time, was caught by a test of Vitest. Three of them are those that the review had found without a test (F3).
+
+2026-12-31, after the second review:
+
+- The four stories of the card of an article showed an error, as Storybook has no route `article`. The card now links by its path. Storybook was built, and all four stories were opened in Edge and show the card.
+- With that change: Vitest 342 passed, Playwright 133 passed; type check, lint, build and the build of Storybook are clean.

@@ -23,7 +23,7 @@ defineProps<{
       </div>
       <component :is="heading" :lang="article.language" class="mt-2 max-w-full font-heading text-[1.3125rem]/snug font-semibold wrap-break-word text-highlighted">{{ article.title }}</component>
       <p :lang="article.language" class="mt-1.5 mb-1 max-w-full leading-relaxed wrap-break-word text-muted">{{ article.opening }}</p>
-      <ArticleLink :to="{ name: 'article', params: { address: article.address } }" class="mt-auto">
+      <ArticleLink :to="`/articles/${article.address}`" class="mt-auto">
         {{ t('articles.readOn') }}
         <span class="sr-only" :lang="article.language">{{ article.title }}</span>
       </ArticleLink>
