@@ -1,10 +1,10 @@
 # Feature: Find the way around the site
 
 ## Spec Links
-- **Source Feature:** `feature-languages`
-- **Depends on:** [`sign-in-specs.md`](../Auth/sign-in-specs.md) (which pages need a sign-in, and where it leads) · [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (name, words and colours) · [`user-current-specs.md`](../Users/user-current-specs.md) (who is an administrator) · [`site-language-specs.md`](../Languages/site-language-specs.md) (changing the language)
+- **Source Feature:** `feature-home`
+- **Depends on:** [`sign-in-specs.md`](../Auth/sign-in-specs.md) (which pages need a sign-in, and where it leads) · [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (name, words and colours) · [`user-current-specs.md`](../Users/user-current-specs.md) (who is an administrator) · [`site-language-specs.md`](../Languages/site-language-specs.md) (changing the language) · [`home-page-specs.md`](../Home/home-page-specs.md) (what Home shows)
 - **Citation prefix:** `NAV:` · **Scenario-id prefix:** `NAV_ANY_MNU`
-- **Last synced:** 2026-12-30
+- **Last synced:** 2026-12-31
 
 ## User Stories History (PO input)
 
@@ -13,6 +13,7 @@
 | `feature-coffee-sidebar` | A coffee sidebar | Customers and visitors find every page in a sidebar that fits the shop, on a computer and on a phone | Active | 2026-12-27 |
 | | The account has its own line | The name or "Sign in" has the top of the menu to itself, and the button of the sidebar is next to the name of the shop | Active | 2026-12-30 |
 | `feature-languages` | The language at the top of the page | Everybody finds the way to change the language on every page, next to the switch between light and dark | Active | 2026-12-30 |
+| `feature-home` | Home has its content | The site still starts on Home, which now shows the shop. The menu stays as it is | Active | 2026-12-31 |
 
 ## Persona
 - **Visitor**, not signed in: looks around, and signs in from the menu.
@@ -25,7 +26,7 @@
 The texts quoted here are the English ones (`LANG:BR2`).
 
 ## Business Rules (PO input)
-- **BR1:** The site starts on Home. Everybody may open it, signed in or not. It has only its title until it is designed.
+- **BR1:** The site starts on Home. Everybody may open it, signed in or not. What it shows is in `HOME:`.
 - **BR2:** Every page except the sign-in page has the menu, for visitors and for signed-in users.
 - **BR3:** The menu has the group "Shop" for everybody: Home, "Menu" and "My bag". A signed-in user also has the group "My account": My orders.
 - **BR4:** For a visitor, the top of the menu has "Welcome!" and a button "Sign in".

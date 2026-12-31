@@ -1,6 +1,6 @@
 # Idea: The whole coffee-shop site, in parts
 
-- **Status:** being split; L1 and the menu with pictures (`feature-menu-cards`) are done, 2026-12-31
+- **Status:** being split; L1 and the menu with pictures (`feature-menu-cards`) are done, Home (`feature-home`) is in progress, 2026-12-31
 - **Date:** 2026-12-30
 
 ## Idea
@@ -388,8 +388,8 @@ What follows from it, findings and suggestions of the agent:
 4. ~~Do Home and About us follow the look of the menu?~~ Home and First visit have a design of their own, see *The look of Home and First visit*.
 5. "Best seller", a label in the design: does the shop set it, or does it follow from the orders?
 6. The dialog to adjust the stock has buttons of 32 pixels. Should they be 44 × 44 pixels to touch, like those of the menu (`MENU:BR14`)?
-7. Who chooses the coffee of today, and how: one product named with the identity of the shop, or another one each day? What does Home show when it is sold out or has no price today?
-8. Is one quote enough to start, or does Home start with the list of F1, a quote for each day or week?
+7. ~~Who chooses the coffee of today, and how?~~ The shop names one product with its identity. Sold out, or without a price today, it stays and says so. Agreed on 2026-12-31.
+8. ~~Is one quote enough to start?~~ Yes, one, with its right author and work, in place of the one in the design. Agreed on 2026-12-31. The list of F1 can come later.
 9. Does the shop still need a page "About us" (A1), now that First visit has the address and the hours? If so, does it get an item in the menu?
 
 ## Features
@@ -402,12 +402,12 @@ What follows from it, findings and suggestions of the agent:
 | 2 | Menu with pictures (B1, B10, and the picture and description of B3) | Everybody chooses from a menu with pictures, priced in the money of the shop | the menu page: **new spec**; add a product, maintain and browse, the identity of the shop: changed | | `feature-menu-cards` |
 | 3 | Favourites | A visitor finds the drinks they like again | favourites: new; the menu of the site: changed | 2 | |
 | 4 | Options (B5) | A customer chooses size and ice | price, bag, order line: changed | 2, B7, D1 | |
-| 5 | Home (A3, F1) | The first page shows the shop | Home: **new spec**; the menu of the site, `NAV:BR1`: changed; the identity of the shop, `SHOP:BR1` and `SHOP:BR2`, with the slogan: changed | 2 | |
+| 5 | Home (A3, F1) | The first page shows the shop | Home: **new spec**; the menu of the site, `NAV:BR1`: changed; the identity of the shop, `SHOP:BR1` and `SHOP:BR2`, with the slogan: changed | 2 | `feature-home` |
 | 6 | First visit (A2) | Somebody who does not know the shop yet learns how a visit works | First visit: **new spec**; Home, with the button to it: changed; the identity of the shop, with address, hours, phone and map: changed | 5 | |
 | 7 | Articles on Home (F2) | A visitor reads articles by topic | articles: **new spec**; Home, with its two blocks and its button: changed | 5 | |
 
 The design brought features 2 to 4. B10 comes with feature 2 and not before it: a price in VND that the bag cannot order in VND would mislead. The screen on which an
 administrator edits the picture and the description stays in B2 and B3.
 
-Features 5 to 7 come from the design of Home and First visit; the split was agreed on 2026-12-31. None has started. Home goes first: it is useful alone, and the way to the other two starts there.
+Features 5 to 7 come from the design of Home and First visit; the split was agreed on 2026-12-31. Home goes first: it is useful alone, and the way to the other two starts there.
 Feature 7 is probably more than one, because the suggested book is not an article. Split it when its turn comes.
