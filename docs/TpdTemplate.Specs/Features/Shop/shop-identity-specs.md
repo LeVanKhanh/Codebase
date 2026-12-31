@@ -1,7 +1,7 @@
 # Feature: Give the site the identity of the shop
 
 ## Spec Links
-- **Source Feature:** `feature-home`
+- **Source Feature:** `feature-first-visit`
 - **Depends on:** [`site-language-specs.md`](../Languages/site-language-specs.md) (what a language offered means, and what happens when a text has no translation)
 - **Citation prefix:** `SHOP:` · **Scenario-id prefix:** `SHP_ANY_SIT`
 - **Last synced:** 2026-12-31
@@ -15,6 +15,7 @@
 | `feature-languages` | The languages of the shop | An owner decides which languages the site offers, and gives the shop's own texts in each of them, in the same place | Active | 2026-12-30 |
 | `feature-menu-cards` | The money and the letters of the shop | An owner decides in which currencies the shop sells; the headings look like the shop in every language; the pictures of the products may be used again | Active | 2026-12-30 |
 | `feature-home` | What the first page says | An owner gives Home its slogan, its product of today and its message, in the same place | Active | 2026-12-31 |
+| `feature-first-visit` | What the page for a first visit says | An owner gives First visit its pond, its corners and its steps, and says where the shop is and when it is open, in the same place | Active | 2026-12-31 |
 
 ## Persona
 - **Visitor**, signed in or not: sees whose shop it is on every page.
@@ -23,8 +24,8 @@
 **Goal:** Make the site look like one shop, and make that shop easy to replace.
 
 ## Business Rules (PO input)
-- **BR1:** The identity of the shop is its name, its welcome text, its picture, its colours, its words for the list of products and for the bag, the languages it offers with the main one among them, the currencies it sells in with the main one among them, the font of its headings, and what Home shows: the slogan in two lines with a line above it, the product of today with its title, and the message with its author and work. The colours are the primary and the secondary colour, the backgrounds of the pages and of the menu, and the colour of each icon in the menu.
-- **BR2:** Each of them is set in one place. The welcome text, the two words, the slogan with the line above it, the title of the product of today and the message with its author and work have a value there for each language the shop offers; the name is the same in every language. Changing it there changes it everywhere it appears, and nothing else has to be changed.
+- **BR1:** The identity of the shop is its name, its welcome text, its picture, its colours, its words for the list of products and for the bag, the languages it offers with the main one among them, the currencies it sells in with the main one among them, the font of its headings, what Home shows, and what First visit shows. Home shows the slogan in two lines with a line above it, the product of today with its title, and the message with its author and work. First visit shows the picture of the pond, the corners, each with a picture and its description, a name and a sentence, the steps, each with a title and a sentence, and the address, the opening and the closing time with the time zone and its name, the phone number and the place on the map. The colours are the primary and the secondary colour, the backgrounds of the pages and of the menu, and the colour of each icon in the menu.
+- **BR2:** Each of them is set in one place. The welcome text, the two words, the slogan with the line above it, the title of the product of today, the message with its author and work, the texts of the corners and of the steps, the address and the name of the time zone have a value there for each language the shop offers; the name is the same in every language. Changing it there changes it everywhere it appears, and nothing else has to be changed.
 - **BR3:** The colours apply to the whole site, in light and in dark mode. The primary colour, wood in the sample, marks the main action of a page and the current item of the menu; the secondary colour, coffee-garden green, marks links and small accents. The icons of the menu have colours of their own.
 - **BR4:** Text in a colour of the shop, or on one, is easy to read in light and in dark mode: its contrast is at least 4.5 to 1. The text of a button that cannot be used is exempt.
 - **BR5:** The name of the shop is on the sign-in page, in the header of every other page and in the title of the browser tab.
@@ -43,6 +44,7 @@
 - **Currencies:** the same folder; used in `src/TpdTemplate.Client/src/features/cart/CartPage.vue`
 - **Pictures of the sample products, font of the headings:** the same folder: `products/`, `productPictures.ts`, `heading-font/`, `font.css`; source and licence in its `README.md`
 - **Where the two words are used:** `src/TpdTemplate.Client/src/app/AppMenu.vue`, `src/TpdTemplate.Client/src/features/products/ProductsPage.vue`, `src/TpdTemplate.Client/src/features/products/ProductCard.vue`, `src/TpdTemplate.Client/src/features/cart/CartPage.vue`, `src/TpdTemplate.Client/src/app/router.ts`, `src/TpdTemplate.Client/src/app/HomePage.vue`
+- **What First visit shows:** see [`first-visit-page-specs.md`](../FirstVisit/first-visit-page-specs.md)
 - **Colours:** `src/TpdTemplate.Client/vite.config.ts`, `src/TpdTemplate.Client/src/app/main.css`
 - **Header and tab title:** `src/TpdTemplate.Client/src/app/App.vue`, `src/TpdTemplate.Client/src/app/router.ts`, `src/TpdTemplate.Client/index.html`
 - **Tests:** `src/TpdTemplate.Client/src/app/App.test.ts` · `src/TpdTemplate.Client/src/app/home.test.ts` · `src/TpdTemplate.Client/src/app/languages.test.ts` · `src/TpdTemplate.Client/src/app/menu.test.ts` · `src/TpdTemplate.Client/e2e/sign-in.spec.ts` · `src/TpdTemplate.Client/e2e/products.spec.ts`
@@ -71,11 +73,34 @@ All are required, except the product of today with its title (`HOME:BR7`). The v
 - **Currencies:** a list of three-letter ISO 4217 codes, the first is the main one - VND
 - **Font of the headings:** a serif with Vietnamese letters, in the weight of the headings - Lora, under the SIL Open Font License
 - **Line above the slogan:** text per language - "Coffee & Books" in both
-- **Slogan:** two lines of text per language - "The shop without a name, without sorrow," and "The shop with you, with love"; in Vietnamese "Quán Không tên không muộn phiền," and "Quán có bạn có tình tình yêu"
+- **Slogan:** two lines of text per language - "The shop without a name, without sorrow," and "The shop with you, with love"; in Vietnamese "Quán Không tên không muộn phiền," and "Quán có bạn có tình yêu"
 - **Product of today:** the SKU of a product - `CF-SALT`
 - **Title of the product of today:** text per language - "Coffee of today"; in Vietnamese "Cà phê hôm nay"
 - **Message:** text per language - "Foolish, I look for a quiet place; / the wise, they go where the crowd is.", translated for this site; in Vietnamese "Ta dại, ta tìm nơi vắng vẻ, / Người khôn, người đến chốn lao xao."
 - **Author and work of the message:** text per language - "Nguyễn Bỉnh Khiêm" and "Nhàn" in both. A poem of the 16th century, so everybody may use it
+- **Picture of the pond:** wide, at least about 1900 × 780 pixels, calm in the middle, where the fish swim - an underwater garden with roots, moss and stones
+- **Corners:** a list, at least one, three in the sample. Each has a picture 3 wide to 2 high, and texts per language:
+
+  | Name | Sentence | Description of the picture |
+  |---|---|---|
+  | "A table by the pond, outdoors"; "Bàn cạnh hồ, ngoài trời" | "A desk right beside the planted pond. Look up from your screen and see the fish swim."; "Bàn làm việc đặt sát hồ thủy sinh. Ngẩng lên khỏi màn hình là thấy cá bơi." | "A wooden table with a laptop and an iced coffee, beside a planted pond in the garden"; "Bàn gỗ với laptop và cà phê đá cạnh hồ thủy sinh giữa vườn" |
+  | "The reading room, air-conditioned"; "Phòng đọc máy lạnh" | "There are books on the shelves. Put your phone away for a while, if you like."; "Sách có sẵn trên kệ. Gác điện thoại một chút nhé, không bắt buộc đâu." | "A green armchair at the window, a reading table and wooden shelves"; "Ghế bành xanh cạnh cửa sổ, bàn đọc sách và kệ gỗ" |
+  | "The corner with flowers of the season"; "Góc hoa theo mùa" | "Each season the shop has other flowers. Now it is yellow chrysanthemums: take as many photos as you like."; "Mỗi mùa quán bày một kiểu hoa mới. Mùa này là cúc vàng, bạn cứ chụp ảnh thoải mái." | "A vase of yellow chrysanthemums on a coffee table at the window"; "Bình cúc vàng trên bàn cà phê bên cửa sổ" |
+
+- **Steps:** a list, at least one, three in the sample. Texts per language:
+
+  | Title | Sentence |
+  |---|---|
+  | "Choose what you like"; "Chọn món bạn thích" | "Cakes and drinks that are ready: take them from the shelf. Coffee: order it at the counter, and we make it for you."; "Bánh và nước có sẵn thì tự lấy trên kệ. Cà phê thì gọi ở quầy, quán pha cho bạn." |
+  | "Pay at the counter"; "Trả tiền ở quầy" | "Cash or bank transfer, both are fine."; "Tiền mặt hoặc chuyển khoản đều được." |
+  | "Find a seat"; "Tìm chỗ ngồi" | "Outdoors by the pond, or in the air-conditioned reading room."; "Ngoài trời cạnh hồ, hoặc trong phòng đọc máy lạnh." |
+
+- **Address:** text per language - "12 Sample Street, Sample Ward"; in Vietnamese "12 Đường Mẫu, Phường Mẫu". Invented
+- **Opening hours:** the opening and the closing time, the same every day, the closing time later than the opening time - 7:00 and 21:00
+- **Time zone:** the IANA name of the time zone of the shop - `Asia/Ho_Chi_Minh`
+- **Name of the time zone:** text per language - "Vietnam time"; in Vietnamese "Giờ Việt Nam"
+- **Phone number:** text, as people write it - "0900 000 000". Invented
+- **Place on the map:** a link to Google Maps - a search for the sample address
 
 ## Output (Dev input)
 None.
@@ -199,6 +224,23 @@ Examples:
   | Vietnamese |
 ```
 
+#### SHP_ANY_SIT_HP_011: What First visit says
+Validates: BR1, BR2
+```gherkin
+Given the owner replaces the picture of the pond, the address, the phone number and the place on the map, in English and in Vietnamese where they are texts
+And sets two corners and four steps of their own, in English and in Vietnamese
+And sets the hours to 9:00 and 17:00 in the time zone of Paris, with a name for it in English and in Vietnamese
+When Alice opens First visit in <language>, while it is 16:00 in Paris
+Then she sees the picture, the two corners, the four steps, the address, the hours, the name of the time zone and the number that the shop set for <language>
+And the page says that the shop is open now
+And none of the texts that the sample shop has there
+
+Examples:
+  | language   |
+  | English    |
+  | Vietnamese |
+```
+
 ### Boundary Scenarios
 
 #### SHP_ANY_SIT_EC_002: Vietnamese headings
@@ -214,7 +256,7 @@ And no font and no picture of a product was asked for from another site
 Validates: BR4
 ```gherkin
 Given the site shows the sample shop in <mode> mode
-When Alice opens the sign-in page, Home, the products, her bag and her orders
+When Alice opens the sign-in page, Home, First visit, the products, her bag and her orders
 Then every text in a colour of the shop, or on one, the menu included, has a contrast of at least 4.5 to 1
 And only the text of a button that cannot be used may have less
 

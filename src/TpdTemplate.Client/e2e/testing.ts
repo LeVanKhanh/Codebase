@@ -124,15 +124,15 @@ export function unreadableTexts(root: Locator): Promise<string[]> {
 }
 
 interface Colours {
-  /** Every text in a colour of the shop, or on one. */
+  /** Every text in a colour of the shop, or on one; with `everyText` all the others too. */
   texts: { text: string; contrast: number }[]
   /** The icons of the items in the menu. */
   icons: { item: string; colour: string; contrast: number }[]
 }
 
 /** The contrast of what is on the page, as the browser mixes the colours. */
-export function measureColours(page: Page): Promise<Colours> {
-  return page.evaluate(() => {
+export function measureColours(page: Page, { everyText = false } = {}): Promise<Colours> {
+  return page.evaluate((everyText) => {
     type Layer = { colour: string; opacity: number }
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = 1
@@ -209,7 +209,7 @@ export function measureColours(page: Page): Promise<Colours> {
       const { opacity, layers, stacks, onGradient } = behind(element)
       const painted = String(paint(solid(color)))
       const isShop = onGradient || ofTheShop.includes(painted) || layers.some((layer) => ofTheShop.includes(String(paint(layer))))
-      if (!isShop || withMeaning.includes(painted)) continue
+      if ((!isShop && !everyText) || withMeaning.includes(painted)) continue
       const lowest = Math.min(...stacks.map((stack) => contrast(paint(...stack), paint(...stack, { colour: color, opacity }))))
       texts.push({ text, contrast: Math.round(lowest * 100) / 100 })
     }
@@ -228,5 +228,5 @@ export function measureColours(page: Page): Promise<Colours> {
       })
     }
     return { texts, icons }
-  })
+  }, everyText)
 }

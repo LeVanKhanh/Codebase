@@ -152,6 +152,7 @@ describe('the translation', () => {
 
   it.each([
     ['LNG_ANY_SIT_HP_002', 'Home', '/', readHome, ['Cappuccino']],
+    ['LANG:BR2', 'First visit', '/first-visit', readPage, []],
     ['LNG_ANY_SIT_HP_002', 'the list of products', '/products', readPage, ['Cappuccino']],
     ['LNG_ANY_SIT_HP_002', 'her bag, empty', '/cart', readPage, []],
     ['LNG_ANY_SIT_HP_002', 'her bag, with a cappuccino', '/cart', readBag, ['Cappuccino']],

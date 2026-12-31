@@ -513,3 +513,55 @@ test.describe('the end of a sign-in', () => {
     await expect(page.getByText('Nothing here yet.')).toBeVisible()
   })
 })
+
+test('NAV_ANY_MNU_BR_011: another page starts at its top, and going back returns to the place', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 })
+  const scrolled = () => page.evaluate(() => scrollY)
+  await page.goto('/first-visit')
+  await page.getByRole('button', { name: 'Visit us' }).click()
+  await expect.poll(scrolled).toBeGreaterThan(300)
+  const place = await scrolled()
+  await menu(page).getByRole('link', { name: 'Menu' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Menu' })).toBeVisible()
+  await expect.poll(scrolled).toBe(0)
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: 'Watch the fish' })).toBeAttached()
+  await expect.poll(scrolled).toBe(place)
+})
+
+for (const { from, moves } of [
+  { from: 1, moves: false },
+  { from: 2, moves: true },
+]) {
+  test(`NAV_ANY_MNU_BR_012: a category chosen on page ${from} of the list ${moves ? 'shows the list from its top' : 'does not move the page'}`, async ({ page }) => {
+    const product = { description: null, picture: null, canBeOrdered: true, stockQuantity: null, price: 30_000, currency: 'VND' }
+    const items = Array.from({ length: 12 }, (_, index) => ({ ...product, productId: index + 1, sku: `D-${index + 1}`, name: `Drink ${index + 1}` }))
+    await page.route(/\/api\/v1\/products\?/, (route) => {
+      const currentPage = Number(new URL(route.request().url()).searchParams.get('page'))
+      return route.fulfill({ json: { currentPage, totalItems: 24, totalPages: 2, items } })
+    })
+    await page.setViewportSize({ width: 1100, height: 700 })
+    await page.goto(`/products?page=${from}`)
+    const first = page.getByRole('article').first()
+    await expect(first).toBeVisible()
+    await page.mouse.move(700, 400)
+    await page.mouse.wheel(0, 60)
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(60)
+    const header = (await page.getByRole('banner').boundingBox())!
+    /** How far the first product is below the top of the page. */
+    const distance = async () => (await first.boundingBox())!.y - header.y - header.height
+    const before = await distance()
+    expect(before).toBeGreaterThan(50)
+
+    await page.getByRole('group').getByRole('button', { name: 'Trà trái cây', exact: true }).click()
+    await expect(page).toHaveURL(/\/products\?categoryId=[^&]+$/)
+    if (moves) {
+      await expect.poll(distance).toBeLessThan(50)
+      expect(await distance()).toBeGreaterThanOrEqual(0)
+    } else {
+      // Long enough for a page that would move.
+      await page.waitForTimeout(500)
+      expect(await distance()).toBe(before)
+    }
+  })
+}

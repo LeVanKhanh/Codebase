@@ -53,6 +53,9 @@ export async function open(url: string, { token, api = {}, categories = [] }: { 
   close()
   vi.stubEnv('DEV', false)
   vi.stubEnv('VITE_GOOGLE_CLIENT_ID', 'client-1')
+  // jsdom has no layout and draws nothing: the router cannot scroll, and the pond stays without fish.
+  vi.stubGlobal('scrollTo', vi.fn())
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
   const answers: Record<string, Answer> = {
     ...api,

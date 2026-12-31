@@ -199,7 +199,7 @@ describe('the coffee of today', () => {
     try {
       const { app } = await openHome()
       await vi.waitFor(() => expect(app.get('main').text()).toContain('Cà phê muối'))
-      expect(app.findAll('main a').map((link) => link.text())).toEqual(['Speisekarte', 'Speisekarte ansehen'])
+      expect(app.findAll('main a').map((link) => link.text())).toEqual(['Speisekarte', 'First visit', 'Speisekarte ansehen'])
     } finally {
       delete languages.de
     }

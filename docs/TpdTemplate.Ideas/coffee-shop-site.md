@@ -1,6 +1,6 @@
 # Idea: The whole coffee-shop site, in parts
 
-- **Status:** being split; L1, the menu with pictures (`feature-menu-cards`) and Home (`feature-home`) are done, 2026-12-31
+- **Status:** being split; L1, the menu with pictures (`feature-menu-cards`), Home (`feature-home`) and First visit (`feature-first-visit`) are done, 2026-12-31
 - **Date:** 2026-12-30
 
 ## Idea
@@ -378,6 +378,8 @@ What follows from it, findings and suggestions of the agent:
 - **"Open now" needs the time zone of the shop**, not that of the visitor. See *The day of the shop*.
 - **The button "Visit us" at the pond should lead to the address.** In the design it leads to the three steps; on a phone the address is only further down.
 - The pond works with the keyboard too, and stands still for somebody whose device asks for less motion, until they feed the fish.
+- **The pictures of First visit are new**, by the requester, later on 2026-12-31: "Start the page First visit. I have redesigned the pictures." The pond and the three corners now have a picture
+  each in place of the drawings; only the fish, the food and the bubbles are drawn in code.
 - The address, the hours, the phone number and the flower of the season in the design are invented, as the sample needs.
 
 ## Open questions
@@ -403,7 +405,7 @@ What follows from it, findings and suggestions of the agent:
 | 3 | Favourites | A visitor finds the drinks they like again | favourites: new; the menu of the site: changed | 2 | |
 | 4 | Options (B5) | A customer chooses size and ice | price, bag, order line: changed | 2, B7, D1 | |
 | 5 | Home (A3, F1) | The first page shows the shop | Home: **new spec**; the menu of the site, `NAV:BR1`: changed; the identity of the shop, `SHOP:BR1` and `SHOP:BR2`, with the slogan: changed | 2 | `feature-home` |
-| 6 | First visit (A2) | Somebody who does not know the shop yet learns how a visit works | First visit: **new spec**; Home, with the button to it: changed; the identity of the shop, with address, hours, phone and map: changed | 5 | |
+| 6 | First visit (A2) | Somebody who does not know the shop yet learns how a visit works | First visit: **new spec**; Home, with the button to it: changed; the identity of the shop, with address, hours, phone and map: changed | 5 | `feature-first-visit` |
 | 7 | Articles on Home (F2) | A visitor reads articles by topic | articles: **new spec**; Home, with its two blocks and its button: changed | 5 | |
 
 The design brought features 2 to 4. B10 comes with feature 2 and not before it: a price in VND that the bag cannot order in VND would mislead. The screen on which an

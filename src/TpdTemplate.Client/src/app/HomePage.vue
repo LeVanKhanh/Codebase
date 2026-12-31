@@ -31,7 +31,17 @@ const { data: product, error, refetch } = useProductBySku(shop.productOfToday?.s
           {{ ' ' }}
           <span class="block text-balance text-shop-primary-200">{{ shopText(shop.slogan[1]) }}</span>
         </h1>
-        <UButton to="/products" :label="shopText(shop.productsName)" trailing-icon="i-lucide-arrow-up-right" class="min-h-11 rounded-full px-4 font-semibold" />
+        <div class="flex flex-wrap gap-2">
+          <UButton to="/products" :label="shopText(shop.productsName)" trailing-icon="i-lucide-arrow-up-right" class="min-h-11 rounded-full px-4 font-semibold" />
+          <UButton
+            to="/first-visit"
+            :label="t('page.firstVisit')"
+            icon="i-lucide-compass"
+            color="neutral"
+            variant="outline"
+            class="min-h-11 rounded-full bg-transparent px-4 font-semibold text-highlighted ring-white/50 hover:bg-white/15 active:bg-white/15"
+          />
+        </div>
       </div>
     </section>
 
