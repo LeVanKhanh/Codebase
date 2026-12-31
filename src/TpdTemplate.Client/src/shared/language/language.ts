@@ -65,13 +65,13 @@ export function shopText(text: ShopText): string {
 
 /**
  * The same text within a sentence, where a common word starts with a small letter: "View menu".
- * One with more capitals is a name and stays as it is, such as "BBQ & Grill". So does every word in German, where nouns have a capital.
+ * A first word with more capitals is a name and stays as it is, such as "BBQ & Grill". So does every word in German, where nouns have a capital.
  */
 export function shopTextInSentence(text: ShopText): string {
   const word = shopText(text)
-  const rest = word.slice(1)
-  const isName = rest !== rest.toLocaleLowerCase(current.value)
-  return isName || current.value === 'de' ? word : word.charAt(0).toLocaleLowerCase(current.value) + rest
+  const restOfFirst = word.split(' ')[0]!.slice(1)
+  const isName = restOfFirst !== restOfFirst.toLocaleLowerCase(current.value)
+  return isName || current.value === 'de' ? word : word.charAt(0).toLocaleLowerCase(current.value) + word.slice(1)
 }
 
 /** What a refusal with this code says, or undefined when only the API can say it. */

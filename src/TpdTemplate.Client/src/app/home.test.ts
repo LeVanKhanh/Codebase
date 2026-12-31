@@ -183,7 +183,7 @@ describe('the coffee of today', () => {
   it.each([
     ['Our books', 'View our books'],
     ['BBQ & Grill', 'View BBQ & Grill'],
-    ['Our Garden', 'View Our Garden'],
+    ['Đồ uống Huế', 'View đồ uống Huế'],
   ])('HOME:BR4: leads to the list of products in the words of the shop: "%s"', async (word, label) => {
     shop.productsName = word
     const { app, expectToday, opening, today } = await openHome()

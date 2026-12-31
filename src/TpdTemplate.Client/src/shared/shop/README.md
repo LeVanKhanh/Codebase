@@ -6,7 +6,7 @@ Everything that says whose shop this is. Change it here, and it changes everywhe
 |---|---|---|
 | the name | `name` in `shop.ts` | shown on the sign-in page, at the top of every other page and in the browser tab |
 | the welcome text | `welcomeText` in `shop.ts`, once for each language | one short sentence |
-| the words "Menu" and "My bag" | `productsName` and `bagName` in `shop.ts`, once for each language | what you call the list of products and the bag, such as "Our books" and "My basket" |
+| the words "Menu" and "My bag" | `productsName` and `bagName` in `shop.ts`, once for each language | what you call the list of products and the bag, such as "Our books" and "My basket". On Home the first becomes "View our books": a first word with one capital gets a small letter, also when it is a name |
 | the languages | `languages` in `shop.ts` | the first is the main one. With only one, there is nothing to choose on the page. See *Another language* |
 | the currencies | `currencies` in `shop.ts` | in what a customer can order. The first is the main one. With only one, there is nothing to choose in the bag. See *Another currency* |
 | the picture of the sign-in page and of Home | replace `picture.webp`. For another file name or type, such as `picture.jpg`, change `picture` in `shop.ts` too | tall, at least about 1000 × 1300 pixels. On a phone the sign-in page shows only the middle. Home shows a wide part, a little below the middle, with the slogan on its left side |
