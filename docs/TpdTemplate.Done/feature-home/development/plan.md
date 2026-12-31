@@ -49,7 +49,7 @@ Paths start at `src/TpdTemplate.Client/src/`.
 
 ## Result
 
-Build, type check, lint and the build of Storybook are clean (2026-12-31). The API and the database are not touched, so the .NET tests were not run again.
+Build, type check, lint and the build of Storybook are clean (2026-12-31). The API and the database are not touched.
 
 Looked at in a browser: 1360, 1024, 768, 700 and 375 pixels, light and dark, English and Vietnamese; sold out, without price and picture, loading and failed in Storybook. Two things
 were changed after that: a faint line where two dark layers met in the opening, and a line of the poem that left one word alone on a phone. The review found that line again at 1024 pixels; the text now follows the width of its block, seen at 375, 690, 1024 and 1360 pixels.
