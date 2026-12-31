@@ -1,7 +1,7 @@
 # TpdTemplate Glossary
 
 Vocabulary bridge between what users write and what the specs say. Users ask in their own words —
-"my basket", "out of stock", "article" — while the specs use domain names such as `Order` or
+"my basket", "out of stock", "article" for a product — while the specs use domain names such as `Order` or
 `StockQuantity`. Look a word up here before searching the specs, and search for the **Term** too.
 
 ## How to edit
@@ -23,12 +23,13 @@ Vocabulary bridge between what users write and what the specs say. Users ask in 
 | Confirmed | approved, accepted | `OrderStatus.Confirmed` = 2, set by an administrator | spec (other wordings: user wording) |
 | Cancelled | cancellation, canceled, revoked | `OrderStatus.Cancelled` = 3, final; the stock is given back | spec (other wordings: user wording) |
 | Batch | bulk change, several orders at once | A status change of several orders, all or nothing | spec (bulk change: user wording) |
-| Product | article, item in the catalogue | Something that can be ordered, identified by its SKU | spec (other wordings: user wording) |
+| Product | item in the catalogue, "article" when somebody orders one | Something that can be ordered, identified by its SKU | spec (other wordings: user wording) |
 | Catalogue | menu, list of products | All products that can be ordered. The sample shop calls it "Menu", a word the owner can replace (`SHOP:BR1`) | spec (list of products: user wording) |
 | Bag | "My bag", cart, basket | What somebody intends to order; not an order yet. The owner can replace the words (`SHOP:BR1`) | spec (cart, basket: user wording) |
 | Menu of the site | sidebar, navigation | The way to every page (`NAV:BR3`). Not the list of products, which the sample shop calls "Menu" | spec (sidebar: user wording) |
 | Home | start page | The first page of the site, open to everybody (`NAV:BR1`, `HOME:BR1`) | spec |
 | First visit | how it works, opening hours, address, the page with the fish | The page for somebody who does not know the shop yet, open to everybody (`VISIT:BR1`) | spec (other wordings: user wording) |
+| Article | post, blog, story, something to read | A text of the shop about one of its topics, open to everybody (`ART:BR2`). Never a product here, although users may call one so | spec (other wordings: user wording) |
 | Main language | default language | The language of the site when the shop offers none that the user's browser prefers (`LANG:BR5`). English in the sample | spec (default language: user wording) |
 | Visitor | guest, anonymous | Somebody who is not signed in | spec (guest, anonymous: user wording) |
 | SKU | reference, product code, article number | Stock keeping unit: unique product code, upper case | spec (other wordings: user wording) |

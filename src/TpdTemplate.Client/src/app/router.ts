@@ -1,19 +1,39 @@
-import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { createRouter, createWebHistory, type RouteLocationNormalized, type RouteRecordRaw } from 'vue-router'
+import { findArticle } from '@/features/articles/articles'
 import { useSessionStore } from '@/features/auth/session'
 import { wantedPage } from '@/features/auth/wantedPage'
 import { shopText, t } from '@/shared/language/language'
+import { articles } from '@/shared/shop/articles'
 import { shop } from '@/shared/shop/shop'
 
 declare module 'vue-router' {
   interface RouteMeta {
     /** A function, so that it changes with the language. App.vue shows it in the tab. */
-    title: () => string
+    title: (route: RouteLocationNormalized) => string
     /** Like the API: a route that says nothing requires a signed-in user. */
     allowAnonymous?: boolean
     /** The page fills the window and brings its own frame: no header, no menu. */
     fullPage?: boolean
   }
 }
+
+/**
+ * Only the address of an article leads to its page, so any other is not found like every wrong address. A redirect in the guard would
+ * take the place of the page before it, and Back would skip that one. An address has only letters, digits and hyphens: see readArticle.
+ */
+const createArticleRoute = (): RouteRecordRaw[] =>
+  articles.length === 0
+    ? []
+    : [
+        {
+          path: `/articles/:address(${articles.map(({ address }) => address).join('|')})`,
+          name: 'article',
+          sensitive: true,
+          component: () => import('@/features/articles/ArticlePage.vue'),
+          props: true,
+          meta: { title: (route) => findArticle(String(route.params.address))!.title, allowAnonymous: true },
+        },
+      ]
 
 // Pages are loaded on demand: each one becomes its own chunk.
 const createRoutes = (): RouteRecordRaw[] => [
@@ -29,6 +49,13 @@ const createRoutes = (): RouteRecordRaw[] => [
     component: () => import('./FirstVisitPage.vue'),
     meta: { title: () => t('page.firstVisit'), allowAnonymous: true },
   },
+  {
+    path: '/articles',
+    name: 'articles',
+    component: () => import('@/features/articles/ArticlesPage.vue'),
+    meta: { title: () => t('page.articles'), allowAnonymous: true },
+  },
+  ...createArticleRoute(),
   {
     path: '/sign-in',
     name: 'sign-in',

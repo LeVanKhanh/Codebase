@@ -1,6 +1,6 @@
 # Idea: The whole coffee-shop site, in parts
 
-- **Status:** being split; L1, the menu with pictures (`feature-menu-cards`), Home (`feature-home`) and First visit (`feature-first-visit`) are done, 2026-12-31
+- **Status:** being split; L1, the menu with pictures (`feature-menu-cards`), Home (`feature-home`), First visit (`feature-first-visit`) and Articles (`feature-articles`) are done, 2026-12-31
 - **Date:** 2026-12-30
 
 ## Idea
@@ -406,10 +406,10 @@ What follows from it, findings and suggestions of the agent:
 | 4 | Options (B5) | A customer chooses size and ice | price, bag, order line: changed | 2, B7, D1 | |
 | 5 | Home (A3, F1) | The first page shows the shop | Home: **new spec**; the menu of the site, `NAV:BR1`: changed; the identity of the shop, `SHOP:BR1` and `SHOP:BR2`, with the slogan: changed | 2 | `feature-home` |
 | 6 | First visit (A2) | Somebody who does not know the shop yet learns how a visit works | First visit: **new spec**; Home, with the button to it: changed; the identity of the shop, with address, hours, phone and map: changed | 5 | `feature-first-visit` |
-| 7 | Articles on Home (F2) | A visitor reads articles by topic | articles: **new spec**; Home, with its two blocks and its button: changed | 5 | |
+| 7 | Articles (F2) | A visitor reads articles by topic | articles: **new spec**; Home, with its two blocks and its button: changed; the menu of the site, with an item: changed; the identity of the shop, with topics, articles and book: changed | 5 | `feature-articles` |
 
 The design brought features 2 to 4. B10 comes with feature 2 and not before it: a price in VND that the bag cannot order in VND would mislead. The screen on which an
 administrator edits the picture and the description stays in B2 and B3.
 
 Features 5 to 7 come from the design of Home and First visit; the split was agreed on 2026-12-31. Home goes first: it is useful alone, and the way to the other two starts there.
-Feature 7 is probably more than one, because the suggested book is not an article. Split it when its turn comes.
+Feature 7 stays one: the suggested book is not an article, but its button leads to one, so it is of no use alone.

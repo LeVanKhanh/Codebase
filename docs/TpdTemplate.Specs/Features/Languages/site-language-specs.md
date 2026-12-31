@@ -1,10 +1,10 @@
 # Feature: Use the site in one's own language
 
 ## Spec Links
-- **Source Feature:** `feature-languages`
+- **Source Feature:** `feature-articles`
 - **Depends on:** [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (the languages offered, and the texts of the shop in each of them)
 - **Citation prefix:** `LANG:` · **Scenario-id prefix:** `LNG_ANY_SIT`
-- **Last synced:** 2026-12-30
+- **Last synced:** 2026-12-31
 
 ## User Stories History (PO input)
 
@@ -22,7 +22,7 @@ The specs quote the English texts of the site. In another language the site says
 
 ## Business Rules (PO input)
 - **BR1:** The site has English and Vietnamese. The shop sets which languages it offers, at least one, and which of them is its main language. The sample shop offers both, and its main language is English.
-- **BR2:** Everything that the site itself writes is in the chosen language: pages, menu, buttons, messages, the status of an order, the title of the browser tab, and the texts that only a screen reader reads. What people entered stays as they wrote it: names of products, categories and persons.
+- **BR2:** Everything that the site itself writes is in the chosen language: pages, menu, buttons, messages, the status of an order, the title of the browser tab, and the texts that only a screen reader reads. What people entered stays as they wrote it: names of products, categories and persons, and the articles (`ART:BR10`).
 - **BR3:** Everybody, signed in or not, can change the language on every page, the sign-in page included. Each language is listed under its own name: "English", "Tiếng Việt".
 - **BR4:** A choice applies at once to everything on the screen, messages that are already there included. The user stays on the page, and nothing that they typed or put in the bag is lost. Only a confirmation that disappears by itself may keep the earlier language.
 - **BR5:** Without an earlier choice, the site has the first of the languages set in the user's browser that the shop offers. A regional form, such as English of the United Kingdom, counts as its language. When the shop offers none of them, the site has the main language of the shop.

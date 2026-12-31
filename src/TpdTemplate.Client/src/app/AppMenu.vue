@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 import { useRoute } from 'vue-router'
+import { hasArticles } from '@/features/articles/articles'
 import { useSessionStore } from '@/features/auth/session'
 import { useCartStore } from '@/features/cart/cart'
 import { formatNumber } from '@/shared/format'
@@ -38,6 +39,9 @@ const groups = computed<{ label: string; items: MenuItem[] }[]>(() => [
       { label: t('page.home'), icon: 'i-lucide-house', color: 'var(--shop-icon-home)', routes: ['home'] },
       { label: shopText(shop.productsName), icon: 'i-lucide-coffee', color: 'var(--shop-icon-products)', routes: ['products'] },
       { label: shopText(shop.bagName), icon: 'i-lucide-shopping-bag', color: 'var(--shop-icon-bag)', routes: ['cart'], count: cart.itemCount },
+      ...(hasArticles()
+        ? [{ label: t('page.articles'), icon: 'i-lucide-book-open', color: 'var(--shop-icon-articles)', routes: ['articles', 'article'] } satisfies MenuItem]
+        : []),
     ],
   },
   ...(session.token

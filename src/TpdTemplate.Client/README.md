@@ -37,9 +37,9 @@ To be an administrator, add your address to `Authentication:AdminEmails` of the 
 
 | Command | What it does |
 |---|---|
-| `npm run build` | Type check, then production build into `dist/` |
+| `npm run build` | Type check, then production build into `dist/`. It stops when an article is not complete |
 | `npm run lint` | ESLint. It also checks the import rules of the quick guide |
-| `npm test` | Unit and component tests (Vitest, `src/**/*.test.ts`) |
+| `npm test` | Unit and component tests (Vitest, `src/**/*.test.ts` and `build/**/*.test.ts`) |
 | `npm run e2e` | End-to-end tests (Playwright, `e2e/`) against the real API |
 | `npm run storybook` | Component workshop on port 6006 (`src/**/*.stories.ts`) |
 | `npm run chromatic` | Optional visual regression test of the stories. Needs a Chromatic project and `CHROMATIC_PROJECT_TOKEN` |
@@ -49,7 +49,7 @@ once with `npx playwright install chromium`, or use an installed one: `PLAYWRIGH
 
 ## Make it your shop
 
-The name, the welcome text, what Home and First visit say, the address, the opening hours, the languages, the currencies, the pictures, the colours and the font of the headings are in one folder: follow [`src/shared/shop/README.md`](src/shared/shop/README.md).
+The name, the welcome text, what Home and First visit say, the articles, the address, the opening hours, the languages, the currencies, the pictures, the colours and the font of the headings are in one folder: follow [`src/shared/shop/README.md`](src/shared/shop/README.md).
 
 ## Change it
 

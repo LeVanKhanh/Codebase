@@ -13,7 +13,7 @@ startLanguage()
 // For the browser and for screen readers. The title of the tab follows the page and the language.
 watchEffect(() => (document.documentElement.lang = language.value))
 watchEffect(() => {
-  if (route.meta.title) document.title = `${route.meta.title()} · ${shop.name}`
+  if (route.meta.title) document.title = `${route.meta.title(route)} · ${shop.name}`
 })
 
 // Until the first page is known there is no frame either, or the menu would flash before the sign-in page.

@@ -7,6 +7,7 @@ export const texts = {
 
   'page.home': 'Home',
   'page.firstVisit': 'First visit',
+  'page.articles': 'Articles',
   'page.signIn': 'Sign in',
   'page.orders': 'My orders',
   'page.order': 'Order',
@@ -15,6 +16,18 @@ export const texts = {
 
   'home.viewProducts': 'View {products}',
   'home.message': 'Message of the morning',
+  'home.readArticles': 'Read articles',
+  'home.newArticles': 'New articles',
+  'home.seeAllArticles': 'See all',
+  'home.suggestedBook': 'Suggested book',
+  'home.aboutBook': 'What we thought of it',
+
+  'articles.topic': 'Topic',
+  'articles.allTopics': 'All',
+  'articles.none': 'There is no article yet.',
+  'articles.minutesToRead': '{minutes} min read',
+  'articles.readOn': 'Read on',
+  'articles.all': 'All articles',
 
   'firstVisit.intro': 'Your first visit',
   'firstVisit.pond': 'Watch the fish',

@@ -84,6 +84,8 @@ for (const { language, locale, names } of [
     for (const { name, url, sign } of [
       { name: 'Home', url: '/', sign: 'h1' },
       { name: 'the list of products', url: '/products', sign: 'article:has-text("Mocha")' },
+      { name: 'the articles', url: '/articles', sign: 'main article' },
+      { name: 'an article', url: '/articles/khu-vuon-bi-mat', sign: 'main article' },
       { name: 'the bag, empty', url: '/cart', sign: 'main a' },
       { name: 'the orders', url: '/orders', sign: 'td:has-text("ORD-2026-000003")' },
       { name: 'an order', url: '/orders/1', sign: 'main li' },

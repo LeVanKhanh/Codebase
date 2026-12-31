@@ -191,12 +191,21 @@ test.describe('the colours of the shop', () => {
       await page.goto('/')
       await expect(page.getByRole('heading', { name: homeTitle })).toBeVisible()
       await expect(page.getByRole('heading', { name: 'Cà phê muối' })).toBeVisible()
-      await expectReadable('Coffee Shop', 'Welcome!', 'Sign in', 'Shop', 'Home', 'Menu', 'My bag')
+      await expectReadable('Coffee Shop', 'Welcome!', 'Sign in', 'Shop', 'Home', 'Menu', 'My bag', 'Articles')
       await expectReadable('Coffee of today', 'Cà phê phin, kem muối', '₫35,000', 'View menu', 'Message of the morning', 'Nguyễn Bỉnh Khiêm')
+      // The cover of a book has colours of its own: ART_ANY_PAG_EC_007 in articles.spec.ts.
+      await expectReadable('Read articles', 'New articles', 'Books', '1 min read', 'Read on', 'See all', 'Suggested book', 'What we thought of it')
 
       await page.getByRole('link', { name: 'First visit' }).click()
       await expect(page.getByRole('heading', { name: 'Watch the fish' })).toBeVisible()
       await expectReadable('Your first visit', 'Corners', 'Visit us', 'The reading room, air-conditioned')
+
+      await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Articles' }).click()
+      await expect(page.getByRole('heading', { name: 'Articles' })).toBeVisible()
+      await expectReadable('All', 'Knowledge', 'Bàn nhỏ bên cửa sổ', '1 min read', 'Read on')
+      await page.getByRole('link', { name: 'Read on Khu vườn' }).click()
+      await expect(page.getByRole('link', { name: 'All articles' })).toBeVisible()
+      await expectReadable('Books', 'All articles', 'Khu vườn bí mật và niềm vui chăm chút')
 
       await page.getByRole('link', { name: 'Sign in' }).click()
       await signIn(page, { name: 'Alice Martin', isAdmin: true })

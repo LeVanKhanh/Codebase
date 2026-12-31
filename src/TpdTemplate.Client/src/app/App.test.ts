@@ -103,7 +103,7 @@ describe('the identity of the shop', () => {
 
     expect(title()).toBe('Our books')
     expect(document.title).toContain('Our books')
-    expect(names()).toEqual(['Home', 'Our books', 'My basket', 'My orders'])
+    expect(names()).toEqual(['Home', 'Our books', 'My basket', 'Articles', 'My orders'])
     await vi.waitFor(() => expect(app.find('button[aria-label="Add Novel"]').exists()).toBe(true))
     await app.get('button[aria-label="Add Novel"]').trigger('click')
     await vi.waitFor(() => expect(document.body.textContent).toContain('Novel added'))

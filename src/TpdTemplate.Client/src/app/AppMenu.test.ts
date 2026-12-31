@@ -35,7 +35,7 @@ describe('the items', () => {
     const { app, title } = await open('/')
     const { sidebar, items, signIn } = menuOf(app)
     expect(sidebar().text()).toContain('Welcome!')
-    expect(items().map((item) => item.text())).toEqual(['Home', 'Menu', 'My bag'])
+    expect(items().map((item) => item.text())).toEqual(['Home', 'Menu', 'My bag', 'Articles'])
     expect(sidebar().get('nav').text()).toContain('Shop')
     expect(sidebar().text()).not.toContain('My account')
 
@@ -51,7 +51,7 @@ describe('the items', () => {
     expect(user('Alice Martin')!.text()).toMatch(/^AM\s*Alice Martin$/)
     expect(sidebar().text()).not.toMatch(/Welcome!|Sign in|Administrator/)
     expect(signIn()).toBeUndefined()
-    expect(items().map((item) => item.text())).toEqual(['Home', 'Menu', 'My bag', 'My orders'])
+    expect(items().map((item) => item.text())).toEqual(['Home', 'Menu', 'My bag', 'Articles', 'My orders'])
     expect(sidebar().get('nav').text()).toMatch(/Shop.*My account/s)
   })
 
@@ -84,6 +84,8 @@ describe('the items', () => {
   it.each([
     ['/products', 'Menu', 'Menu'],
     ['/cart', 'My bag', 'My bag'],
+    ['/articles', 'Articles', 'Articles'],
+    ['/articles/ban-nho-ben-cua-so', 'Articles', 'Bàn nhỏ bên cửa sổ'],
     ['/orders', 'My orders', 'My orders'],
     ['/orders/7', 'My orders', 'Order ORD-2026-000007'],
   ])('NAV_ANY_MNU_HP_004: on %s only "%s" stands out', async (url, item, pageTitle) => {
@@ -182,12 +184,12 @@ describe('the sidebar', () => {
   it('NAV_ANY_MNU_BR_007: keeps the names for a screen reader when it is narrow', async () => {
     localStorage.setItem(SIDEBAR_KEY, 'true')
     const signedIn = await open('/', { token: createToken({ name: 'Alice' }) })
-    expect(menuOf(signedIn.app).items().map((item) => item.text())).toEqual(['Home', 'Menu', 'My bag', 'My orders'])
+    expect(menuOf(signedIn.app).items().map((item) => item.text())).toEqual(['Home', 'Menu', 'My bag', 'Articles', 'My orders'])
     expect(menuOf(signedIn.app).user('Alice')).toBeDefined()
 
     sessionStorage.clear()
     const visitor = await open('/')
-    expect(menuOf(visitor.app).items().map((item) => item.text())).toEqual(['Home', 'Menu', 'My bag'])
+    expect(menuOf(visitor.app).items().map((item) => item.text())).toEqual(['Home', 'Menu', 'My bag', 'Articles'])
     expect(menuOf(visitor.app).signIn()).toBeDefined()
   })
 })
@@ -236,7 +238,7 @@ describe('signing out', () => {
     expect(sidebar().text()).toContain('Welcome!')
     expect(signIn()).toBeDefined()
     expect(sidebar().text()).not.toContain('Alice')
-    expect(items().map((item) => item.text())).toEqual(['Home', 'Menu', 'My bag'])
+    expect(items().map((item) => item.text())).toEqual(['Home', 'Menu', 'My bag', 'Articles'])
   })
 })
 
@@ -247,7 +249,7 @@ describe('a sign-in that has expired', () => {
     expect(sidebar().text()).toContain('Welcome!')
     expect(signIn()).toBeDefined()
     expect(document.body.textContent).not.toContain('Alice')
-    expect(items().map((item) => item.text())).toEqual(['Home', 'Menu', 'My bag'])
+    expect(items().map((item) => item.text())).toEqual(['Home', 'Menu', 'My bag', 'Articles'])
   }
 
   it.each([

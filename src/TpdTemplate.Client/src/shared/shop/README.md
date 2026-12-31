@@ -16,6 +16,9 @@ Everything that says whose shop this is. Change it here, and it changes everywhe
 | the pond on First visit | replace `first-visit/pond.webp`, or change `pondPicture` in `shop.ts` | wide, about 2000 × 800 pixels, without fish: they are drawn on top. A phone shows only a part a little left of the middle |
 | the corners on First visit | `corners` in `shop.ts`: picture, what is on it, name and a sentence, the texts once for each language | pictures 3 wide to 2 high, about 1080 × 720 pixels. Three corners fill a row on a wide screen |
 | the steps on First visit | `steps` in `shop.ts`: title and text, once for each language | as many as you need; the page numbers them |
+| the articles | the files in `articles/`, one for each article | see *An article*. Without any file nothing on the site leads to articles |
+| the topics of the articles | `articleTopics` in `shop.ts`: a name once for each language | in the order of the buttons. The `id` is what an article names, and is in the address of the page: lower-case letters without accents, digits and hyphens. A topic without an article has no button |
+| the suggested book on Home | `suggestedBook` in `shop.ts`: title and author once for each language, and the article about it | `article` is the name of its file without `.md`. If you suggest none, delete `suggestedBook` |
 | the address, the phone number and the map | `address`, `phone` and `map` in `shop.ts` | with `+` and the country in the phone number, people can call from abroad. Write only the digits to dial, so no "(0)" and no extension: `+49 30 123456`. `map` is the link that Google Maps gives under "Share". The sample has an invented address and number: **change them before you open** |
 | the opening hours | `openingHours` in `shop.ts` | see *The opening hours* |
 | the colours | the values at the top of `colors.css` | the primary and the secondary colour and the background of the pages have one value for light and one for dark mode |
@@ -36,6 +39,44 @@ After changing a colour, check that text is still easy to read, in both modes: a
 4. Give the product the name of the file as its `picture`, with `POST` or `PUT /api/v1/products`. There is no page for this yet.
 
 A product without a picture, or with a name that is not in the folder, gets a drawing in your colours. Delete the sample pictures that you do not use.
+
+## An article
+
+An article is a file in `articles/`, such as `iced-coffee.md`. The name of the file is its address on the site, here `/articles/iced-coffee`: use lower-case letters without accents, digits and hyphens,
+and leave it as it is once people have the link. The file starts with lines about the article, between two lines `---`, and then has the text:
+
+```markdown
+---
+title: What is in a glass of iced coffee?
+topic: coffee
+date: 2026-12-31
+language: en
+opening: One or two sentences. They are on the card, and at the start of the article.
+picture: iced-coffee.webp
+pictureText: A glass of iced coffee on a wooden table
+---
+
+The first paragraph. An empty line starts the next one.
+
+## A heading
+
+With **bold** and *italic* words, [a link](https://example.com), and
+
+- a list
+- of things
+
+> and a quote.
+```
+
+- Write each value on one line, as it is, without quotes around it.
+- `topic` is the `id` of a topic in `shop.ts`. `date` gives the order, the newest first. It hides nothing: an article of tomorrow is there today.
+- `language` is that of the article, such as `en` or `vi`. It stays in it, whatever language the site is in.
+- The picture lies next to the file. Make it 2 wide to 1 high, about 1440 × 720 pixels; a card shows its middle. `pictureText` says what is on it, for somebody who cannot see it.
+- For a book, write `bookTitle: …` and `bookAuthor: …` in place of `picture` and `pictureText`: the site draws the cover.
+- The reading time is counted. Tables, HTML and pictures within the text are not possible: they are shown as you typed them.
+- With many articles, put them into folders, such as `articles/2027/`. The address stays the name of the file, so no two may have the same.
+
+When something is missing or wrong, `npm run build` stops and says in which article. `npm run dev` says it too, in the terminal and on the page.
 
 ## The product of today
 
@@ -67,15 +108,17 @@ The site is in English (`en`) and Vietnamese (`vi`). A language has its short co
 2. Add a line for `fr` in `../language/texts/index.ts`.
 3. Add `'fr'` to `languages` in `shop.ts`, and `fr: '…'` to every text in that file that has `en` and `vi`.
 
-No page has to be changed. Names of products and categories are shown as you entered them, and the e-mails of the shop are in English.
+No page has to be changed. Articles stay in their own language. Names of products and categories are shown as you entered them, and the e-mails of the shop are in English.
 
-## Where the pictures, the font and the message come from
+## Where the pictures, the articles, the font and the message come from
 
 | File | Source | Licence |
 |---|---|---|
 | `picture.webp` | designed by the owner of this repository, December 2026 | free to use, change and share, with this site or a site made from it |
 | the four pictures in `first-visit/` | designed by the owner of this repository, December 2026 | the same |
 | the nine pictures in `products/` | designed by the owner of this repository, December 2026 | the same |
+| the four articles in `articles/` | written by the owner of this repository, December 2026. The cover of the book is drawn by the site | the same |
+| the three pictures in `articles/` | the same as in `products/` | the same |
 | the files in `heading-font/` | Lora, © The Lora Project Authors, from the package `@fontsource-variable/lora` 6.0.1 | SIL Open Font License 1.1, in `heading-font/OFL.txt`. It stays with the files |
 | the sample message in `shop.ts` | two lines of the poem "Nhàn" by Nguyễn Bỉnh Khiêm (16th century), translated into English for this site | the poem is in the public domain; the translation is free to use, like the pictures |
 
