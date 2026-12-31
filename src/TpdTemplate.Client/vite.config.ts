@@ -36,6 +36,8 @@ export default defineConfig({
             { color: 'primary', variant: 'solid', class: 'hover:bg-primary/90 active:bg-primary/90' },
           ],
         },
+        // Large enough for a thumb. The margin gives the space back, so the icon stays where it was.
+        toast: { slots: { close: '-m-3 size-11 justify-center' } },
       },
     }),
   ],

@@ -20,13 +20,14 @@ Paths of the client start at `src/TpdTemplate.Client/src/`, those of the back en
 | `MENU:BR1`, `MAINT:BR1` | `app/router.ts`; `[AllowAnonymous]` on both lists in `ProductsController`, `CategoriesController` | | done |
 | `MENU:BR2`, `BR3`, `BR10`, `BR12` | `features/products/ProductCard.vue`, `shared/shop/productPictures.ts` | | done |
 | `MENU:BR4`, `BR16` | `features/products/ProductList.vue` | | done |
-| `MENU:BR5` | `features/products/CategoryButtons.vue` | | done |
+| `MENU:BR5` | `features/products/CategoryButtons.vue`; an unknown category: `ProductsPage.vue` | | done |
 | `MENU:BR6` to `BR9` | `features/products/ProductsPage.vue`, `filters.ts`, `api.ts` | | done |
 | `MENU:BR11` | `app/userChange.ts` | | done |
 | `MENU:BR13` | `ProductCard.vue`, `CategoryButtons.vue`: `primary` and `secondary` | | done |
-| `MENU:BR14`, `BR15` | the same; `app/App.vue`, `shared/ui/LanguageSwitch.vue` for the size of the buttons in the header | | done |
+| `MENU:BR14`, `BR15` | the same; `app/App.vue`, `shared/ui/LanguageSwitch.vue` for the size of the buttons in the header; `shared/ui/ErrorAlert.vue` for "Try again"; `vite.config.ts` for the one that closes a confirmation | | done |
 | `MAINT:BR2`, `BR15`, `BR16`, `VR12`, `VR13`, `ADD:BR6`, `BR7`, `VR11`, `VR12` | `Product`, `ProductBaseValidator`, `ProductAdd`, `ProductUpdate` | 422 on the field | done |
 | `MAINT:BR6`, `BR13` | `SearchableText`, `Product.SearchText`, `GetProductsPaged` | | done |
+| `MAINT:VR14` | `GetProductsPaged.Validator`; `features/products/ProductsPage.vue`, `filters.ts` | 422 on `Search` | done |
 | `MAINT:BR12` | `AuditSaveChangesInterceptor`; `SearchText` is left out with `[HistoryIgnored]` | | done |
 | `MAINT:BR14` | `GetProductsPaged`: `CanBeOrdered`; `StockQuantity` is null unless an administrator asks | | done |
 | `SHOP:BR1`, `BR7` | `currencies` in `shared/shop/shop.ts`, `features/cart/CartPage.vue` | | done |
@@ -63,6 +64,12 @@ Paths of the client start at `src/TpdTemplate.Client/src/`, those of the back en
 - `dotnet build`: 0 warnings, 0 errors. No model change without a migration.
 - `vue-tsc --build`: 0 errors. `eslint . --max-warnings 0`: 0 problems. `vite build` and `storybook build`: succeeded.
 - Looked at in the browser: 375 and 1366 pixels wide, light and dark, English and Vietnamese, as a visitor and as an administrator, with a product sold out, one without a price, one without a picture.
+
+2026-12-31, after the review, on `83cc710` with the corrections:
+
+- The same commands: no error, no warning, no model change without a migration.
+- The migration also removes accents that are stored as characters of their own. Tried on SQL Server LocalDB with five names, each written in both ways: the search text is the one that the domain makes.
+  A database that already has this migration keeps the old text of such a name until the product is updated.
 
 **Open:**
 

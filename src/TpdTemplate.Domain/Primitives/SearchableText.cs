@@ -16,7 +16,7 @@ public static class SearchableText
     {
         var result = new StringBuilder(text.Length);
         // Decomposed, a letter and its accents are characters of their own.
-        foreach (char character in text.Normalize(NormalizationForm.FormD))
+        foreach (char character in WithoutInvalid(text).Normalize(NormalizationForm.FormD))
         {
             if (CharUnicodeInfo.GetUnicodeCategory(character) == UnicodeCategory.NonSpacingMark) continue;
             char lower = char.ToLowerInvariant(character);
@@ -25,4 +25,9 @@ public static class SearchableText
         }
         return result.ToString().Normalize(NormalizationForm.FormC);
     }
+
+    /// <summary>Half of a surrogate pair and U+FFFE are no characters: String.Normalize throws on them. Anybody can send one in a search.</summary>
+    private static string WithoutInvalid(string text) =>
+        // The enumeration already gives the replacement character for half of a pair.
+        string.Concat(text.EnumerateRunes().Where(rune => rune.Value != 0xFFFE && rune != Rune.ReplacementChar));
 }

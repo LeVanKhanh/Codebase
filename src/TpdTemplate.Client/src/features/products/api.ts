@@ -43,6 +43,9 @@ export interface ProductFilters {
 
 export const PRODUCTS_PER_PAGE = 12
 
+/** Same limit as GetProductsPaged.Validator. */
+export const SEARCH_MAX_LENGTH = 100
+
 export const getProducts = (filters: ProductFilters, signal?: AbortSignal) =>
   request(pagedSchema(productSchema), '/api/v1/products', {
     query: { ...filters, limit: PRODUCTS_PER_PAGE },

@@ -328,6 +328,35 @@ describe('more products than one page holds', () => {
   })
 })
 
+describe('an address that makes no sense', () => {
+  it.each([
+    ['a category that does not exist', '/products?categoryId=999'],
+    ['a search of 101 characters', `/products?search=${'a'.repeat(101)}`],
+  ])('MEN_ANY_PRD_EC_005: with %s shows the whole menu', async (_, url) => {
+    const { app, chosen, expectNames } = await openMenu({ url })
+    await expectNames(...sample.map(({ name }) => name))
+    expect(chosen()).toEqual(['All'])
+    expect(app.get<HTMLInputElement>('input[aria-label="Search products"]').element.value).toBe('')
+  })
+
+  it('MENU:BR5: never says that nothing was found before it knows whether the category exists', async () => {
+    let answer: (response: Response) => void = () => {}
+    const { app } = await open('/products?categoryId=999', {
+      api: { '/api/v1/categories': () => new Promise((resolve) => (answer = resolve)), '/products': catalogue() },
+    })
+    await flushPromises()
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(app.get('main').text()).not.toContain('No products match your search.')
+    answer(Response.json(categories))
+    await vi.waitFor(() => expect(app.findAll('main article')).toHaveLength(9))
+  })
+})
+
+it('MAINT:VR14: the search field takes no more than the API does', async () => {
+  const { app } = await openMenu()
+  expect(app.get('input[aria-label="Search products"]').attributes('maxlength')).toBe('100')
+})
+
 describe('MEN_ANY_PRD_EC_004', () => {
   it('shows placeholders while the products are loading', async () => {
     const { app, names } = await openMenu({ products: () => new Promise(() => {}) })

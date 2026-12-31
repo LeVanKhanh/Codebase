@@ -46,8 +46,8 @@ products and upload pictures (B2, B3); a bag that opens without signing in; the 
 |---|---|---|---|
 | [Specs](specs/plan.md) | `manage-specs-agent` | done | approved, 2026-12-30 |
 | [Development](development/plan.md) | `development-agent` | done | build and lint without a problem, 2026-12-30 |
-| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | 27 scenarios passed, 2026-12-30; one open point |
-| Review | `code-review-agent` | not started | |
+| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | 30 scenarios passed, 2026-12-31 |
+| Review | `code-review-agent` | in progress | on `83cc710`, 2026-12-31: changes requested, 1 that blocks and 4 small ones. All corrected; the corrections are not reviewed yet |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.
 
@@ -64,3 +64,4 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 | 2026-12-30 | The nine pictures of the design may be used again by others | requester: "Agreed", to the question that asked for it |
 | 2026-12-30 | The main action and the chosen category follow the tone of the page, wood; garden green is the second colour | requester |
 | 2026-12-30 | The currency of the shop can be configured; the sample and its prices are in VND. So B10 is part of this feature | requester |
+| 2026-12-31 | After the review: an address with an unknown category shows everything, with "All" chosen; a search has at most 100 characters | requester: "Fix all", to the proposal of both |

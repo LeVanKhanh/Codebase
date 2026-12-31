@@ -5,8 +5,8 @@
 - **Existing Test Cases:** none (template example)
 - **Depends on:** [`product-add-specs.md`](product-add-specs.md) (must stay consistent: same rules on name, category, description and picture, and a deleted product keeps its SKU) · [`product-price-schedule-specs.md`](product-price-schedule-specs.md) (the price in force) · [`order-place-specs.md`](../Orders/order-place-specs.md) (a pending order blocks a deletion)
 - **Citation prefix:** `MAINT:` · **Scenario-id prefixes:** `PUP_` (`ProductUpdate`), `PDL_` (`ProductDelete`), `PLS_` (`GetProductsPaged`), `CAD_` (`CategoryAdd`), `PRD_` (any change of a product)
-- **Last synced:** 2026-12-30
-- **Provenance:** the rules below are `[inferred-from-code]`: written from the example implementation, not from a PO decision. Exceptions, from `feature-menu-cards`: BR13 to BR16, VR12, VR13, and what BR1, BR2, BR6 and BR12 say about visitors, descriptions and pictures.
+- **Last synced:** 2026-12-31
+- **Provenance:** the rules below are `[inferred-from-code]`: written from the example implementation, not from a PO decision. Exceptions, from `feature-menu-cards`: BR13 to BR16, VR12 to VR14, and what BR1, BR2, BR6 and BR12 say about visitors, descriptions and pictures.
 
 > This spec groups six small handlers because they share one `.feature`. For a real product, split it
 > into one slice per write (see the layout note in the [Spec Map](../README.md#known-gaps)).
@@ -92,7 +92,7 @@ None.
 - **id:** int, required (route) - The product
 
 ### GetProductsPaged
-- **Search:** string, optional - Part of the name, of the description or of the SKU
+- **Search:** string, optional, at most 100 characters - Part of the name, of the description or of the SKU
 - **CategoryId:** int, optional - Keeps only this category
 - **OrderBy:** string, optional, `Name`, `Sku` or `StockQuantity`, any case - Sort column
 - **Descending:** bool, optional, default false - Sort direction
@@ -121,6 +121,7 @@ None.
 - **VR6:** The sort column is one of the three allowed. 422 on `OrderBy`: "Cannot sort by '{column}'."
 - **VR12:** `Description` is at most 200 characters. 422 on `Description`: "Description must be at most 200 characters long."
 - **VR13:** `Picture` is a file name of at most 64 characters: lower-case letters without accents, digits and hyphens, then `.webp`, `.avif`, `.jpg`, `.jpeg` or `.png`. 422 on `Picture`: "Picture must be a file name such as 'latte.webp', at most 64 characters long."
+- **VR14:** `Search` is at most 100 characters. 422 on `Search`: "Search must be at most 100 characters long."
 
 ### Category Validation
 - **VR7:** `Name` is provided. 422 on `Name`: "Name must be provided."
@@ -249,6 +250,25 @@ Examples:
   | te-p       | TE-PEAC |
 ```
 
+#### PLS_ANY_PRD_EC_001: A search with something that is no character
+Validates: BR13
+```gherkin
+Given the product "TE-PEAC" is named "Trà đào"
+When somebody searches the catalogue for "dao", with the code U+FFFE in it, which Unicode gives to no character
+Then the catalogue shows "TE-PEAC"
+```
+
+#### PLS_ANY_PRD_FV_002: The length of a search
+Validates: VR14
+```gherkin
+When somebody searches the catalogue for "<Search>"
+Then the outcome is "<Outcome>"
+Examples:
+  | Search      | Outcome                                        |
+  | 100 letters | success                                        |
+  | 101 letters | Search must be at most 100 characters long.    |
+```
+
 #### PLS_ANY_PRD_BR_001: Whether a product can be ordered
 Validates: BR14
 ```gherkin
@@ -313,7 +333,8 @@ Then it is refused with "CONCURRENCY_CONFLICT"
 
 ### Boundary Conditions
 - Deleting a product twice answers 404 the second time: a deleted product is not found.
-- The length of a name or a description is checked before trimming.
+- The length of a name, a description or a search is checked before trimming.
+- What Unicode does not accept as a character counts for nothing in a search, and in what is searched. The name itself is stored as entered.
 - Sorting on equal values falls back to the product id, so pages do not overlap.
 - Whether the uniqueness of a category name ignores case depends on the collation of the database. The search does not depend on it (BR13).
 - Everybody may sort by `StockQuantity`. The order tells which product has more units, not how many. Accepted: the site does not offer it.

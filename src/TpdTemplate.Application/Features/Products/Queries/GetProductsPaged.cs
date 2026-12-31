@@ -6,6 +6,9 @@ namespace TpdTemplate.Application.Features.Products.Queries;
 
 public static class GetProductsPaged
 {
+    /// <summary>Long enough for what somebody types. SQL Server fails on a pattern of about 4000 characters.</summary>
+    public const int SearchMaxLength = 100;
+
     public sealed class Query : QueryParameter, IRequest<PagedResponse<Result>>
     {
         public string? Search { get; set; }
@@ -39,10 +42,16 @@ public static class GetProductsPaged
 
     public sealed class Validator : AbstractValidator<Query>
     {
-        public Validator() =>
+        public Validator()
+        {
             RuleFor(q => q.OrderBy)
                 .Must(orderBy => string.IsNullOrEmpty(orderBy) || s_sortable.Contains(orderBy))
                 .WithMessage(q => CommonErrors.NotSortable.Format(q.OrderBy!));
+
+            RuleFor(q => q.Search)
+                .MaximumLength(SearchMaxLength)
+                .WithMessage(CommonErrors.MaxLength.Format(nameof(Query.Search), SearchMaxLength));
+        }
     }
 
     public sealed class Handler(IUnitOfWork unitOfWork, IDateTimeProvider clock, ICurrentUser currentUser) : IRequestHandler<Query, PagedResponse<Result>>

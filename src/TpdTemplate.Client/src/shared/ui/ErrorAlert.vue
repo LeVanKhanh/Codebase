@@ -23,7 +23,9 @@ const content = computed(() => {
   return { title: t('error.unexpected'), description: t('error.noReasonHelp') }
 })
 const actions = computed(() =>
-  props.onRetry ? [{ label: t('error.tryAgain'), color: 'error' as const, variant: 'outline' as const, onClick: props.onRetry }] : [],
+  props.onRetry
+    ? [{ label: t('error.tryAgain'), color: 'error' as const, variant: 'outline' as const, class: 'h-11 px-4', onClick: props.onRetry }]
+    : [],
 )
 
 function headingOf(status: number): string {

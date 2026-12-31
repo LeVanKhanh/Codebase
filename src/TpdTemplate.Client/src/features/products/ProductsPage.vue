@@ -12,7 +12,7 @@ import { shop } from '@/shared/shop/shop'
 import ErrorAlert from '@/shared/ui/ErrorAlert.vue'
 import AdjustStockModal from './AdjustStockModal.vue'
 import CategoryButtons from './CategoryButtons.vue'
-import { PRODUCTS_PER_PAGE, type Product, type ProductFilters } from './api'
+import { PRODUCTS_PER_PAGE, SEARCH_MAX_LENGTH, type Product, type ProductFilters } from './api'
 import { parseFilters } from './filters'
 import ProductList from './ProductList.vue'
 import { useCategories, useProducts } from './queries'
@@ -23,11 +23,17 @@ const toast = useToast()
 const cart = useCartStore()
 const session = useSessionStore()
 
+const { data: categories, isPending: areCategoriesPending } = useCategories()
 // The URL owns the filters, so a filtered list can be shared, reloaded and reached with the Back button.
-const filters = computed(() => parseFilters(route.query))
+const filters = computed(() => {
+  const asked = parseFilters(route.query)
+  const isUnknown = categories.value?.every(({ categoryId }) => categoryId !== asked.categoryId)
+  return isUnknown ? { ...asked, categoryId: undefined } : asked
+})
 const isSignedIn = computed(() => session.token !== '')
 const { data, error, isPending, isPlaceholderData, fetchStatus, refetch } = useProducts(filters, isSignedIn)
-const { data: categories } = useCategories()
+// Nothing in a category that may not exist does not mean that nothing was found.
+const isUnsure = computed(() => areCategoriesPending.value && filters.value.categoryId !== undefined && data.value?.items.length === 0)
 const { data: currentUser } = useCurrentUser(isSignedIn)
 // Once the sign-in has ended, the last answer about the user may still be there.
 const isAdmin = computed(() => isSignedIn.value && currentUser.value?.isAdmin === true)
@@ -90,6 +96,7 @@ function onAdjusted(product: Product, stockQuantity: number): void {
       <UInput
         v-model="search"
         type="search"
+        :maxlength="SEARCH_MAX_LENGTH"
         icon="i-lucide-search"
         class="w-full sm:w-80"
         :ui="{ base: 'h-11 rounded-full bg-(--shop-card)' }"
@@ -105,7 +112,7 @@ function onAdjusted(product: Product, stockQuantity: number): void {
       <template v-else>
         <ProductList
           :products="data?.items ?? []"
-          :loading="isPending || isPlaceholderData"
+          :loading="isPending || isPlaceholderData || isUnsure"
           :can-adjust="isAdmin"
           @add="addToCart"
           @adjust="adjusting = $event"

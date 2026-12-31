@@ -91,6 +91,7 @@ negative amount or an invalid currency and rounds to two decimals. `Add` refuses
 | `IAuditableEntity` (on every `BaseEntity`) | `CreatedBy/Date` and `UpdatedBy/Date` are stamped |
 | `ITrackingHistoryEntity` | field-level changes go to `EntityChangeHistory` |
 | `[HistoryReadable("Stock")]` | names the field in that history the way users read it |
+| `[HistoryIgnored]` | keeps a field that is derived from others, such as `Product.SearchText`, out of that history |
 
 The work is done by the [save interceptor](data-accessor-design.md). An entity never sets these fields.
 

@@ -4,7 +4,7 @@
 - **Source Feature:** `feature-menu-cards`
 - **Depends on:** [`product-maintenance-specs.md`](product-maintenance-specs.md) (what the catalogue answers, the search and the categories) · [`product-stock-adjust-specs.md`](product-stock-adjust-specs.md) (the action of an administrator) · [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (colours, headings, pictures, currencies) · [`app-navigation-specs.md`](../Navigation/app-navigation-specs.md) (the way to the page and to the bag) · [`site-language-specs.md`](../Languages/site-language-specs.md) (texts and amounts)
 - **Citation prefix:** `MENU:` · **Scenario-id prefixes:** `MEN_ANY_PRD`, `MEN_ADM_PRD`
-- **Last synced:** 2026-12-30
+- **Last synced:** 2026-12-31
 
 "The menu" in this file is the page with the list of products, which the sample shop calls "Menu". The menu of the site is in `NAV:`.
 
@@ -26,7 +26,7 @@
 - **BR2:** Each product is a card with its picture, its name, its description when it has one, its price of today in the currency of the product, and a button that adds it to the bag.
 - **BR3:** All pictures have the same shape and fill it. A product without a picture, or whose picture cannot be loaded, has a drawing in the colours of the shop in its place, never an empty or broken one.
 - **BR4:** The cards are in two columns on a screen narrower than 800 pixels, in three from 800 pixels and in four from 1650 pixels.
-- **BR5:** The categories are a row of buttons above the cards: "All" first, then every category by name. One of them is always chosen and stands out, not by its colour alone. The row can be moved sideways when it is wider than the screen, and the chosen category is then in view.
+- **BR5:** The categories are a row of buttons above the cards: "All" first, then every category by name. One of them is always chosen and stands out, not by its colour alone. The row can be moved sideways when it is wider than the screen, and the chosen category is then in view. An address with a category that does not exist counts as "All".
 - **BR6:** A search field above the cards finds products as `MAINT:BR6` and `MAINT:BR13` say. It works together with the chosen category. Changing one of them keeps the other and goes back to the first page.
 - **BR7:** The chosen category, the search and the page are in the address: a link, a reload and the Back button show the same list. `[inferred-from-code]`
 - **BR8:** A page of the menu has at most 12 products. Whoever goes to another page sees its first products, not its end.
@@ -60,8 +60,8 @@
 None.
 
 ## Inputs (Dev input)
-- **Category:** optional, one of the existing ones - "All" when none is chosen
-- **Search:** text, optional
+- **Category:** optional, one of the existing ones - "All" when none is chosen, or when the address has one that does not exist
+- **Search:** text, optional, at most 100 characters (`MAINT:VR14`) - the field takes no more, and an address with more counts as no search
 - **Page:** number, optional, 1 or more - an address with something else shows the first page
 
 ### The sample menu
@@ -259,6 +259,10 @@ Then the page does not move sideways
 And "Trà trái cây" is in view
 And every name, description and price is shown whole
 And every button can be touched on an area of at least 44 × 44 pixels
+When she adds "Trà đào"
+Then the button that closes the confirmation can be touched on an area of that size too
+When she opens the menu again and the server cannot be reached
+Then so can the button "Try again"
 
 Examples:
   | language   |
@@ -289,12 +293,26 @@ Examples:
   | the server cannot be reached      | what went wrong, and a button "Try again"           |
 ```
 
+#### MEN_ANY_PRD_EC_005: An address that makes no sense
+Validates: BR5, BR6, BR7
+```gherkin
+Given Alice has a link to the menu with <address>
+When she opens it
+Then "All" is chosen
+And she sees the nine products of the sample, and the search field is empty
+
+Examples:
+  | address                          |
+  | a category that does not exist   |
+  | a search of 101 characters       |
+```
+
 ### Rules without a scenario
 None.
 
 ## Edge Cases
 - The bag lives in the open page: a reload empties it, for a visitor as for a customer. Where Google's sign-in leaves the page, BR11 still has to hold.
 - What is in the bag is checked again when the order is placed (`PLACE:`): a product may be sold out by then.
-- An address with a category that does not exist shows that nothing was found.
+- When the categories cannot be loaded, the site cannot tell whether the one in the address exists: the products are then shown as the address asks, and only "All" is offered.
 - A product priced in another currency than the shop's shows its own currency. Prices are not converted on the menu.
 - A visitor can open the menu and fill the bag, but the bag itself still asks for a sign-in (`NAV_ANY_MNU_PM_003`).

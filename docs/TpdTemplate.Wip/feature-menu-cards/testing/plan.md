@@ -25,6 +25,7 @@ says how each one is proven.
 | `MEN_ANY_PRD_EC_002` | A small phone | `MENU:BR5`, `BR14`, `BR15` | browser | passed |
 | `MEN_ANY_PRD_EC_003` | With the keyboard only | `MENU:BR14` | browser | passed |
 | `MEN_ANY_PRD_EC_004` | Loading, nothing and failure | `MENU:BR16` | web | passed |
+| `MEN_ANY_PRD_EC_005` | An address that makes no sense | `MENU:BR5`, `BR6`, `BR7` | web | passed |
 | `SHP_ANY_SIT_HP_008` | One currency | `SHOP:BR1`, `BR2`, `BR7` | web; browser, `e2e/order.spec.ts` | passed |
 | `SHP_ANY_SIT_HP_009` | Several currencies | `SHOP:BR1`, `BR2`, `BR7` | web | passed |
 | `SHP_ANY_SIT_EC_002` | Vietnamese headings | `SHOP:BR8`, `BR9` | browser: the fonts that the browser draws with, and every address it asks | passed |
@@ -35,6 +36,8 @@ says how each one is proven.
 | `PUP_ADM_PRD_BR_001` | A new description is recorded | `MAINT:BR12` | use case | passed |
 | `PUP_ADM_PRD_FV_001` | A description or a picture that is not valid | `MAINT:BR16`, `VR12`, `VR13` | use case | passed |
 | `PLS_ANY_PRD_HP_002` | The search forgives missing accents | `MAINT:BR6`, `BR13` | use case; on SQL Server: `e2e/order.spec.ts` | passed |
+| `PLS_ANY_PRD_EC_001` | A search with something that is no character | `MAINT:BR13` | use case; API, `ErrorMappingTests` | passed |
+| `PLS_ANY_PRD_FV_002` | The length of a search | `MAINT:VR14` | use case; API, `ErrorMappingTests` | passed |
 | `PLS_ANY_PRD_BR_001` | Whether a product can be ordered | `MAINT:BR14` | use case | passed |
 | `PLS_ANY_PRD_PM_001` | Who reads the catalogue, and who sees the stock | `MAINT:BR1`, `BR14` | use case; API, `AuthenticationTests` | passed |
 
@@ -66,5 +69,13 @@ Three parts of a rule have no scenario, and a test named after the rule: `MENU:B
   just disappeared by itself: a weakness of the test, older than this feature. It now closes it with the keyboard; the whole file then passed, 20 of 20, and this test and its neighbour six times each in both languages.
 - Can they fail? In a copy with 16 rules broken on purpose, 12 of the 25 tests in `menu.test.ts` failed, 12 use cases and 2 API tests.
 
-**Open:** `ErrorMappingTests.The_whole_order_flow_over_http` failed once while the computer was busy, and its message was not kept. It passed in every run since, more than 20, most of them under load. The
-cause is not known.
+2026-12-31, after the review, on `83cc710` with the corrections:
+
+- `TpdTemplate.Application.Tests`: 110 of 110 passed. `TpdTemplate.Api.Tests`: 69 of 69 passed. `vitest run`: 208 of 208 passed.
+- Playwright as above, with a new database: 75 of 75 passed.
+- The new tests failed before the corrections. The two in `ErrorMappingTests` with half of a character and with special characters passed before too, and so did the search of exactly 100 characters.
+- A search of 101 and of 4100 characters, and one with U+FFFE, were also sent to the API on SQL Server: refused, refused, found.
+- `ErrorMappingTests.The_whole_order_flow_over_http` failed now and then, on `main` too: all requests and the background service shared one SQLite connection. Its order steps, repeated without a
+  pause in a copy: 113 of 3518 rounds failed before, 0 of 3546 with a connection for each.
+
+**Open:** nothing.

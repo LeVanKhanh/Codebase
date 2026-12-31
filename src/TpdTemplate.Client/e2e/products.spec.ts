@@ -11,6 +11,16 @@ async function openMenu(page: Page, url = '/products'): Promise<void> {
   await expect(cards(page).first()).toBeVisible()
 }
 
+/** The buttons that are hard to hit with a thumb. */
+const tooSmallButtons = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('button')]
+      .filter((button) => button.checkVisibility())
+      .map((button) => ({ name: button.ariaLabel ?? button.textContent, ...(button.getBoundingClientRect().toJSON() as DOMRect) }))
+      .filter(({ width, height }) => width < 44 || height < 44)
+      .map(({ name, width, height }) => `${name}: ${width} × ${height}`),
+  )
+
 for (const { width, columns } of [
   { width: 375, columns: 2 },
   { width: 799, columns: 2 },
@@ -53,14 +63,19 @@ for (const { language, locale } of [
       expect(await unreadableTexts(page.locator('main ul'))).toEqual([])
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
 
-      const tooSmall = await page.evaluate(() =>
-        [...document.querySelectorAll<HTMLElement>('button')]
-          .filter((button) => button.checkVisibility())
-          .map((button) => ({ name: button.ariaLabel ?? button.textContent, ...(button.getBoundingClientRect().toJSON() as DOMRect) }))
-          .filter(({ width, height }) => width < 44 || height < 44)
-          .map(({ name, width, height }) => `${name}: ${width} × ${height}`),
-      )
-      expect(tooSmall).toEqual([])
+      expect(await tooSmallButtons(page)).toEqual([])
+
+      await cards(page).filter({ hasText: 'Trà đào' }).getByRole('button').click()
+      const confirmation = page.getByRole('region').getByRole('listitem')
+      await expect(confirmation).toContainText('Trà đào')
+      await expect(confirmation.getByRole('button')).toBeVisible()
+      expect(await tooSmallButtons(page)).toEqual([])
+
+      await page.route(/\/api\/v1\/products\?/, (route) => route.abort())
+      await page.reload()
+      // The client asks three times before it gives up.
+      await expect(page.getByRole('alert').getByRole('button')).toBeVisible({ timeout: 15_000 })
+      expect(await tooSmallButtons(page)).toEqual([])
     })
   })
 }

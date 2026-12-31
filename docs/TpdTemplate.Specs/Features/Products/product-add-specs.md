@@ -179,4 +179,4 @@ Then validation fails on "Sku" with "A product with SKU 'BOOK' already exists."
 
 ### Related Feature Scenarios
 - Later prices: [`product-price-schedule-specs.md`](product-price-schedule-specs.md).
-- No endpoint adjusts the stock after creation: it only moves when orders are placed or cancelled.
+- The stock after creation: it moves when orders are placed or cancelled, and when an administrator adjusts it, see [`product-stock-adjust-specs.md`](product-stock-adjust-specs.md).

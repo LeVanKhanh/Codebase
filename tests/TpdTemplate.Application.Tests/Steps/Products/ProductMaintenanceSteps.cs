@@ -46,7 +46,10 @@ public sealed class ProductMaintenanceSteps(ScenarioContextBase context)
         property == "Description" ? Update(sku, Letters.Of(value), null) : Update(sku, null, Letters.Of(value));
 
     [When("somebody searches the catalogue for {string}")]
-    public Task WhenSearched(string search) => Read(new GetProductsPaged.Query { Search = search });
+    public Task WhenSearched(string search) => Read(new GetProductsPaged.Query { Search = Letters.Of(search) });
+
+    [When("somebody searches the catalogue for {string} with the code U+FFFE in it")]
+    public Task WhenSearchedNoCharacter(string search) => Read(new GetProductsPaged.Query { Search = search.Insert(1, "\uFFFE") });
 
     [When("somebody reads the catalogue")]
     public Task WhenRead() => Read(new GetProductsPaged.Query());

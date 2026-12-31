@@ -39,10 +39,14 @@ namespace TpdTemplate.Infrastructure.DataAccessor.Migrations
             // The products that are already there: the same as SearchableText.Of in the domain, for Latin letters. From now on the domain fills it in.
             const string accented = "àáâãäåāăąạảấầẩẫậắằẳẵặçćĉċčďđèéêëēĕėęěẹẻẽếềểễệĝğġģĥìíîïĩīĭįỉịĵķĺļľñńņňòóôõöōŏőơọỏốồổỗộớờởỡợŕŗřśŝşšţťùúûüũūŭůűųưụủứừửữựŵýÿŷỳỵỷỹźżž";
             const string plain = "aaaaaaaaaaaaaaaaaaaaacccccddeeeeeeeeeeeeeeeeegggghiiiiiiiiiijklllnnnnooooooooooooooooooooorrrssssttuuuuuuuuuuuuuuuuuuwyyyyyyyzzz";
+            // An accent can also be a character of its own, after its letter: these all become the first of them, which is then removed.
+            const string firstAccent = "\u0300";
+            string accents = string.Concat(Enumerable.Range(0x0300, 0x70).Select(code => (char)code));
             // EXEC: in a script, SQL Server would otherwise look for the new column before it exists.
             migrationBuilder.Sql($"""
                 EXEC(N'UPDATE [app].[Product]
-                SET [SearchText] = TRANSLATE(LOWER([Name] + NCHAR(10) + [Sku]) COLLATE Latin1_General_100_BIN2, N''{accented}'', N''{plain}'')');
+                SET [SearchText] = REPLACE(TRANSLATE(LOWER([Name] + NCHAR(10) + [Sku]) COLLATE Latin1_General_100_BIN2,
+                    N''{accented}{accents}'', N''{plain}'' + REPLICATE(N''{firstAccent}'', {accents.Length})), N''{firstAccent}'', N'''')');
                 """);
         }
 

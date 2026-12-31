@@ -102,6 +102,26 @@ Feature: ProductMaintenance
       | huong thao | TE-PEAC |
       | te-p       | TE-PEAC |
 
+  # Validates: BR13
+  @PLS_ANY_PRD_EC_001
+  Scenario: A search with something that is no character
+    Given the described products
+      | Sku     | Name    | Description         |
+      | TE-PEAC | Trà đào | Trà đen, hương thảo |
+    When somebody searches the catalogue for "dao" with the code U+FFFE in it
+    Then the catalogue shows "TE-PEAC"
+
+  # Validates: VR14
+  @PLS_ANY_PRD_FV_002
+  Scenario Outline: The length of a search
+    When somebody searches the catalogue for "<Search>"
+    Then the outcome on "Search" is "<Outcome>"
+
+    Examples:
+      | Search      | Outcome                                     |
+      | 100 letters | success                                     |
+      | 101 letters | Search must be at most 100 characters long. |
+
   # Validates: BR14
   @PLS_ANY_PRD_BR_001
   Scenario Outline: Whether a product can be ordered

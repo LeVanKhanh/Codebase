@@ -184,7 +184,7 @@ Match the message to the `VR` of the spec.
 | Catalogue code | Message | Where |
 |---|---|---|
 | `REQUIRED` | "{field} must be provided." | every command |
-| `MAX_LENGTH` | "{field} must be at most {n} characters long." | names, SKU, description |
+| `MAX_LENGTH` | "{field} must be at most {n} characters long." | names, SKU, description, `Search` of the catalogue |
 | `GREATER_THAN` | "{field} must be greater than {n}." | `Price` |
 | `NOT_NEGATIVE` | "{field} cannot be negative." | `StockQuantity` |
 | `CURRENCY_INVALID` | "{field} must be a three-letter ISO 4217 code." | `Currency` |

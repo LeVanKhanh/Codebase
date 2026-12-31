@@ -28,6 +28,8 @@ Owner: `manage-specs-agent`. What was tried against the requirement, and what it
 | 18 | A product without a picture | The first product of a new owner has none | a drawing: `MENU:BR3` |
 | 19 | Not drawn in the design | dark mode, sold out, no price, loading, nothing found, more than one page, the action on the stock | `MENU:BR8`, `BR10`, `BR12`, `BR16`; dark mode is `SHOP:BR3`, `BR4` |
 | 20 | Names of the sample are in Vietnamese | A visitor who reads English sees "Cà phê muối" | wanted: names are data of the shop (`LANG:BR2`) |
+| 21 | One category is always chosen | An old link has a category that does not exist: no button was chosen, and nothing was found. From the review | it counts as "All": `MENU:BR5` |
+| 22 | Everybody can search | A search of thousands of characters, or with a code that is no character, made the API fail. From the review | at most 100 characters: `MAINT:VR14`; such a code counts for nothing |
 
 ## Questions
 

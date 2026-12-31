@@ -15,7 +15,12 @@ namespace TpdTemplate.Api.Tests.Support;
 /// <summary>The real API in memory, over SQLite, with one local token provider.</summary>
 public sealed class ApiFactory : WebApplicationFactory<Program>
 {
-    private readonly SqliteConnection _connection = new("DataSource=:memory:");
+    // Every request and the background service have a connection of their own, as on a server: SQLite fails when two of them use one at the same time.
+    private readonly string _connectionString = $"DataSource={Guid.NewGuid():N};Mode=Memory;Cache=Shared";
+    // The database lives as long as this connection is open.
+    private readonly SqliteConnection _connection;
+
+    public ApiFactory() => _connection = new SqliteConnection(_connectionString);
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -31,7 +36,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         {
             services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
             services.AddDbContext<AppDbContext>((serviceProvider, options) => options
-                .UseSqlite(_connection)
+                .UseSqlite(_connectionString)
                 .AddInterceptors(serviceProvider.GetRequiredService<AuditSaveChangesInterceptor>()));
         });
     }
