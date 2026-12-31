@@ -300,6 +300,9 @@ Agreed on 2026-12-30:
 | A1 About, A2 Find us | one new page "About us": who the shop is, then address, opening hours, phone and a link to the map | one new item in the group "Shop" |
 | F1 Quote | Home, until A3 designs that page | none |
 
+Changed on 2026-12-31 by the design of the requester, see *The look of Home and First visit*: A2 goes to the page "First visit", which has no item in the menu, and F1 is part of Home.
+Whether A1 still gets the page "About us" is open.
+
 A visitor sees the name, the category and the price of today, and whether a product is available: not the exact stock, and no price of the future (`MAINT:BR5`).
 
 ## How it looks
@@ -333,14 +336,61 @@ buttons for the categories and a search field. It is not stored here. Their word
 - The nine photos of the design were made by the requester with an image generator. They agreed that others may use them again (`SHOP:BR6`).
 - The heading font of the design breaks Vietnamese letters ("muối"), so another one is needed, served by the site itself.
 
+### The look of Home and First visit
+
+On 2026-12-31 the requester brought their own design of Home, and then of a second page, "First visit" ("Lần đầu"). It is an interactive page and is not stored here. Their words:
+
+> Home is settled. And here is the page First visit, which I have designed again.
+>
+> Note: my design of Home and First visit does not affect the sidebar.
+
+To the proposal to build it as the three features 5 to 7 below: "Agreed, write it down."
+
+**Home**, from top to bottom:
+
+| Block | Shows | Feature |
+|---|---|---|
+| Opening | the picture of the shop, the slogan in two lines, and the buttons "Menu", "Read articles" and "First visit" | 5; "First visit" comes with 6, "Read articles" with 7 |
+| Coffee of today | one product with its picture, name, description and price, and a button to the menu | 5 |
+| Message of the morning | a quote with its author (F1) | 5 |
+| New articles | the articles as cards, with a button for each topic | 7 |
+| Suggested book | a book with its cover, and a link to what somebody thought of it | 7 |
+
+**First visit**, from top to bottom:
+
+| Block | Shows |
+|---|---|
+| Watch the fish | a drawn pond with plants and a shoal of fish. A touch anywhere drops food there, and the fish come to it. Two buttons lead to the blocks below |
+| Choose a corner | three corners of the shop, each with a drawing and a sentence: a table by the pond, the reading room, the corner with the flowers of the season |
+| First time at the shop? | three steps: choose, pay at the counter, find a seat |
+| Visit us | address, opening hours and whether the shop is open now, phone, and a button to the map (A2) |
+
+What follows from it, findings and suggestions of the agent:
+
+- **Only the content of the two pages is new.** The sidebar and the top of the page stay as `NAV:BR3` and `NAV:BR6` say. Further items of the menu, the search and the bag at the top, and the
+  bar at the bottom of a phone are drawn in the design and are not part of it.
+- **Without articles, Home does not promise any:** the blocks and the button of feature 7 are left out until it is built.
+- **Colours and font are those of the shop** (`SHOP:BR3`, `SHOP:BR8`). The design uses a font of the device for its headings.
+- **The pictures of Home are on the site already:** the opening has the picture of the shop, the coffee of today that of a sample product. So `SHOP:BR6` is met. The pond and the corners are drawn
+  in code; their source and licence have to be noted.
+- **The quote in the design is not an African proverb.** The story of the lion and the gazelle was found no earlier than 1985, in The Economist, which credits Dan Montano, a securities analyst
+  (<https://quoteinvestigator.com/2011/08/05/lion-gazelle/>). F1 asks for the right author and source: correct it, or take another quote.
+- **"Open now" needs the time zone of the shop**, not that of the visitor. See *The day of the shop*.
+- **The button "Visit us" at the pond should lead to the address.** In the design it leads to the three steps; on a phone the address is only further down.
+- The pond works with the keyboard too, and stands still for somebody whose device asks for less motion, until they feed the fish.
+- The address, the hours, the phone number and the flower of the season in the design are invented, as the sample needs.
+
 ## Open questions
 
 1. Does D0 move from step 1 to step 4, as suggested in *Order*?
 2. What happens to the money when a paid online order is cancelled (D8)?
 3. ~~May customers still choose another currency than the one of the shop (B10)?~~ Settled in `feature-menu-cards`: they choose among the currencies that the shop offers (`SHOP:BR7`).
-4. Do Home and About us follow the look of the menu?
+4. ~~Do Home and About us follow the look of the menu?~~ Home and First visit have a design of their own, see *The look of Home and First visit*.
 5. "Best seller", a label in the design: does the shop set it, or does it follow from the orders?
 6. The dialog to adjust the stock has buttons of 32 pixels. Should they be 44 × 44 pixels to touch, like those of the menu (`MENU:BR14`)?
+7. Who chooses the coffee of today, and how: one product named with the identity of the shop, or another one each day? What does Home show when it is sold out or has no price today?
+8. Is one quote enough to start, or does Home start with the list of F1, a quote for each day or week?
+9. Does the shop still need a page "About us" (A1), now that First visit has the address and the hours? If so, does it get an item in the menu?
 
 ## Features
 
@@ -352,6 +402,12 @@ buttons for the categories and a search field. It is not stored here. Their word
 | 2 | Menu with pictures (B1, B10, and the picture and description of B3) | Everybody chooses from a menu with pictures, priced in the money of the shop | the menu page: **new spec**; add a product, maintain and browse, the identity of the shop: changed | | `feature-menu-cards` |
 | 3 | Favourites | A visitor finds the drinks they like again | favourites: new; the menu of the site: changed | 2 | |
 | 4 | Options (B5) | A customer chooses size and ice | price, bag, order line: changed | 2, B7, D1 | |
+| 5 | Home (A3, F1) | The first page shows the shop | Home: **new spec**; the menu of the site, `NAV:BR1`: changed; the identity of the shop, `SHOP:BR1` and `SHOP:BR2`, with the slogan: changed | 2 | |
+| 6 | First visit (A2) | Somebody who does not know the shop yet learns how a visit works | First visit: **new spec**; Home, with the button to it: changed; the identity of the shop, with address, hours, phone and map: changed | 5 | |
+| 7 | Articles on Home (F2) | A visitor reads articles by topic | articles: **new spec**; Home, with its two blocks and its button: changed | 5 | |
 
 The design brought features 2 to 4. B10 comes with feature 2 and not before it: a price in VND that the bag cannot order in VND would mislead. The screen on which an
 administrator edits the picture and the description stays in B2 and B3.
+
+Features 5 to 7 come from the design of Home and First visit; the split was agreed on 2026-12-31. None has started. Home goes first: it is useful alone, and the way to the other two starts there.
+Feature 7 is probably more than one, because the suggested book is not an article. Split it when its turn comes.
