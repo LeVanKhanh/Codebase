@@ -58,10 +58,10 @@ These have no scenario, and a test of their own:
 
 ## Result
 
-2026-12-31, on the working copy after `137004f`, with the corrections of the review:
+2026-12-31, on `af33224`, after the corrections of the reviews:
 
 - Vitest: 265 passed, 23 of them in `firstVisit.test.ts` and 4 in `FishPond.test.ts`.
-- Playwright, in Edge, on a copy of the client, as the dev server of the requester was running: 110 passed, 21 of them in `first-visit.spec.ts`. After the second review two tests were added to `menu.spec.ts`, and that file and `products.spec.ts` were run again: all passed.
-- .NET: not run again, as nothing there is changed.
+- Playwright, in Edge, on a copy of the client, as the dev server of the requester was running: 112 passed, 21 of them in `first-visit.spec.ts` and 3 new ones in `menu.spec.ts`.
+- .NET: 179 passed, 110 of them of the application and 69 of the API. Nothing there is changed.
 - Each rule was seen to fail: 25 changes that break one, made in a throwaway copy, 14 for Vitest and 11 for Playwright. 24 were caught at once. The test for the way to "Visit us" did not notice that the heading could end up behind the top of the page; it now runs on a lower screen and does. The review found four more that no test noticed: going back to the place, resting, stopping, and the held key. They have tests now, and those were seen to fail too, like those of the other corrections.
 - The defects that the review found are in [development/plan.md](../development/plan.md), *Result*. Not tried: a real phone, a screen reader, and Safari or Firefox.

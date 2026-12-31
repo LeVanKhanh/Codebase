@@ -2,8 +2,8 @@
 
 - **Outcome for the user:** somebody who does not know the shop yet learns how a visit works
 - **From idea:** `coffee-shop-site.md` (A2) · **Depends on:** none in progress; `feature-home` is done
-- **Branch:** `feature/first-visit` · **Specs approved:** `b5605e3`, 2026-12-31: "Approved, with something more: 1 -> add the time zone as well, so that people understand"
-- **Started:** 2026-12-31 · **State:** in progress
+- **Branch:** `feature/first-visit` · **Specs approved:** `b5605e3`, 2026-12-31: "Approved, with something more: 1 -> add the time zone as well, so that people understand" · `NAV:BR18` with `d3d8785`, 2026-12-31: "Approved", and "Agreed" to the exact words of its limit
+- **Started:** 2026-12-31 · **State:** done, 2026-12-31
 
 ## Request
 
@@ -37,11 +37,30 @@ menu, the search and the bar at the bottom of a phone that the design draws.
 | Part | Owner | State | Evidence |
 |---|---|---|---|
 | [Specs](specs/plan.md) | `manage-specs-agent` | done | approved with `b5605e3`, 2026-12-31; `NAV:BR18`, added after the review, approved on the same day |
-| [Development](development/plan.md) | `development-agent` | done | build, type check and lint clean, 2026-12-31; `137004f`; the corrections are in the commit "Correct the findings of the First visit review" |
-| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | 2026-12-31: Vitest 265 and Playwright 110 passed; .NET not run, nothing there is changed |
-| Review | `code-review-agent` | in progress | Approve for `137004f`, 2026-12-31, by an agent that did not write the code: 5 findings that should be fixed, 4 nits. Second review of the corrections: all nine closed, no defect in the code; Request changes for a sentence of `NAV:BR18` that was untrue. It is corrected |
+| [Development](development/plan.md) | `development-agent` | done | build, type check and lint clean, 2026-12-31; `137004f`, `af33224` |
+| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | on `af33224`, 2026-12-31: .NET 179, Vitest 265 and Playwright 112 passed |
+| Review | `code-review-agent` | done | Approve for `137004f`, and for everything up to `af33224`, 2026-12-31, by an agent that did not write the code |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.
+
+## Review
+
+Verdict for `137004f`: **Approve**, with 5 findings that should be fixed and 4 nits. All nine were corrected in `af33224`:
+
+| # | Finding | Result |
+|---|---|---|
+| 1 | A screen reader did not hear the numbers of the steps | corrected |
+| 2 | A click without a place, as assistive technology sends it, dropped the food in a corner | corrected: in the middle |
+| 3 | The scrolling of the whole site had changed without a rule, and tests saw only a part of it | `NAV:BR18`, with tests |
+| 4 | The guide and the code disagreed on the part of the pond that a phone shows; the step for a new language left most texts out | the code was wrong and is corrected; the guide names all texts |
+| 5 | No test saw whether the pond rests, stops, and ignores a held key | tests added |
+| 6 | nit: a phone number with "(0)" gives a wrong link | the guide says how to write it |
+| 7 | nit: the fish were blurred after a move to a sharper screen | corrected |
+| 8 | nit: a typing error in the opening hours broke the page | the build refuses it |
+| 9 | nit: the README of the client did not name First visit | corrected |
+
+The second review found the nine closed and no defect in the code, but asked for changes: a sentence of `NAV:BR18` was untrue from the second page of the list on. It was corrected, with a
+scenario and tests, and the requester approved the rule. The third review: **Approve**, with two remarks on the documents. They are corrected in `d3d8785` and with the closing, and were not reviewed again.
 
 ## You must do
 
@@ -58,3 +77,5 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 | 2026-12-31 | The page names the time zone of the opening hours | requester: "add the time zone as well, so that people understand" |
 | 2026-12-31 | All nine findings of the review are corrected before the merge. The way the whole site scrolls is to become a rule, `NAV:BR18` | requester: "Correct all 9 points" |
 | 2026-12-31 | The text of `NAV:BR18` is approved, with its limit for going back from another site | requester: "Approved" |
+| 2026-12-31 | A word that was twice in the Vietnamese slogan is corrected in the shop and in its spec, `1b335a1` | requester |
+| 2026-12-31 | The feature is complete. Not tried, and left so: a real phone, a real screen reader, Safari and Firefox. The address, the phone number and the map of the sample are invented | requester: "Agreed, close the feature and merge it into main" |
