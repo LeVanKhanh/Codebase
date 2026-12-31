@@ -1,8 +1,8 @@
 # Feature: Find the way around the site
 
 ## Spec Links
-- **Source Feature:** `feature-first-visit`
-- **Depends on:** [`sign-in-specs.md`](../Auth/sign-in-specs.md) (which pages need a sign-in, and where it leads) · [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (name, words and colours) · [`user-current-specs.md`](../Users/user-current-specs.md) (who is an administrator) · [`site-language-specs.md`](../Languages/site-language-specs.md) (changing the language) · [`home-page-specs.md`](../Home/home-page-specs.md) (what Home shows)
+- **Source Feature:** `feature-articles`
+- **Depends on:** [`sign-in-specs.md`](../Auth/sign-in-specs.md) (which pages need a sign-in, and where it leads) · [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (name, words and colours) · [`user-current-specs.md`](../Users/user-current-specs.md) (who is an administrator) · [`site-language-specs.md`](../Languages/site-language-specs.md) (changing the language) · [`home-page-specs.md`](../Home/home-page-specs.md) (what Home shows) · [`article-read-specs.md`](../Articles/article-read-specs.md) (whether there is anything to read)
 - **Citation prefix:** `NAV:` · **Scenario-id prefix:** `NAV_ANY_MNU`
 - **Last synced:** 2026-12-31
 
@@ -15,6 +15,7 @@
 | `feature-languages` | The language at the top of the page | Everybody finds the way to change the language on every page, next to the switch between light and dark | Active | 2026-12-30 |
 | `feature-home` | Home has its content | The site still starts on Home, which now shows the shop. The menu stays as it is | Active | 2026-12-31 |
 | `feature-first-visit` | Pages start at their top | Whoever goes to another page sees its beginning, also after a long page such as First visit, and finds their place again on the way back | Active | 2026-12-31 |
+| `feature-articles` | A way to the articles | Everybody finds what there is to read from every page | Active | 2026-12-31 |
 
 ## Persona
 - **Visitor**, not signed in: looks around, and signs in from the menu.
@@ -29,11 +30,11 @@ The texts quoted here are the English ones (`LANG:BR2`).
 ## Business Rules (PO input)
 - **BR1:** The site starts on Home. Everybody may open it, signed in or not. What it shows is in `HOME:`.
 - **BR2:** Every page except the sign-in page has the menu, for visitors and for signed-in users.
-- **BR3:** The menu has the group "Shop" for everybody: Home, "Menu" and "My bag". A signed-in user also has the group "My account": My orders.
+- **BR3:** The menu has the group "Shop" for everybody: Home, "Menu", "My bag" and, when the shop has an article (`ART:BR14`), Articles. A signed-in user also has the group "My account": My orders.
 - **BR4:** For a visitor, the top of the menu has "Welcome!" and a button "Sign in".
 - **BR5:** For a signed-in user, the top of the menu has their initials and their name. An administrator also sees "Administrator" there; as long as the site does not know whether somebody is one, it does not say so. A menu on the name has their e-mail address, when the sign-in gives one and it is not already there in place of the name, and "Sign out".
 - **BR6:** The top of the page, not the menu, has the name of the shop, the switch for the language when the shop offers more than one, and the switch between light and dark, for everybody.
-- **BR7:** An item has the name of the page it opens. The item of the current page stands out; on the page of one order that is My orders.
+- **BR7:** An item has the name of the page it opens. The item of the current page stands out; on the page of one order that is My orders, and on the page of one article it is Articles.
 - **BR8:** On a wide screen the menu is a sidebar on the left that is always there. A button at the top of the page, next to the name of the shop, switches it between full and narrow; narrow, it shows icons only. "Wide" is 1024 pixels or more.
 - **BR9:** The browser remembers whether the sidebar is full or narrow, whoever uses it and also after signing out. The first time it is full.
 - **BR10:** In the narrow sidebar every icon still tells its name: when it is pointed at, when the keyboard reaches it, and to a screen reader.
@@ -97,7 +98,7 @@ Validates: BR3, BR4
 Given Alice is not signed in
 When she opens Home
 Then the top of the menu has "Welcome!" and a button "Sign in"
-And the menu has the items Home, "Menu" and "My bag", and no others
+And the menu has the items Home, "Menu", "My bag" and Articles, and no others
 ```
 
 #### NAV_ANY_MNU_HP_003: The menu of a signed-in user
@@ -107,7 +108,7 @@ Given Alice Martin is signed in, and is not an administrator
 When she opens Home
 Then the top of the menu has "AM" and "Alice Martin"
 And it has neither "Welcome!", "Sign in" nor "Administrator"
-And the menu has the items Home, "Menu", "My bag" and My orders, and no others
+And the menu has the items Home, "Menu", "My bag", Articles and My orders, and no others
 When she opens the menu on her name
 Then it has her e-mail address and "Sign out"
 ```
@@ -125,6 +126,8 @@ Examples:
   | her bag               | "My bag"  |
   | her orders            | My orders |
   | one of her orders     | My orders |
+  | Articles              | Articles  |
+  | an article            | Articles  |
 ```
 
 #### NAV_ANY_MNU_HP_005: Full and narrow

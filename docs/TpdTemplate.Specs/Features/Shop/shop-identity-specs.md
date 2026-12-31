@@ -1,7 +1,7 @@
 # Feature: Give the site the identity of the shop
 
 ## Spec Links
-- **Source Feature:** `feature-first-visit`
+- **Source Feature:** `feature-articles`
 - **Depends on:** [`site-language-specs.md`](../Languages/site-language-specs.md) (what a language offered means, and what happens when a text has no translation)
 - **Citation prefix:** `SHOP:` · **Scenario-id prefix:** `SHP_ANY_SIT`
 - **Last synced:** 2026-12-31
@@ -16,6 +16,7 @@
 | `feature-menu-cards` | The money and the letters of the shop | An owner decides in which currencies the shop sells; the headings look like the shop in every language; the pictures of the products may be used again | Active | 2026-12-30 |
 | `feature-home` | What the first page says | An owner gives Home its slogan, its product of today and its message, in the same place | Active | 2026-12-31 |
 | `feature-first-visit` | What the page for a first visit says | An owner gives First visit its pond, its corners and its steps, and says where the shop is and when it is open, in the same place | Active | 2026-12-31 |
+| `feature-articles` | What the shop has to read | An owner chooses the topics, suggests a book, and puts their own articles in place of those of the sample | Active | 2026-12-31 |
 
 ## Persona
 - **Visitor**, signed in or not: sees whose shop it is on every page.
@@ -24,12 +25,12 @@
 **Goal:** Make the site look like one shop, and make that shop easy to replace.
 
 ## Business Rules (PO input)
-- **BR1:** The identity of the shop is its name, its welcome text, its picture, its colours, its words for the list of products and for the bag, the languages it offers with the main one among them, the currencies it sells in with the main one among them, the font of its headings, what Home shows, and what First visit shows. Home shows the slogan in two lines with a line above it, the product of today with its title, and the message with its author and work. First visit shows the picture of the pond, the corners, each with a picture and its description, a name and a sentence, the steps, each with a title and a sentence, and the address, the opening and the closing time with the time zone and its name, the phone number and the place on the map. The colours are the primary and the secondary colour, the backgrounds of the pages and of the menu, and the colour of each icon in the menu.
-- **BR2:** Each of them is set in one place. The welcome text, the two words, the slogan with the line above it, the title of the product of today, the message with its author and work, the texts of the corners and of the steps, the address and the name of the time zone have a value there for each language the shop offers; the name is the same in every language. Changing it there changes it everywhere it appears, and nothing else has to be changed.
+- **BR1:** The identity of the shop is its name, its welcome text, its picture, its colours, its words for the list of products and for the bag, the languages it offers with the main one among them, the currencies it sells in with the main one among them, the font of its headings, what Home shows, what First visit shows, the topics of its articles, and the articles (`ART:BR2`). Home shows the slogan in two lines with a line above it, the product of today with its title, the message with its author and work, and the suggested book with its title, its author and its article. First visit shows the picture of the pond, the corners, each with a picture and its description, a name and a sentence, the steps, each with a title and a sentence, and the address, the opening and the closing time with the time zone and its name, the phone number and the place on the map. The colours are the primary and the secondary colour, the backgrounds of the pages and of the menu, and the colour of each icon in the menu.
+- **BR2:** Each of them is set in one place. The welcome text, the two words, the slogan with the line above it, the title of the product of today, the message with its author and work, the texts of the corners and of the steps, the address, the name of the time zone, the names of the topics, and the title and the author of the suggested book have a value there for each language the shop offers; the name is the same in every language, and an article has one language only. Changing it there changes it everywhere it appears, and nothing else has to be changed.
 - **BR3:** The colours apply to the whole site, in light and in dark mode. The primary colour, wood in the sample, marks the main action of a page and the current item of the menu; the secondary colour, coffee-garden green, marks links and small accents. The icons of the menu have colours of their own.
 - **BR4:** Text in a colour of the shop, or on one, is easy to read in light and in dark mode: its contrast is at least 4.5 to 1. The text of a button that cannot be used is exempt.
 - **BR5:** The name of the shop is on the sign-in page, in the header of every other page and in the title of the browser tab.
-- **BR6:** Whoever takes the site over may use the sample pictures, those of the sample products included, and the font: each was made for this site, is in the public domain, or has a licence that lets others use it and pass it on. Its source and licence are noted next to it.
+- **BR6:** Whoever takes the site over may use the sample pictures, those of the sample products included, the sample articles and the font: each was made for this site, is in the public domain, or has a licence that lets others use it and pass it on. Its source and licence are noted next to it.
 - **BR7:** The shop sets in which currencies a customer can place an order, at least one, and which of them is the main one. The bag proposes the main one. When there is only one, the bag names it and there is nothing to choose. The sample shop sells in Vietnamese dong (VND) only.
 - **BR8:** The headings of the pages, the name of the shop and the names of the products have the font of the headings. It has every letter of the languages the shop offers, so no accent is separated from its letter.
 - **BR9:** The site brings its fonts and the pictures of its products itself. Nobody else learns from them who visits the shop.
@@ -56,7 +57,7 @@ None.
 None.
 
 ## Inputs (Dev input)
-All are required, except the product of today with its title (`HOME:BR7`). The values are those of the sample shop.
+All are required, except the product of today with its title (`HOME:BR7`), the suggested book (`HOME:BR13`) and the articles (`ART:BR14`). The values are those of the sample shop.
 
 - **Name:** text - "Coffee Shop"
 - **Welcome text:** text per language - "Sign in to place your order and follow it."; in Vietnamese "Đăng nhập để đặt món và theo dõi đơn hàng."
@@ -65,7 +66,7 @@ All are required, except the product of today with its title (`HOME:BR7`). The v
 - **Secondary colour, coffee-garden green:** `#3F6B3A` in light mode, `#8FBF85` in dark mode
 - **Background of the pages:** cream `#F6EEE3` in light mode, dark roast `#1F140D` in dark mode. On the sign-in page with a soft gradient towards pale green
 - **Background of the menu:** espresso `#2B1D14` in both modes. The current item is marked with the primary colour of dark mode, `#D2A679`, in both modes
-- **Icons of the menu:** "Menu" `#FFC07F`, "My bag" `#E99678`, My orders `#B6CE91`, Home `#8EC7BD`
+- **Icons of the menu:** "Menu" `#FFC07F`, "My bag" `#E99678`, My orders `#B6CE91`, Home `#8EC7BD`, Articles `#93BED9`
 - **Word for the list of products:** text per language - "Menu"; in Vietnamese "Thực đơn"
 - **Word for the bag:** text per language - "My bag"; in Vietnamese "Giỏ hàng"
 - **Languages offered:** a list - English and Vietnamese
@@ -101,6 +102,9 @@ All are required, except the product of today with its title (`HOME:BR7`). The v
 - **Name of the time zone:** text per language - "Vietnam time"; in Vietnamese "Giờ Việt Nam"
 - **Phone number:** text, as people write it - "0900 000 000". Invented
 - **Place on the map:** a link to Google Maps - a search for the sample address
+- **Topics of the articles:** a list, in the order of the buttons, each with a name per language - "Coffee", "Books", "Knowledge" and "Essays"; in Vietnamese "Cà phê", "Sách", "Tri thức" and "Tản văn"
+- **Suggested book:** the address of an article, and texts per language - the article `khu-vuon-bi-mat`; "The Secret Garden" and "Frances Hodgson Burnett"; in Vietnamese "Khu vườn bí mật" and "Frances Hodgson Burnett"
+- **Articles:** see `ART:`, *Inputs*
 
 ## Output (Dev input)
 None.
@@ -241,6 +245,21 @@ Examples:
   | Vietnamese |
 ```
 
+#### SHP_ANY_SIT_HP_012: The topics, the articles and the book of the shop
+Validates: BR1, BR2
+```gherkin
+Given the owner deleted the sample articles, and set the topics "Tea" and "Travel", in Vietnamese "Trà" and "Du lịch"
+And wrote an article of each topic, and suggests a book of their own with one of them
+When Alice opens Home and Articles in <language>
+Then she sees the two topics as the shop set them for <language>, the two articles and the book
+And none of the topics, articles and books that the sample shop has
+
+Examples:
+  | language   |
+  | English    |
+  | Vietnamese |
+```
+
 ### Boundary Scenarios
 
 #### SHP_ANY_SIT_EC_002: Vietnamese headings
@@ -256,7 +275,7 @@ And no font and no picture of a product was asked for from another site
 Validates: BR4
 ```gherkin
 Given the site shows the sample shop in <mode> mode
-When Alice opens the sign-in page, Home, First visit, the products, her bag and her orders
+When Alice opens the sign-in page, Home, First visit, Articles, an article, the products, her bag and her orders
 Then every text in a colour of the shop, or on one, the menu included, has a contrast of at least 4.5 to 1
 And only the text of a button that cannot be used may have less
 
@@ -270,7 +289,7 @@ Examples:
 
 | Rule | What is missing |
 |---|---|
-| BR6 | Checked in the review: the source and the licence are noted next to each picture and next to the font. |
+| BR6 | Checked in the review: the source and the licence are noted next to each picture, next to the sample articles and next to the font. |
 
 ## Edge Cases
 - Colours that carry a meaning stay as they are: refusals, warnings and the status of an order. BR4 does not cover them.
