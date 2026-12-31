@@ -36,10 +36,10 @@ menu, the search and the bar at the bottom of a phone that the design draws.
 
 | Part | Owner | State | Evidence |
 |---|---|---|---|
-| [Specs](specs/plan.md) | `manage-specs-agent` | done | approved, 2026-12-31 |
-| [Development](development/plan.md) | `development-agent` | done | build, type check and lint clean, 2026-12-31; the commit "Build the page First visit" |
-| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | 2026-12-31: Vitest 256 and Playwright 107 passed; .NET not run, nothing there is changed |
-| Review | `code-review-agent` | not started | |
+| [Specs](specs/plan.md) | `manage-specs-agent` | done | approved with `b5605e3`, 2026-12-31; `NAV:BR18`, added after the review, approved on the same day |
+| [Development](development/plan.md) | `development-agent` | done | build, type check and lint clean, 2026-12-31; `137004f`; the corrections are in the commit "Correct the findings of the First visit review" |
+| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | 2026-12-31: Vitest 265 and Playwright 110 passed; .NET not run, nothing there is changed |
+| Review | `code-review-agent` | in progress | Approve for `137004f`, 2026-12-31, by an agent that did not write the code: 5 findings that should be fixed, 4 nits. Second review of the corrections: all nine closed, no defect in the code; Request changes for a sentence of `NAV:BR18` that was untrue. It is corrected |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.
 
@@ -56,3 +56,5 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 | 2026-12-31 | The pond and the corners have the new pictures, in place of the drawings | requester: "I have redesigned the pictures" |
 | 2026-12-31 | The specs and the acceptance criteria are approved, the findings marked **to see** included. The four pictures may be used again by others | requester: "Approved", to the list of these findings |
 | 2026-12-31 | The page names the time zone of the opening hours | requester: "add the time zone as well, so that people understand" |
+| 2026-12-31 | All nine findings of the review are corrected before the merge. The way the whole site scrolls is to become a rule, `NAV:BR18` | requester: "Correct all 9 points" |
+| 2026-12-31 | The text of `NAV:BR18` is approved, with its limit for going back from another site | requester: "Approved" |

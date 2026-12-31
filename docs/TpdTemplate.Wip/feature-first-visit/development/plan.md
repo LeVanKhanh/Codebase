@@ -26,6 +26,7 @@ Paths start at `src/TpdTemplate.Client/src/`.
 | `VISIT:BR11` | the pictures are files of the site; the map is only a link | | done |
 | `VISIT:BR12`, `BR13` | `app/FirstVisitPage.vue`, `app/FishPond.vue` | | done |
 | `HOME:BR3` | `app/HomePage.vue` | | done |
+| `NAV:BR18` | `app/router.ts`: `scrollBehavior`; the products page goes to the top of its list by itself | | done |
 | `SHOP:BR1`, `BR2` | `shared/shop/shop.ts`: `pondPicture`, `corners`, `steps`, `address`, `openingHours`, `phone`, `map` | | done |
 
 ## Steps, in build order
@@ -55,3 +56,12 @@ Paths start at `src/TpdTemplate.Client/src/`.
 Type check, lint and build are clean (2026-12-31). The API and the database are not touched. The four pictures came with 3.3 MB and have 570 kB now. The code of the page is 13 kB and is loaded only with it.
 
 Looked at in a browser: First visit at 1360 pixels in light and in dark mode, at 768 pixels in light mode, and at 375 pixels in both; feeding the fish; Home at 375 pixels.
+
+Corrected after the review of `137004f`, 2026-12-31:
+
+- A screen reader hears the numbers of the steps, and takes the steps and the corners for lists.
+- A click without a place, as assistive technology sends it, drops the food in the middle instead of in a corner.
+- The picture of the pond has the place of the design, 43 % from the left. It had been 43 % from the top, seen on a phone. The guide was right.
+- The fish stay sharp when the window moves to a sharper screen.
+- A time with a typing error, such as `7.00`, is refused by the type check, so by the build. In the dev server the page would still break.
+- The guides: every text with `en` and `vi` needs a new language, how to write a phone number, closing at midnight, and what the folder of the shop holds.

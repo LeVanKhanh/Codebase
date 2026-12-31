@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useDocumentVisibility, useElementVisibility, useMediaQuery, useResizeObserver } from '@vueuse/core'
-import { onBeforeUnmount, onMounted, useId, useTemplateRef, watchEffect } from 'vue'
+import { useDevicePixelRatio, useDocumentVisibility, useElementVisibility, useMediaQuery, useResizeObserver } from '@vueuse/core'
+import { onBeforeUnmount, onMounted, useId, useTemplateRef, watch, watchEffect } from 'vue'
 import { t } from '@/shared/language/language'
 import { createPond, type Pond } from './pond'
 
@@ -27,10 +27,13 @@ onMounted(() => {
   pond.resize()
 })
 useResizeObserver(canvas, () => pond?.resize())
+// The window has moved to a sharper screen, or the page is zoomed.
+const { pixelRatio } = useDevicePixelRatio()
+watch(pixelRatio, () => pond?.resize())
 onBeforeUnmount(() => pond?.stop())
 
-/** The place counts from the top left corner of the pond. */
-const feedAt = (event: MouseEvent) => pond?.feed(event.offsetX, event.offsetY)
+/** The place counts from the top left corner of the pond. A click by assistive technology, with a `detail` of 0, has no place. */
+const feedAt = (event: MouseEvent) => (event.detail === 0 ? pond?.feed() : pond?.feed(event.offsetX, event.offsetY))
 /** A key that is held down feeds once. */
 const feedInTheMiddle = (event: KeyboardEvent) => {
   if (!event.repeat) pond?.feed()
@@ -41,7 +44,7 @@ const feedInTheMiddle = (event: KeyboardEvent) => {
   <div>
     <!-- In dark mode the water is darker too. -->
     <div
-      class="h-[clamp(310px,46svh,390px)] overflow-hidden rounded-2xl bg-[#075954] bg-cover bg-[center_43%] min-[540px]:h-[clamp(335px,32vw,465px)] min-[540px]:rounded-3xl dark:bg-[#afbccc] dark:bg-blend-multiply"
+      class="h-[clamp(310px,46svh,390px)] overflow-hidden rounded-2xl bg-[#075954] bg-cover bg-[position:43%_center] min-[540px]:h-[clamp(335px,32vw,465px)] min-[540px]:rounded-3xl dark:bg-[#afbccc] dark:bg-blend-multiply"
       :style="{ backgroundImage: `url('${picture}')` }"
     >
       <!-- `touch-manipulation` lets a finger that starts here scroll the page. -->

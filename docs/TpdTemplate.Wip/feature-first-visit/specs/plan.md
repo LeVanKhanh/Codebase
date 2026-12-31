@@ -11,6 +11,7 @@ Owner: `manage-specs-agent`. Lists what changes in the [specs](../../../TpdTempl
 | `VISIT:BR1` to `BR13` | new | the page |
 | `HOME:BR3` | change | a second button in the opening |
 | `SHOP:BR1`, `BR2` | change | what First visit shows joins the identity, with a value for each language |
+| `NAV:BR18` | new, after the review | the first long page made it visible: another page started in the middle |
 | `NAV:BR3`, `BR6` | keep | no new item in the menu, nothing new at the top of the page |
 | `NAV:BR7` | keep | First visit has no item, so none stands out |
 | `SHOP:BR3`, `BR4`, `BR8` | keep | colours, contrast and font of the shop hold for the page |
@@ -28,6 +29,7 @@ No conflict. Nothing under *Always true* in `product.md` is broken: its "A day i
 | 3 | `Features/Shop/shop-identity-specs.md` | change | what First visit says is set with the shop | `SHOP:BR1`, `BR2`; a scenario | approved |
 | 4 | `Features/README.md` | change | row 16, graph, gaps | | approved |
 | 5 | `product.md`, `Support/glossary.md` | change | who opens it, what the owner sets | | approved |
+| 6 | `Features/Navigation/app-navigation-specs.md` | change, after the review | where a page starts | `NAV:BR18`; two scenarios | approved |
 
 **Collision:** none, no other feature is in progress.
 

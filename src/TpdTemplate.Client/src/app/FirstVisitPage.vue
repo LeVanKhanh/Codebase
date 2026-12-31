@@ -59,7 +59,8 @@ function goTo(title: HTMLElement | null): void {
       <h2 id="first-visit-corners" ref="cornersTitle" tabindex="-1" class="scroll-mt-20 font-heading text-[clamp(1.7rem,2.7vw,2.1rem)]/tight font-medium text-balance text-highlighted">
         {{ t('firstVisit.corners') }}
       </h2>
-      <ul class="mt-4.5 grid gap-4.5 min-[980px]:grid-cols-3">
+      <!-- Safari takes a list without bullets for no list, unless it has the role. -->
+      <ul role="list" class="mt-4.5 grid gap-4.5 min-[980px]:grid-cols-3">
         <li
           v-for="corner in shop.corners"
           :key="corner.picture"
@@ -85,10 +86,9 @@ function goTo(title: HTMLElement | null): void {
     <div class="grid items-start gap-x-16 gap-y-10 border-t border-default pt-8 min-[980px]:grid-cols-2">
       <section aria-labelledby="first-visit-steps">
         <h2 id="first-visit-steps" class="font-heading text-[clamp(1.7rem,2.7vw,2.1rem)]/tight font-medium text-balance text-highlighted">{{ t('firstVisit.steps') }}</h2>
-        <!-- The numbers are drawn here, and a screen reader hears those of the list. -->
-        <ol class="mt-5.5 space-y-5.5">
+        <ol role="list" class="mt-5.5 space-y-5.5">
           <li v-for="(step, index) in shop.steps" :key="index" class="flex gap-3">
-            <span aria-hidden="true" class="grid size-8.5 shrink-0 place-items-center rounded-full bg-secondary/15 font-heading text-xl font-semibold text-highlighted">{{ index + 1 }}</span>
+            <span class="grid size-8.5 shrink-0 place-items-center rounded-full bg-secondary/15 font-heading text-xl font-semibold text-highlighted">{{ index + 1 }}</span>
             <div class="min-w-0">
               <h3 class="text-[1.0625rem]/snug font-semibold wrap-break-word text-highlighted">{{ shopText(step.title) }}</h3>
               <p class="mt-0.5 leading-relaxed wrap-break-word text-muted">{{ shopText(step.text) }}</p>

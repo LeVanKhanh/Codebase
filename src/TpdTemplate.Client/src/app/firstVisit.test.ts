@@ -87,6 +87,9 @@ describe('First visit', () => {
       ['2', 'Pay at the counter'],
       ['3', 'Find a seat'],
     ])
+    // A screen reader hears the numbers too, as the lists have none of their own.
+    expect(steps.map((step) => step.find('[aria-hidden]').exists())).toEqual([false, false, false])
+    expect([block('First time at the shop?').get('ol'), block('Choose a corner').get('ul')].map((list) => list.attributes('role'))).toEqual(['list', 'list'])
     expect(steps[1]!.get('p').text()).toBe('Cash or bank transfer, both are fine.')
   })
 
@@ -167,6 +170,14 @@ describe('whether the shop is open', () => {
     expect(textOf('Visit us')).toContain(zone)
     expect(textOf('Visit us')).toContain(state)
   })
+})
+
+it('VISIT:BR10: the shop can be open until midnight', async () => {
+  Object.assign(shop, { openingHours: { ...shop.openingHours, closes: '24:00' } })
+  setClock(atTheShop('23:59'))
+  const { textOf } = await openFirstVisit()
+  expect(textOf('Visit us')).toContain('7:00 AM to 12:00 AM, every day')
+  expect(textOf('Visit us')).toContain('Open now')
 })
 
 describe('the identity of the shop', () => {

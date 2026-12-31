@@ -133,6 +133,47 @@ test('VIS_ANY_PAG_BR_003: for less motion the fish stand still, except to eat', 
   expect(await drawn()).toBeGreaterThan(1000)
 })
 
+test('the pond rests while nobody can see it', async ({ page }) => {
+  await page.addInitScript(() => {
+    const clear = CanvasRenderingContext2D.prototype.clearRect
+    CanvasRenderingContext2D.prototype.clearRect = function (...area) {
+      document.documentElement.dataset.drawn = String(Number(document.documentElement.dataset.drawn ?? 0) + 1)
+      clear.apply(this, area)
+    }
+  })
+  /** How many pictures of the fish it draws in half a second. */
+  const drawn = async () => {
+    const count = () => page.evaluate(() => Number(document.documentElement.dataset.drawn))
+    const before = await count()
+    await page.waitForTimeout(500)
+    return (await count()) - before
+  }
+  await page.setViewportSize({ width: 375, height: 450 })
+  await openFirstVisit(page)
+  await expect.poll(drawn).toBeGreaterThan(5)
+  await page.getByRole('button', { name: 'Visit us' }).click()
+  await expect.poll(drawn).toBe(0)
+  await pond(page).scrollIntoViewIfNeeded()
+  await expect.poll(drawn).toBeGreaterThan(5)
+})
+
+test('the fish stay sharp when the window moves to a sharper screen', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, viewport: null, deviceScaleFactor: undefined })
+  const page = await context.newPage()
+  const screen = await context.newCDPSession(page)
+  // The browser tells the page about another screen only when the window changes its width too. The pond has its full size at both widths.
+  const moveTo = (deviceScaleFactor: number, width: number) =>
+    screen.send('Emulation.setDeviceMetricsOverride', { width, height: 720, deviceScaleFactor, mobile: false })
+  const look = () => pond(page).evaluate((canvas: HTMLCanvasElement) => ({ size: [canvas.clientWidth, canvas.clientHeight], dots: canvas.width / canvas.clientWidth }))
+  await moveTo(1, 1600)
+  await openFirstVisit(page)
+  await expect.poll(async () => (await look()).dots).toBe(1)
+  const { size } = await look()
+  await moveTo(2, 1620)
+  await expect.poll(look).toEqual({ size, dots: 2 })
+  await context.close()
+})
+
 for (const { width, corners, pictures, blocks } of [
   { width: 539, corners: 'below each other', pictures: 'above', blocks: 'below each other' },
   { width: 540, corners: 'below each other', pictures: 'on the left', blocks: 'below each other' },

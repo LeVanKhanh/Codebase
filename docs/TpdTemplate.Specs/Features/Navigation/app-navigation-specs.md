@@ -1,7 +1,7 @@
 # Feature: Find the way around the site
 
 ## Spec Links
-- **Source Feature:** `feature-home`
+- **Source Feature:** `feature-first-visit`
 - **Depends on:** [`sign-in-specs.md`](../Auth/sign-in-specs.md) (which pages need a sign-in, and where it leads) · [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (name, words and colours) · [`user-current-specs.md`](../Users/user-current-specs.md) (who is an administrator) · [`site-language-specs.md`](../Languages/site-language-specs.md) (changing the language) · [`home-page-specs.md`](../Home/home-page-specs.md) (what Home shows)
 - **Citation prefix:** `NAV:` · **Scenario-id prefix:** `NAV_ANY_MNU`
 - **Last synced:** 2026-12-31
@@ -14,6 +14,7 @@
 | | The account has its own line | The name or "Sign in" has the top of the menu to itself, and the button of the sidebar is next to the name of the shop | Active | 2026-12-30 |
 | `feature-languages` | The language at the top of the page | Everybody finds the way to change the language on every page, next to the switch between light and dark | Active | 2026-12-30 |
 | `feature-home` | Home has its content | The site still starts on Home, which now shows the shop. The menu stays as it is | Active | 2026-12-31 |
+| `feature-first-visit` | Pages start at their top | Whoever goes to another page sees its beginning, also after a long page such as First visit, and finds their place again on the way back | Active | 2026-12-31 |
 
 ## Persona
 - **Visitor**, not signed in: looks around, and signs in from the menu.
@@ -43,6 +44,7 @@ The texts quoted here are the English ones (`LANG:BR2`).
 - **BR15:** Everything in the menu and at the top of the page can be reached and used with the keyboard. When the menu of a narrower screen opens, the keyboard is in it; when it closes without a choice, the keyboard is back on its button.
 - **BR16:** For somebody whose device asks for less motion, the menu opens, closes and changes its width without moving.
 - **BR17:** Whoever chooses "Sign out" is on Home afterwards, as a visitor, whatever page they were on. When a sign-in has expired, a page that everybody may open shows them as a visitor, and every other page asks them to sign in again (`SIGNIN:BR4`).
+- **BR18:** Whoever goes to another page sees it from its top. Whoever goes back sees the earlier page at the place where they left it. In the list of products, choosing a category or searching does not move the page, unless it leads from a later page of the list back to the first: then the list is seen from its top, as after every change of its page (`MENU:BR8`).
 
 ## Target (Dev input)
 - **API:** none of its own. Whether somebody is an administrator: `GET /api/v1/users/me`, for a signed-in user only.
@@ -57,7 +59,7 @@ The texts quoted here are the English ones (`LANG:BR2`).
 - **Units in the bag:** `src/TpdTemplate.Client/src/features/cart/cart.ts`
 - **Colours and words:** `src/TpdTemplate.Client/src/shared/shop/`
 - **Expired sign-in:** `src/TpdTemplate.Client/src/app/router.ts` · `src/TpdTemplate.Client/src/app/expiredSignIn.ts`
-- **Tests:** `src/TpdTemplate.Client/src/app/AppMenu.test.ts` · `src/TpdTemplate.Client/src/app/expiredSignIn.test.ts` · `src/TpdTemplate.Client/e2e/menu.spec.ts`
+- **Tests:** `src/TpdTemplate.Client/src/app/AppMenu.test.ts` · `src/TpdTemplate.Client/src/app/expiredSignIn.test.ts` · `src/TpdTemplate.Client/src/app/router.test.ts` · `src/TpdTemplate.Client/e2e/menu.spec.ts`
 
 ## Domain Dependencies
 None.
@@ -284,6 +286,29 @@ When she opens and closes the menu, or changes its width
 Then it is there, gone or changed at once
 ```
 
+#### NAV_ANY_MNU_BR_011: From the top, and back to the place
+Validates: BR18
+```gherkin
+Given Alice has gone down to the address on First visit
+When she chooses "Menu" in the menu
+Then she sees the list of products from its top
+When she goes back in the browser
+Then she sees the address on First visit again
+```
+
+#### NAV_ANY_MNU_BR_012: Choosing a category further down
+Validates: BR18, MENU:BR8
+```gherkin
+Given Alice is on <page> of the list of products, and has gone down a little
+When she chooses a category
+Then <result>
+
+Examples:
+  | page            | result                               |
+  | the first page  | the page has not moved               |
+  | the second page | she sees the first page from its top |
+```
+
 ### Permission Scenarios
 
 #### NAV_ANY_MNU_PM_001: An administrator is shown as one
@@ -361,3 +386,4 @@ None.
 - "Menu" and "My bag" are shown to visitors. "Menu" is open to them (`MENU:BR1`); the page of the bag still needs a sign-in.
 - A long name is cut off in the menu. It never makes the menu wider.
 - Signing out also empties the bag (`MENU:BR11`).
+- Going back from another site, or loading a page again, returns to the place only as far as the page is long at that moment. The list of products is still loading then, so somebody who was far down is a little higher than before. Within the site the place is exact.

@@ -1,6 +1,6 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryHistory } from 'vue-router'
+import { createMemoryHistory, type RouteLocationNormalizedLoaded } from 'vue-router'
 import { useSessionStore } from '@/features/auth/session'
 import { createToken } from '@/features/auth/testing'
 import { createAppRouter } from './router'
@@ -27,5 +27,16 @@ describe('router', () => {
     const router = createAppRouter(createMemoryHistory())
     await router.push('/orders/7')
     expect(router.currentRoute.value.name).toBe('order')
+  })
+
+  it.each([
+    ['another page, from its top', '/products', '/first-visit', null, { top: 0 }],
+    ['a page to go back to, at the place where it was left', '/first-visit', '/products', { left: 0, top: 500 }, { left: 0, top: 500 }],
+    ['another filter, without moving', '/products?categoryId=1', '/products', null, false],
+    ['the filter to go back to, at the place where it was left', '/products', '/products?categoryId=1', { left: 0, top: 60 }, { left: 0, top: 60 }],
+  ])('NAV:BR18: shows %s', (_, to, from, saved, expected) => {
+    const router = createAppRouter(createMemoryHistory())
+    const route = (path: string) => router.resolve(path) as RouteLocationNormalizedLoaded
+    expect(router.options.scrollBehavior!(route(to), route(from), saved)).toEqual(expected)
   })
 })

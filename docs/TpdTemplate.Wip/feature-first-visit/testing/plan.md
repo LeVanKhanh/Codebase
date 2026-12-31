@@ -28,12 +28,18 @@ says how each one is proven.
 | `VIS_ANY_PAG_EC_007` | A picture is missing | `VISIT:BR7` | web | passed |
 | `HOM_ANY_PAG_HP_004` | On to First visit | `HOME:BR3` | web, together with `VIS_ANY_PAG_HP_002` | passed |
 | `HOM_ANY_PAG_EC_006` | With the keyboard only | `HOME:BR11` | browser, `e2e/home.spec.ts`: existed, with the button added | passed |
+| `NAV_ANY_MNU_BR_011` | From the top, and back to the place | `NAV:BR18` | browser, `e2e/menu.spec.ts`; web, `src/app/router.test.ts`, the filter included | passed |
+| `NAV_ANY_MNU_BR_012` | Choosing a category further down | `NAV:BR18`, `MENU:BR8` | browser, `e2e/menu.spec.ts` | passed |
 | `SHP_ANY_SIT_HP_011` | What First visit says | `SHOP:BR1`, `BR2` | web | passed |
 | `SHP_ANY_SIT_EC_001` | Text is easy to read in both modes | `SHOP:BR4` | browser, `e2e/sign-in.spec.ts`: existed, with First visit added | passed |
 
 State: `planned`, `written`, `passed` or `failed: <cause>`.
 
-Two parts have no scenario, and a test named after the rule: what a screen reader hears at the pond (`VISIT:BR4`), and the time zone of a shop with summer time (`VISIT:BR10`).
+These have no scenario, and a test of their own:
+
+- what a screen reader hears at the pond, a key that is held down and a click without a place (`VISIT:BR4`): `firstVisit.test.ts`, `FishPond.test.ts`
+- the time zone of a shop with summer time, and a shop that closes at midnight (`VISIT:BR10`): `firstVisit.test.ts`
+- the pond rests while nobody can see it, stops with the page, and stays sharp on another screen: `e2e/first-visit.spec.ts`, `FishPond.test.ts`
 
 **Tests adapted:** `home.test.ts` and `e2e/home.spec.ts` count and name the buttons of Home, of which there is one more. `languages.test.ts` goes to First visit too. `router.test.ts` and `expiredSignIn.test.ts` have a stand-in for scrolling, which the router does now and jsdom cannot.
 
@@ -52,10 +58,10 @@ Two parts have no scenario, and a test named after the rule: what a screen reade
 
 ## Result
 
-2026-12-31, on the working copy after `b5605e3`:
+2026-12-31, on the working copy after `137004f`, with the corrections of the review:
 
-- Vitest: 256 passed, 22 of them in `firstVisit.test.ts`.
-- Playwright, in Edge, on a copy of the client, as the dev server of the requester was running: 107 passed, 19 of them in `first-visit.spec.ts`.
+- Vitest: 265 passed, 23 of them in `firstVisit.test.ts` and 4 in `FishPond.test.ts`.
+- Playwright, in Edge, on a copy of the client, as the dev server of the requester was running: 110 passed, 21 of them in `first-visit.spec.ts`. After the second review two tests were added to `menu.spec.ts`, and that file and `products.spec.ts` were run again: all passed.
 - .NET: not run again, as nothing there is changed.
-- Each rule was seen to fail: 25 changes that break one, made in a throwaway copy, 14 for Vitest and 11 for Playwright. 24 were caught at once. The test for the way to "Visit us" did not notice that the heading could end up behind the top of the page; it now runs on a lower screen and does.
-- No defect was found in the page. Not tried: a real phone, a screen reader, and Safari or Firefox.
+- Each rule was seen to fail: 25 changes that break one, made in a throwaway copy, 14 for Vitest and 11 for Playwright. 24 were caught at once. The test for the way to "Visit us" did not notice that the heading could end up behind the top of the page; it now runs on a lower screen and does. The review found four more that no test noticed: going back to the place, resting, stopping, and the held key. They have tests now, and those were seen to fail too, like those of the other corrections.
+- The defects that the review found are in [development/plan.md](../development/plan.md), *Result*. Not tried: a real phone, a screen reader, and Safari or Firefox.

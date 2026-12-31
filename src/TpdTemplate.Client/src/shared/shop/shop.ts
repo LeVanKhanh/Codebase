@@ -22,10 +22,13 @@ interface Shop {
   map: string
 }
 
-/** The same every day. Times such as "7:00" or "17:30", on the clock at the shop; the closing time is the later one. */
+/** Such as "7:00" or "17:30". */
+type TimeOfDay = `${number}:${number}`
+
+/** The same every day, on the clock at the shop. The closing time is the later one; midnight is "24:00". */
 export interface OpeningHours {
-  opens: string
-  closes: string
+  opens: TimeOfDay
+  closes: TimeOfDay
   /** The IANA name, such as "Europe/Paris": with it the site knows what time it is at the shop. */
   timeZone: string
   timeZoneName: ShopText

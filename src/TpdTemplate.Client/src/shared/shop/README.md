@@ -16,7 +16,7 @@ Everything that says whose shop this is. Change it here, and it changes everywhe
 | the pond on First visit | replace `first-visit/pond.webp`, or change `pondPicture` in `shop.ts` | wide, about 2000 × 800 pixels, without fish: they are drawn on top. A phone shows only a part a little left of the middle |
 | the corners on First visit | `corners` in `shop.ts`: picture, what is on it, name and a sentence, the texts once for each language | pictures 3 wide to 2 high, about 1080 × 720 pixels. Three corners fill a row on a wide screen |
 | the steps on First visit | `steps` in `shop.ts`: title and text, once for each language | as many as you need; the page numbers them |
-| the address, the phone number and the map | `address`, `phone` and `map` in `shop.ts` | with `+` and the country in the phone number, people can call from abroad. `map` is the link that Google Maps gives under "Share". The sample has an invented address and number: **change them before you open** |
+| the address, the phone number and the map | `address`, `phone` and `map` in `shop.ts` | with `+` and the country in the phone number, people can call from abroad. Write only the digits to dial, so no "(0)" and no extension: `+49 30 123456`. `map` is the link that Google Maps gives under "Share". The sample has an invented address and number: **change them before you open** |
 | the opening hours | `openingHours` in `shop.ts` | see *The opening hours* |
 | the colours | the values at the top of `colors.css` | the primary and the secondary colour and the background of the pages have one value for light and one for dark mode |
 | the colours of the menu | `--shop-menu-background` and `--shop-icon-…` in `colors.css` | one value for both modes. Keep the background dark: the texts on it are light, and the current page has the primary colour of dark mode |
@@ -46,7 +46,7 @@ When Home shows only the message, no product has this SKU: look for a typing err
 
 ## The opening hours
 
-They are the same every day, and the shop closes later on the same day than it opens. Write the times with 24 hours, such as `'7:00'` and `'21:30'`: the page shows them the way each language does.
+They are the same every day, and the shop closes later on the same day than it opens. Write the times with 24 hours and a colon, such as `'7:00'` and `'21:30'`, and midnight as closing time `'24:00'`: the page shows them the way each language does.
 
 `timeZone` is the name of your time zone, such as `Europe/Paris`, from the column "TZ identifier" of <https://en.wikipedia.org/wiki/List_of_tz_database_time_zones>. With it the page knows what time it is
 at the shop, in summer too, and says "Open now" rightly to somebody far away. `timeZoneName` is what you call it, such as "Paris time"; the page adds "(GMT+1)" itself.
@@ -65,7 +65,7 @@ The site is in English (`en`) and Vietnamese (`vi`). A language has its short co
 
 1. Copy `../language/texts/vi.ts` to `fr.ts` and translate it. What is in curly brackets, such as `{name}`, stays. A text that you leave out is shown in English.
 2. Add a line for `fr` in `../language/texts/index.ts`.
-3. Add `'fr'` to `languages` in `shop.ts`, and `fr: '…'` to the texts above it.
+3. Add `'fr'` to `languages` in `shop.ts`, and `fr: '…'` to every text in that file that has `en` and `vi`.
 
 No page has to be changed. Names of products and categories are shown as you entered them, and the e-mails of the shop are in English.
 

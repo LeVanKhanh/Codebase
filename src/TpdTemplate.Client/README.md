@@ -49,7 +49,7 @@ once with `npx playwright install chromium`, or use an installed one: `PLAYWRIGH
 
 ## Make it your shop
 
-The name, the welcome text, what Home says, the languages, the currencies, the pictures, the colours and the font of the headings are in one folder: follow [`src/shared/shop/README.md`](src/shared/shop/README.md).
+The name, the welcome text, what Home and First visit say, the address, the opening hours, the languages, the currencies, the pictures, the colours and the font of the headings are in one folder: follow [`src/shared/shop/README.md`](src/shared/shop/README.md).
 
 ## Change it
 
