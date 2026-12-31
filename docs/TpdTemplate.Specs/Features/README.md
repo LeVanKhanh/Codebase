@@ -83,10 +83,11 @@ git cat-file -e <approved>:$SPEC && git diff --quiet <approved> -- $SPEC && echo
 | 8 | **Adjust the stock** · goods arrived, broken or counted wrong · "only … in stock" for an administrator | [`product-stock-adjust-specs.md`](Products/product-stock-adjust-specs.md) — `STOCK:` | BR1 admin only · BR2 adds or takes away, never a new total · BR3 never below 0 · BR4 at most 10000 at once · BR5 recorded · VR3 `PRODUCT_ADJUSTMENT_EXCEEDS_STOCK` · VR4 `PRODUCT_STOCK_TOO_HIGH` | `POST /api/v1/products/{id}/stock-adjustments` · `ProductStockAdjust` | [`ProductStockAdjust.feature`](../../../tests/TpdTemplate.Application.Tests/Features/Products/ProductStockAdjust.feature) (`PSA_`) |
 | 9 | **Know who is signed in** · an administrator does not see an action | [`user-current-specs.md`](Users/user-current-specs.md) — `USER:` | BR1 about themselves only · BR2 same answer as the API uses · BR3 no need to be a customer | `GET /api/v1/users/me` · `GetCurrentUser` | [`GetCurrentUser.feature`](../../../tests/TpdTemplate.Application.Tests/Features/Users/GetCurrentUser.feature) (`UGT_`) |
 | 10 | **Sign in** · back on the sign-in page · "Google sign-in could not be loaded" · asked to sign in again | [`sign-in-specs.md`](Auth/sign-in-specs.md) — `SIGNIN:` | BR1 Google only · BR2 back to the wanted page · BR3 never to another site · BR4 one tab, until the token expires · BR5 no development form in production · BR7 the page · VR1 Google blocked · VR2 not connected | none: page `/sign-in` of the web client | none: tests of the web client (`SIN_`) |
-| 11 | **The identity of the shop** · name, welcome text, picture, colours, the words "Menu" and "My bag", the languages offered, the currencies of the bag, the font of the headings · taking the site over | [`shop-identity-specs.md`](Shop/shop-identity-specs.md) — `SHOP:` | BR2 set in one place · BR3 wood and green on every page · BR4 easy to read · BR6 pictures others may use · BR7 currencies, VND in the sample · BR8 headings with every accent | none: web client | none: tests of the web client (`SHP_`) |
+| 11 | **The identity of the shop** · name, welcome text, picture, colours, the words "Menu" and "My bag", the languages offered, the currencies of the bag, the font of the headings, what Home says · taking the site over | [`shop-identity-specs.md`](Shop/shop-identity-specs.md) — `SHOP:` | BR2 set in one place · BR3 wood and green on every page · BR4 easy to read · BR6 pictures others may use · BR7 currencies, VND in the sample · BR8 headings with every accent | none: web client | none: tests of the web client (`SHP_`) |
 | 12 | **Find the way around the site** · Home, sidebar, menu on a phone · "My orders is not in the menu" · where to sign in and out | [`app-navigation-specs.md`](Navigation/app-navigation-specs.md) — `NAV:` | BR1 starts on Home, open to everybody · BR3 a visitor sees Home, "Menu", "My bag" · BR5 name, administrator, sign out · BR8 full or narrow from 1024 pixels · BR11 behind a button below that · BR17 Home after signing out | none: web client, start page `/` | none: tests of the web client (`NAV_`) |
 | 13 | **Use the site in one's own language** · English or Vietnamese · a text or a refusal still in English · how dates and amounts are written | [`site-language-specs.md`](Languages/site-language-specs.md) — `LANG:` | BR2 what is translated and what is not · BR5 the first visit · BR6 the browser remembers · BR7 English when a translation is missing · BR9 refusals by their code · BR15 adding a language | none: web client | none: tests of the web client (`LNG_`) |
 | 14 | **Choose from the menu** · cards with pictures · categories and search · "Out of stock" · "No price yet" · the bag is empty after signing out | [`product-menu-specs.md`](Products/product-menu-specs.md) — `MENU:` | BR1 open to everybody · BR3 a drawing without a picture · BR6 category and search together · BR10 cannot be ordered · BR11 the bag survives signing in · BR12 what only an administrator sees | none of its own: page `/products` of the web client, on `GET /api/v1/products` | none: tests of the web client (`MEN_`) |
+| 15 | **See the first page of the shop** · Home · slogan · "Coffee of today" is missing or sold out · the message | [`home-page-specs.md`](Home/home-page-specs.md) — `HOME:` | BR1 open to everybody · BR4 the product that the shop names by its SKU, as on the menu · BR5 cannot be ordered · BR7 left out when it is not in the catalogue · BR8 the rest never waits · BR10 text on the picture | none of its own: page `/` of the web client, on `GET /api/v1/products` | none: tests of the web client (`HOM_`) |
 
 No feature has a `general.md` yet: the slices share too little to need one.
 
@@ -101,11 +102,11 @@ Behaviour that exists in the code and has no spec of its own:
 
 ### Known gaps
 
-- **Every rule is `[inferred-from-code]`, except those of `STOCK:`, `USER:`, `SHOP:`, `NAV:` and `LANG:`, most of `SIGNIN:` and `MENU:`, and what `ADD:` and `MAINT:` name under *Provenance*.** The others describe the example implementation; no PO has confirmed them.
+- **Every rule is `[inferred-from-code]`, except those of `STOCK:`, `USER:`, `SHOP:`, `NAV:`, `LANG:` and `HOME:`, most of `SIGNIN:` and `MENU:`, and what `ADD:` and `MAINT:` name under *Provenance*.** The others describe the example implementation; no PO has confirmed them.
 - Each spec lists its own gaps under *Rules without a scenario*.
 - **Layout exception:** `product-maintenance-specs.md` groups three writes (update, delete, add a category) and three reads, because
   they share one `.feature`. The rule is one slice per write: split it when one of them grows.
-- **Layout exception:** `SIGNIN:`, `SHOP:`, `NAV:`, `LANG:` and `MENU:` have no handler and no `.feature`. They live in the web client, and its tests prove them.
+- **Layout exception:** `SIGNIN:`, `SHOP:`, `NAV:`, `LANG:`, `MENU:` and `HOME:` have no handler and no `.feature`. They live in the web client, and its tests prove them.
 
 ## Dependency graph
 
@@ -127,6 +128,7 @@ graph LR
     NAV["NAV: find the way around"]
     LANG["LANG: use one's own language"]
     MENU["MENU: choose from the menu"]
+    HOME["HOME: see the first page"]
     FX[("Exchange rates and currencies")]
     IDENTITY[("Identity in the access token")]
 
@@ -161,6 +163,11 @@ graph LR
     MENU --> SHOP
     MENU --> NAV
     MENU --> LANG
+    HOME ==> MENU
+    HOME --> MAINT
+    HOME --> SHOP
+    HOME ==> NAV
+    HOME --> LANG
 ```
 
 | Edge | Meaning |

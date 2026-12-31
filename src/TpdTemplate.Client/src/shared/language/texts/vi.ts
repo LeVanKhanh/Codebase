@@ -11,6 +11,9 @@ export const texts: Partial<Record<TextKey, string>> = {
   'page.notFound': 'Không tìm thấy trang',
   'notFound.goHome': 'Về trang chủ',
 
+  'home.viewProducts': 'Xem {products}',
+  'home.message': 'Lời nhắn ban mai',
+
   'menu.title': 'Điều hướng',
   'menu.open': 'Mở điều hướng',
   'menu.close': 'Đóng điều hướng',

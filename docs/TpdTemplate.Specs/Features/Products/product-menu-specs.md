@@ -45,7 +45,7 @@
 
 ## Code Files (Dev input Context)
 - **Page, filters, requests:** `src/TpdTemplate.Client/src/features/products/`: `ProductsPage.vue`, `filters.ts`, `api.ts`, `queries.ts`
-- **The cards and the categories:** `src/TpdTemplate.Client/src/features/products/`: `ProductList.vue`, `ProductCard.vue`, `CategoryButtons.vue`
+- **The cards and the categories:** `src/TpdTemplate.Client/src/features/products/`: `ProductList.vue`, `ProductCard.vue`, `ProductPicture.vue`, `CategoryButtons.vue`
 - **Access to the page:** `src/TpdTemplate.Client/src/app/router.ts`
 - **The bag, and when it is emptied:** `src/TpdTemplate.Client/src/features/cart/cart.ts`, `src/TpdTemplate.Client/src/app/userChange.ts`
 - **Sample products:** `src/TpdTemplate.Infrastructure/DataAccessor/DatabaseInitializer.cs`

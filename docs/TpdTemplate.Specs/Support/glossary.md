@@ -27,7 +27,7 @@ Vocabulary bridge between what users write and what the specs say. Users ask in 
 | Catalogue | menu, list of products | All products that can be ordered. The sample shop calls it "Menu", a word the owner can replace (`SHOP:BR1`) | spec (list of products: user wording) |
 | Bag | "My bag", cart, basket | What somebody intends to order; not an order yet. The owner can replace the words (`SHOP:BR1`) | spec (cart, basket: user wording) |
 | Menu of the site | sidebar, navigation | The way to every page (`NAV:BR3`). Not the list of products, which the sample shop calls "Menu" | spec (sidebar: user wording) |
-| Home | start page | The first page of the site, open to everybody (`NAV:BR1`) | spec |
+| Home | start page | The first page of the site, open to everybody (`NAV:BR1`, `HOME:BR1`) | spec |
 | Main language | default language | The language of the site when the shop offers none that the user's browser prefers (`LANG:BR5`). English in the sample | spec (default language: user wording) |
 | Visitor | guest, anonymous | Somebody who is not signed in | spec (guest, anonymous: user wording) |
 | SKU | reference, product code, article number | Stock keeping unit: unique product code, upper case | spec (other wordings: user wording) |

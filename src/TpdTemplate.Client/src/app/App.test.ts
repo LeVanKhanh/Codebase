@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createToken } from '@/features/auth/testing'
 import { shop } from '@/shared/shop/shop'
-import { languageSwitches, menuOf, open } from './testing'
+import { homeTitle, languageSwitches, menuOf, open } from './testing'
 
 describe('signing in', () => {
   it('SIN_ANY_USR_HP_001: leads back to the page the visitor wanted', async () => {
@@ -14,13 +14,13 @@ describe('signing in', () => {
   it('SIN_ANY_USR_HP_002: leads to Home when no page was wanted', async () => {
     const { title, signInWithGoogle } = await open('/sign-in')
     await signInWithGoogle()
-    expect(title()).toBe('Home')
+    expect(title()).toBe(homeTitle)
   })
 
   it('SIN_ANY_USR_BR_001: never leads to another site', async () => {
     const { router, title, signInWithGoogle } = await open('/sign-in?redirect=https://example.org')
     await signInWithGoogle()
-    expect(title()).toBe('Home')
+    expect(title()).toBe(homeTitle)
     expect(router.currentRoute.value.fullPath).toBe('/')
   })
 
@@ -31,7 +31,7 @@ describe('signing in', () => {
 
   it('SIN_ANY_USR_BR_003: is not asked of somebody who is signed in', async () => {
     const { title } = await open('/sign-in', { token: createToken() })
-    expect(title()).toBe('Home')
+    expect(title()).toBe(homeTitle)
   })
 
   it('SIN_ANY_USR_BR_004: takes somebody who is signed in to the page they wanted', async () => {

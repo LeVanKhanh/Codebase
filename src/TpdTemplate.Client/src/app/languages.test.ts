@@ -6,7 +6,7 @@ import { isVietnamese } from '@/shared/language/testing'
 import { languages } from '@/shared/language/texts'
 import { texts as vietnamese } from '@/shared/language/texts/vi'
 import { shop } from '@/shared/shop/shop'
-import { allTexts, chooseLanguage, languageSwitches, open, openLanguages, signOut, type Answer } from './testing'
+import { allTexts, chooseLanguage, homeTitle, languageSwitches, open, openLanguages, signOut, type Answer } from './testing'
 
 // The languages in the whole client. Whether longer texts fit is in e2e/languages.spec.ts: jsdom has no layout.
 
@@ -67,7 +67,7 @@ beforeEach(() => {
 describe('changing the language', () => {
   it('LNG_ANY_SIT_HP_001: changes the page at once, and stays on it', async () => {
     const { app, router, title } = await open('/')
-    expect(title()).toBe('Home')
+    expect(title()).toBe(homeTitle)
 
     const { names, choose } = await openLanguages()
     expect(names).toEqual(['English', 'Tiếng Việt'])
@@ -78,7 +78,7 @@ describe('changing the language', () => {
     const items = app.findAll('aside nav a').map((item) => item.text())
     expect(items).toHaveLength(3)
     expect(items.filter((item) => !isVietnamese(item))).toEqual([])
-    expect(document.title).toBe(`${title()} · Coffee Shop`)
+    expect(document.title).toBe('Trang chủ · Coffee Shop')
   })
 
   it.each([
@@ -124,17 +124,19 @@ describe('changing the language', () => {
 })
 
 describe('the translation', () => {
-  // The same in both languages: what people entered, the name of the shop, the names of the languages, and codes.
-  const notTranslated = ['Cappuccino', 'CAPPU', 'Cappuccino (CAPPU)', 'Coffee', 'Coffee Shop', 'Alice', 'A', 'English', 'Tiếng Việt', 'EUR']
+  // The same in both languages: what people entered, the name of the shop, what it says in one way only, the names of the languages, and codes.
+  const notTranslated = ['Coffee & Books', 'Nguyễn Bỉnh Khiêm', 'Nhàn', 'Cappuccino', 'CAPPU', 'Cappuccino (CAPPU)', 'Coffee', 'Coffee Shop', 'Alice', 'A', 'English', 'Tiếng Việt', 'EUR']
   const isTranslatable = (text: string) => /\p{L}/u.test(text) && !notTranslated.includes(text) && !/^ORD-\d+-\d+$/.test(text)
 
-  const readPage = async (url: string, language: string) => {
+  const readPage = async (url: string, language: string, api = shopWithData) => {
     browserPrefers(language)
     const token = url === '/sign-in' ? undefined : createToken({ name: 'Alice' })
-    await open(url, { token, api: shopWithData })
+    await open(url, { token, api })
     await flushPromises()
     await vi.waitFor(() => expect(document.querySelector('[data-slot="skeleton"], [aria-busy="true"]')).toBeNull())
   }
+  /** With a coffee of today, which has to be the one that the shop names. */
+  const readHome = (url: string, language: string) => readPage(url, language, { ...shopWithData, '/products': page({ ...cappuccino, sku: 'CF-SALT' }) })
   const readBag = async (_: string, language: string) => void (await openBag(1, { language }))
   const readRegistration = async (_: string, language: string) => void (await openBag(1, { language, api: { '/customers/me': notRegistered } }))
   const readStockDialog = async (url: string, language: string) => {
@@ -149,7 +151,7 @@ describe('the translation', () => {
   }
 
   it.each([
-    ['LNG_ANY_SIT_HP_002', 'Home', '/', readPage, []],
+    ['LNG_ANY_SIT_HP_002', 'Home', '/', readHome, ['Cappuccino']],
     ['LNG_ANY_SIT_HP_002', 'the list of products', '/products', readPage, ['Cappuccino']],
     ['LNG_ANY_SIT_HP_002', 'her bag, empty', '/cart', readPage, []],
     ['LNG_ANY_SIT_HP_002', 'her bag, with a cappuccino', '/cart', readBag, ['Cappuccino']],
@@ -237,7 +239,7 @@ describe('the language of a visit', () => {
 
     shop.languages = ['en']
     const { title } = await open('/')
-    expect(title()).toBe('Home')
+    expect(title()).toBe(homeTitle)
     expect(pageLanguage()).toBe('en')
   })
 
@@ -274,11 +276,11 @@ describe('the languages that the shop offers', () => {
     languages.fr = { name: 'Français', texts: { 'page.home': 'Accueil' }, refusals: {}, ui: fr }
     shop.languages = ['en', 'vi', 'fr']
     try {
-      const { title } = await open('/')
+      await open('/')
       const { names, choose } = await openLanguages()
       expect(names).toEqual(['English', 'Tiếng Việt', 'Français'])
       await choose('Français')
-      await vi.waitFor(() => expect(title()).toBe('Accueil'))
+      await vi.waitFor(() => expect(document.title).toBe('Accueil · Coffee Shop'))
       expect(pageLanguage()).toBe('fr')
     } finally {
       delete languages.fr

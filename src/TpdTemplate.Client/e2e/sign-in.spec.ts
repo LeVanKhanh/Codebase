@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { effectiveBackground, measureColours, signIn } from './testing'
+import { effectiveBackground, homeTitle, measureColours, signIn } from './testing'
 
 // What only a real browser can show: places, colours and tabs. The rules of signing in are in src/app/App.test.ts.
 
@@ -152,10 +152,9 @@ test.describe('the colours of the shop', () => {
         })
       })
       await page.goto('/')
-      const title = page.getByRole('heading', { name: 'Home' })
-      await expect(title).toBeVisible()
+      await expect(page.getByRole('heading', { name: homeTitle })).toBeVisible()
       await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${colorScheme}\\b`))
-      expect(await effectiveBackground(title)).toBe('rgb(1, 2, 3)')
+      expect(await effectiveBackground(page.getByRole('main'))).toBe('rgb(1, 2, 3)')
       expect(await effectiveBackground(page.getByRole('navigation', { name: 'Main' }))).toBe('rgb(4, 5, 6)')
       const { icons } = await measureColours(page)
       expect(icons.find(({ item }) => item === 'Home')?.colour).toBe('7,8,9')
@@ -190,16 +189,18 @@ test.describe('the colours of the shop', () => {
       await expectReadable('Sign in')
 
       await page.goto('/')
-      await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: homeTitle })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Cà phê muối' })).toBeVisible()
       await expectReadable('Coffee Shop', 'Welcome!', 'Sign in', 'Shop', 'Home', 'Menu', 'My bag')
+      await expectReadable('Coffee of today', 'Cà phê phin, kem muối', '₫35,000', 'View menu', 'Message of the morning', 'Nguyễn Bỉnh Khiêm')
 
       await page.getByRole('link', { name: 'Sign in' }).click()
       await signIn(page, { name: 'Alice Martin', isAdmin: true })
-      await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: homeTitle })).toBeVisible()
       await expect(page.getByRole('complementary').getByText('Administrator')).toBeVisible()
       await expectReadable('AM', 'Alice Martin', 'Administrator', 'My account', 'My orders')
 
-      await page.getByRole('link', { name: 'Menu' }).click()
+      await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Menu' }).click()
       const add = page.getByRole('button', { name: 'Add Brownie' })
       await expect(add).toBeVisible()
       await expect(page.getByText('In stock: 50').first()).toBeVisible()

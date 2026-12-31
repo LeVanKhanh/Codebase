@@ -1,10 +1,10 @@
 # Feature: Give the site the identity of the shop
 
 ## Spec Links
-- **Source Feature:** `feature-menu-cards`
+- **Source Feature:** `feature-home`
 - **Depends on:** [`site-language-specs.md`](../Languages/site-language-specs.md) (what a language offered means, and what happens when a text has no translation)
 - **Citation prefix:** `SHOP:` · **Scenario-id prefix:** `SHP_ANY_SIT`
-- **Last synced:** 2026-12-30
+- **Last synced:** 2026-12-31
 
 ## User Stories History (PO input)
 
@@ -14,6 +14,7 @@
 | `feature-coffee-sidebar` | The colours and words of the menu | The coffee sidebar and the pages wear the colours of the shop, and an owner replaces those and the words for the products and the bag in the same place | Active | 2026-12-27 |
 | `feature-languages` | The languages of the shop | An owner decides which languages the site offers, and gives the shop's own texts in each of them, in the same place | Active | 2026-12-30 |
 | `feature-menu-cards` | The money and the letters of the shop | An owner decides in which currencies the shop sells; the headings look like the shop in every language; the pictures of the products may be used again | Active | 2026-12-30 |
+| `feature-home` | What the first page says | An owner gives Home its slogan, its product of today and its message, in the same place | Active | 2026-12-31 |
 
 ## Persona
 - **Visitor**, signed in or not: sees whose shop it is on every page.
@@ -22,8 +23,8 @@
 **Goal:** Make the site look like one shop, and make that shop easy to replace.
 
 ## Business Rules (PO input)
-- **BR1:** The identity of the shop is its name, its welcome text, its picture, its colours, its words for the list of products and for the bag, the languages it offers with the main one among them, the currencies it sells in with the main one among them, and the font of its headings. The colours are the primary and the secondary colour, the backgrounds of the pages and of the menu, and the colour of each icon in the menu.
-- **BR2:** Each of them is set in one place. The welcome text and the two words have a value there for each language the shop offers; the name is the same in every language. Changing it there changes it everywhere it appears, and nothing else has to be changed.
+- **BR1:** The identity of the shop is its name, its welcome text, its picture, its colours, its words for the list of products and for the bag, the languages it offers with the main one among them, the currencies it sells in with the main one among them, the font of its headings, and what Home shows: the slogan in two lines with a line above it, the product of today with its title, and the message with its author and work. The colours are the primary and the secondary colour, the backgrounds of the pages and of the menu, and the colour of each icon in the menu.
+- **BR2:** Each of them is set in one place. The welcome text, the two words, the slogan with the line above it, the title of the product of today and the message with its author and work have a value there for each language the shop offers; the name is the same in every language. Changing it there changes it everywhere it appears, and nothing else has to be changed.
 - **BR3:** The colours apply to the whole site, in light and in dark mode. The primary colour, wood in the sample, marks the main action of a page and the current item of the menu; the secondary colour, coffee-garden green, marks links and small accents. The icons of the menu have colours of their own.
 - **BR4:** Text in a colour of the shop, or on one, is easy to read in light and in dark mode: its contrast is at least 4.5 to 1. The text of a button that cannot be used is exempt.
 - **BR5:** The name of the shop is on the sign-in page, in the header of every other page and in the title of the browser tab.
@@ -41,10 +42,10 @@
 - **Menu and names of the pages:** see [`app-navigation-specs.md`](../Navigation/app-navigation-specs.md)
 - **Currencies:** the same folder; used in `src/TpdTemplate.Client/src/features/cart/CartPage.vue`
 - **Pictures of the sample products, font of the headings:** the same folder: `products/`, `productPictures.ts`, `heading-font/`, `font.css`; source and licence in its `README.md`
-- **Where the two words are used:** `src/TpdTemplate.Client/src/app/AppMenu.vue`, `src/TpdTemplate.Client/src/features/products/ProductsPage.vue`, `src/TpdTemplate.Client/src/features/products/ProductCard.vue`, `src/TpdTemplate.Client/src/features/cart/CartPage.vue`, `src/TpdTemplate.Client/src/app/router.ts`
+- **Where the two words are used:** `src/TpdTemplate.Client/src/app/AppMenu.vue`, `src/TpdTemplate.Client/src/features/products/ProductsPage.vue`, `src/TpdTemplate.Client/src/features/products/ProductCard.vue`, `src/TpdTemplate.Client/src/features/cart/CartPage.vue`, `src/TpdTemplate.Client/src/app/router.ts`, `src/TpdTemplate.Client/src/app/HomePage.vue`
 - **Colours:** `src/TpdTemplate.Client/vite.config.ts`, `src/TpdTemplate.Client/src/app/main.css`
 - **Header and tab title:** `src/TpdTemplate.Client/src/app/App.vue`, `src/TpdTemplate.Client/src/app/router.ts`, `src/TpdTemplate.Client/index.html`
-- **Tests:** `src/TpdTemplate.Client/src/app/App.test.ts` · `src/TpdTemplate.Client/src/app/languages.test.ts` · `src/TpdTemplate.Client/src/app/menu.test.ts` · `src/TpdTemplate.Client/e2e/sign-in.spec.ts` · `src/TpdTemplate.Client/e2e/products.spec.ts`
+- **Tests:** `src/TpdTemplate.Client/src/app/App.test.ts` · `src/TpdTemplate.Client/src/app/home.test.ts` · `src/TpdTemplate.Client/src/app/languages.test.ts` · `src/TpdTemplate.Client/src/app/menu.test.ts` · `src/TpdTemplate.Client/e2e/sign-in.spec.ts` · `src/TpdTemplate.Client/e2e/products.spec.ts`
 
 ## Domain Dependencies
 None.
@@ -53,11 +54,11 @@ None.
 None.
 
 ## Inputs (Dev input)
-All are required. The values are those of the sample shop.
+All are required, except the product of today with its title (`HOME:BR7`). The values are those of the sample shop.
 
 - **Name:** text - "Coffee Shop"
 - **Welcome text:** text per language - "Sign in to place your order and follow it."; in Vietnamese "Đăng nhập để đặt món và theo dõi đơn hàng."
-- **Picture:** tall, at least about 1000 × 1300 pixels - coffee beans in a sack, in front of a coffee garden
+- **Picture:** tall, at least about 1000 × 1300 pixels - coffee beans in a sack, in front of a coffee garden. Home shows a wide part of it, a little below the middle
 - **Primary colour, wood:** `#7A4A2B` in light mode, with white text on it; `#D2A679` in dark mode, with dark text on it
 - **Secondary colour, coffee-garden green:** `#3F6B3A` in light mode, `#8FBF85` in dark mode
 - **Background of the pages:** cream `#F6EEE3` in light mode, dark roast `#1F140D` in dark mode. On the sign-in page with a soft gradient towards pale green
@@ -69,6 +70,12 @@ All are required. The values are those of the sample shop.
 - **Main language:** one of them - English
 - **Currencies:** a list of three-letter ISO 4217 codes, the first is the main one - VND
 - **Font of the headings:** a serif with Vietnamese letters, in the weight of the headings - Lora, under the SIL Open Font License
+- **Line above the slogan:** text per language - "Coffee & Books" in both
+- **Slogan:** two lines of text per language - "The shop without a name, without sorrow," and "The shop with you, with love"; in Vietnamese "Quán Không tên không muộn phiền," and "Quán có bạn có tình tình yêu"
+- **Product of today:** the SKU of a product - `CF-SALT`
+- **Title of the product of today:** text per language - "Coffee of today"; in Vietnamese "Cà phê hôm nay"
+- **Message:** text per language - "Foolish, I look for a quiet place; / the wise, they go where the crowd is.", translated for this site; in Vietnamese "Ta dại, ta tìm nơi vắng vẻ, / Người khôn, người đến chốn lao xao."
+- **Author and work of the message:** text per language - "Nguyễn Bỉnh Khiêm" and "Nhàn" in both. A poem of the 16th century, so everybody may use it
 
 ## Output (Dev input)
 None.
@@ -175,6 +182,21 @@ And Alice is a customer with a product in her bag
 When she opens her bag
 Then EUR is proposed, and she can choose USD
 And VND is not offered
+```
+
+#### SHP_ANY_SIT_HP_010: What Home says
+Validates: BR1, BR2
+```gherkin
+Given the owner replaces the line above the slogan, the slogan, the title of the product of today and the message with its author and work, in English and in Vietnamese
+And names "TE-PEACH" as the product of today
+When Alice opens Home in <language>
+Then she sees the texts that the shop set for <language>, and "Trà đào" as the product of today
+And none of the texts that the sample shop has there
+
+Examples:
+  | language   |
+  | English    |
+  | Vietnamese |
 ```
 
 ### Boundary Scenarios

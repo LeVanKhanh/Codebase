@@ -1,4 +1,8 @@
 import type { Locator, Page } from '@playwright/test'
+import { shop } from '../src/shared/shop/shop'
+
+/** The heading of Home: the slogan of the shop, in English. */
+export const homeTitle = shop.slogan.map((line) => (typeof line === 'string' ? line : line.en)).join(' ')
 
 /** Fills in the development form of the sign-in page, which has to be open. */
 export async function signIn(page: Page, { email = 'e2e@example.com', name = 'E2E User', isAdmin = false } = {}): Promise<void> {
@@ -16,6 +20,31 @@ export function effectiveBackground(locator: Locator): Promise<string> {
       if (backgroundColor !== 'rgba(0, 0, 0, 0)') return backgroundColor
     }
     return 'none'
+  })
+}
+
+/** The contrast between the ring around the element that has the focus and the colour behind that element, or 0 without a ring. */
+export function focusRingContrast(focused: Locator): Promise<number> {
+  return focused.evaluate((element) => {
+    const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(element)
+    if (outlineStyle === 'none' || parseFloat(outlineWidth) < 2) return 0
+    const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+    const luminance = () => {
+      const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((value) => (value / 255 <= 0.04045 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4))
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+    }
+    const paint = (colour: string) => {
+      context.fillStyle = colour
+      context.fillRect(0, 0, 1, 1)
+    }
+    let parent = element.parentElement!
+    while (parent.parentElement && getComputedStyle(parent).backgroundColor === 'rgba(0, 0, 0, 0)') parent = parent.parentElement
+    paint(getComputedStyle(parent).backgroundColor)
+    const behind = luminance()
+    // On top of it, as a ring may let it through.
+    paint(outlineColor)
+    const ring = luminance()
+    return (Math.max(ring, behind) + 0.05) / (Math.min(ring, behind) + 0.05)
   })
 }
 

@@ -12,6 +12,9 @@ export const texts = {
   'page.notFound': 'Page not found',
   'notFound.goHome': 'Go to the start page',
 
+  'home.viewProducts': 'View {products}',
+  'home.message': 'Message of the morning',
+
   'menu.title': 'Navigation',
   'menu.open': 'Open navigation',
   'menu.close': 'Close navigation',

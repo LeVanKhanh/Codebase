@@ -1,12 +1,13 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import type { Ref } from 'vue'
-import { adjustStock, getCategories, getProducts, type ProductFilters } from './api'
+import { adjustStock, getCategories, getProductBySku, getProducts, type ProductFilters } from './api'
 
 /** Every key starts with its feature: invalidating ['products'] refreshes all product data. */
 export const productKeys = {
   all: ['products'] as const,
   // What the API tells about a product depends on who asks.
   list: (filters: Ref<ProductFilters>, isSignedIn: Ref<boolean>) => [...productKeys.all, 'list', filters, { isSignedIn }] as const,
+  bySku: (sku: string | undefined, isSignedIn: Ref<boolean>) => [...productKeys.all, 'sku', sku, { isSignedIn }] as const,
 }
 
 export const useProducts = (filters: Ref<ProductFilters>, isSignedIn: Ref<boolean>) =>
@@ -15,6 +16,14 @@ export const useProducts = (filters: Ref<ProductFilters>, isSignedIn: Ref<boolea
     queryFn: ({ signal }) => getProducts(filters.value, signal),
     // Keeps the page numbers on screen while the next page loads.
     placeholderData: keepPreviousData,
+  })
+
+/** Null when the catalogue has no product with this SKU. Without a SKU nothing is asked. */
+export const useProductBySku = (sku: string | undefined, isSignedIn: Ref<boolean>) =>
+  useQuery({
+    queryKey: productKeys.bySku(sku, isSignedIn),
+    queryFn: ({ signal }) => getProductBySku(sku!, signal),
+    enabled: sku !== undefined,
   })
 
 export const useCategories = () =>

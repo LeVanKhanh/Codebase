@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
-import { effectiveBackground, measureColours, seenTexts, signIn } from './testing'
+import { effectiveBackground, homeTitle, measureColours, seenTexts, signIn } from './testing'
 
 // What only a real browser can show of the menu: places, sizes, colours, motion and the keyboard. Its items are in src/app/AppMenu.test.ts.
 
 const PHONE = { width: 375, height: 667 }
 const menu = (page: Page) => page.getByRole('navigation', { name: 'Main' })
-const home = (page: Page) => page.getByRole('heading', { name: 'Home' })
+const home = (page: Page) => page.getByRole('heading', { name: homeTitle })
 const openButton = (page: Page) => page.getByRole('button', { name: 'Open navigation' })
 const sidebarButton = (page: Page) => page.getByRole('button', { name: 'Show names in the sidebar' })
 
@@ -362,7 +362,7 @@ test.describe('the end of a sign-in', () => {
     }
 
     for (const { name, url, title } of [
-      { name: 'Home', url: '/', title: 'Home' },
+      { name: 'Home', url: '/', title: homeTitle },
       { name: 'an address that is unknown', url: '/tea/ceremony', title: 'Page not found' },
     ]) {
       test(`NAV_ANY_MNU_PM_005: ${name} shows a visitor`, async ({ page }) => {
@@ -396,9 +396,9 @@ test.describe('the end of a sign-in', () => {
     // On a slow connection the answer to the page that she leaves can arrive while the page that she chose is still loading.
     for (const { from, item, file, title } of [
       { from: '/', item: 'My orders', file: /\/OrdersPage[.-]/, title: 'Sign in' },
-      { from: '/orders', item: 'Home', file: /\/HomePage[.-]/, title: 'Home' },
+      { from: '/orders', item: 'Home', file: /\/HomePage[.-]/, title: homeTitle },
     ]) {
-      test(`NAV_ANY_MNU_PM_005: refused on ${from} while ${item} is loading: shows ${title}`, async ({ page }) => {
+      test(`NAV_ANY_MNU_PM_005: refused on ${from} while ${item} is loading: shows ${title === homeTitle ? 'Home' : title}`, async ({ page }) => {
         await signInAt(page)
         let refuse = () => {}
         let load = () => {}

@@ -15,6 +15,9 @@ import { createQueryClient } from './queryClient'
 import { createAppRouter } from './router'
 import { forgetOnUserChange } from './userChange'
 
+/** The heading of Home: the slogan of the shop, in English. */
+export const homeTitle = shop.slogan.map((line) => (typeof line === 'string' ? line : line.en)).join(' ')
+
 /** Gets the address that was asked for. */
 export type Answer = (request: string) => Response | Promise<Response>
 
@@ -80,7 +83,8 @@ export async function open(url: string, { token, api = {}, categories = [] }: { 
     global: { plugins: [pinia, [VueQueryPlugin, { queryClient }], router, ui] },
   })
   opened = app
-  const title = () => app.find('h1').text()
+  // Spaces and line breaks count once, as on the screen.
+  const title = () => app.find('h1').text().replace(/\s+/g, ' ')
   await vi.waitFor(() => expect(app.find('h1').exists()).toBe(true), { timeout: 5000 })
 
   /** The visitor uses the button that Google draws, and Google answers with a token. */
