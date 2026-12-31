@@ -51,7 +51,7 @@ The texts quoted here are the English ones (`LANG:BR2`).
 - **Menu and top of the page:** `src/TpdTemplate.Client/src/app/App.vue` · `src/TpdTemplate.Client/src/app/AppMenu.vue` · `src/TpdTemplate.Client/src/app/AppMenuUser.vue`
 - **Home:** `src/TpdTemplate.Client/src/app/HomePage.vue`
 - **Pages and who may open them:** `src/TpdTemplate.Client/src/app/router.ts`
-- **Name and sign-out:** `src/TpdTemplate.Client/src/features/auth/session.ts` · `src/TpdTemplate.Client/src/main.ts`
+- **Name and sign-out:** `src/TpdTemplate.Client/src/features/auth/session.ts` · `src/TpdTemplate.Client/src/app/userChange.ts`
 - **Administrator:** `src/TpdTemplate.Client/src/features/users/queries.ts`
 - **Units in the bag:** `src/TpdTemplate.Client/src/features/cart/cart.ts`
 - **Colours and words:** `src/TpdTemplate.Client/src/shared/shop/`
@@ -357,6 +357,6 @@ None.
 
 ## Edge Cases
 - **No group for administrators yet.** It comes with the first page that is only for them. Until then an administrator has the same items as everybody who is signed in.
-- "Menu" and "My bag" are shown to visitors, but both pages still need a sign-in.
+- "Menu" and "My bag" are shown to visitors. "Menu" is open to them (`MENU:BR1`); the page of the bag still needs a sign-in.
 - A long name is cut off in the menu. It never makes the menu wider.
-- Signing out also empties the bag. No rule says so yet: see *Not covered* in the [Spec Map](../README.md#not-covered).
+- Signing out also empties the bag (`MENU:BR11`).

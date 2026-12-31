@@ -1,6 +1,6 @@
 # Idea: The whole coffee-shop site, in parts
 
-- **Status:** being split; L1 is done, `feature-menu-cards` is in progress, 2026-12-30
+- **Status:** being split; L1 and the menu with pictures (`feature-menu-cards`) are done, 2026-12-31
 - **Date:** 2026-12-30
 
 ## Idea
@@ -337,9 +337,10 @@ buttons for the categories and a search field. It is not stored here. Their word
 
 1. Does D0 move from step 1 to step 4, as suggested in *Order*?
 2. What happens to the money when a paid online order is cancelled (D8)?
-3. May customers still choose another currency than the one of the shop (B10)? Being settled in `feature-menu-cards`.
+3. ~~May customers still choose another currency than the one of the shop (B10)?~~ Settled in `feature-menu-cards`: they choose among the currencies that the shop offers (`SHOP:BR7`).
 4. Do Home and About us follow the look of the menu?
 5. "Best seller", a label in the design: does the shop set it, or does it follow from the orders?
+6. The dialog to adjust the stock has buttons of 32 pixels. Should they be 44 × 44 pixels to touch, like those of the menu (`MENU:BR14`)?
 
 ## Features
 

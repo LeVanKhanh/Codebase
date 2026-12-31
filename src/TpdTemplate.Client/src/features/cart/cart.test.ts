@@ -3,7 +3,17 @@ import { beforeEach, expect, it } from 'vitest'
 import type { Product } from '@/features/products/api'
 import { useCartStore } from './cart'
 
-const product: Product = { productId: 1, sku: 'A', name: 'Lamp', stockQuantity: 3, price: 10, currency: 'EUR' }
+const product: Product = {
+  productId: 1,
+  sku: 'A',
+  name: 'Lamp',
+  description: null,
+  picture: null,
+  canBeOrdered: true,
+  stockQuantity: null,
+  price: 10,
+  currency: 'EUR',
+}
 
 beforeEach(() => setActivePinia(createPinia()))
 

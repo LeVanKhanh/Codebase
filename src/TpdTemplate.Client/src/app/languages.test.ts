@@ -12,7 +12,7 @@ import { allTexts, chooseLanguage, languageSwitches, open, openLanguages, signOu
 
 type App = Awaited<ReturnType<typeof open>>['app']
 
-const cappuccino = { productId: 1, sku: 'CAPPU', name: 'Cappuccino', stockQuantity: 1200, price: 3.5, currency: 'EUR' }
+const cappuccino = { productId: 1, sku: 'CAPPU', name: 'Cappuccino', description: null, picture: null, canBeOrdered: true, stockQuantity: 1200, price: 3.5, currency: 'EUR' }
 const order = {
   orderId: 7,
   number: 'ORD-2026-000007',
@@ -52,7 +52,7 @@ async function openBag(units: number, { language = 'en', api = {} }: { language?
   const opened = await open('/products', { token: createToken({ name: 'Alice' }), api: { ...api, ...shopWithData, ...api } })
   const { app, router } = opened
   await vi.waitFor(() => expect(app.text()).toContain('Cappuccino'))
-  const add = app.get('tbody').findAll('button').at(-1)!
+  const add = app.get('main article button')
   for (let unit = 0; unit < units; unit++) await add.trigger('click')
   await router.push('/cart')
   await vi.waitFor(() => expect(app.find('main input').exists()).toBe(true), { timeout: 5000 })
@@ -139,7 +139,7 @@ describe('the translation', () => {
   const readRegistration = async (_: string, language: string) => void (await openBag(1, { language, api: { '/customers/me': notRegistered } }))
   const readStockDialog = async (url: string, language: string) => {
     await readPage(url, language)
-    document.querySelector<HTMLElement>('tbody button')!.click()
+    Array.from(document.querySelectorAll<HTMLElement>('main article button')).at(-1)!.click()
     await vi.waitFor(() => expect(document.querySelector('[role="dialog"] form')).not.toBeNull())
   }
   const readPhoneMenu = async (url: string, language: string) => {
@@ -174,11 +174,10 @@ describe('the translation', () => {
   it('LNG_ANY_SIT_HP_002: the name of a category stays as it was entered', async () => {
     browserPrefers('vi')
     const { app } = await open('/products', { token: createToken(), api: shopWithData, categories: [{ categoryId: 1, name: 'Coffee', description: null }] })
-    await app.get('main button[role="combobox"]').trigger('click')
-    const options = () => [...document.querySelectorAll('[role="option"]')].map((option) => option.textContent!.trim())
-    await vi.waitFor(() => expect(options()).toHaveLength(2))
-    expect(isVietnamese(options()[0]!)).toBe(true)
-    expect(options()[1]).toBe('Coffee')
+    const names = () => app.findAll('main [role="group"] button').map((button) => button.text())
+    await vi.waitFor(() => expect(names()).toHaveLength(2))
+    expect(isVietnamese(names()[0]!)).toBe(true)
+    expect(names()[1]).toBe('Coffee')
   })
 
   describe('a text that has none', () => {
@@ -332,7 +331,7 @@ describe('dates, numbers and amounts', () => {
 
     await router.push('/products')
     await vi.waitFor(() => expect(textOf(app)).toContain('Cappuccino'), { timeout: 5000 })
-    expect(app.get('tbody').findAll('td').map((cell) => cell.text())).toContain(stock)
+    await vi.waitFor(() => expect(app.get('main article').findAll('p').map((text) => text.text().split(' ').at(-1))).toContain(stock))
   })
 
   it('LNG_ANY_SIT_BR_007: the language changes neither the price nor the currency', async () => {
@@ -350,8 +349,8 @@ describe('messages', () => {
     browserPrefers(language)
     const { app, fetch } = await open('/products', { token: createToken(), api: { ...(answer && { '/stock-adjustments': answer }), ...shopWithData } })
     const dialog = () => document.querySelector('[role="dialog"]')!
-    await vi.waitFor(() => expect(app.findAll('tbody button')).toHaveLength(2))
-    await app.get('tbody button').trigger('click')
+    await vi.waitFor(() => expect(app.findAll('main article button')).toHaveLength(2))
+    await app.findAll('main article button')[1]!.trigger('click')
     await vi.waitFor(() => expect(dialog().querySelector('input')).not.toBeNull())
     const field = dialog().querySelector('input')!
     field.value = String(quantity)

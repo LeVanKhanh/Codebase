@@ -7,7 +7,8 @@ namespace TpdTemplate.Api.Controllers;
 [Route("api/v{version:apiVersion}/products")]
 public sealed class ProductsController(IMediator mediator) : ControllerBase
 {
-    [HttpGet]
+    // Open to everybody: a visitor reads the menu before signing in (MAINT:BR1).
+    [HttpGet, AllowAnonymous]
     public Task<PagedResponse<GetProductsPaged.Result>> GetPaged([FromQuery] GetProductsPaged.Query query, CancellationToken cancellationToken) =>
         mediator.Send(query, cancellationToken);
 
@@ -27,7 +28,7 @@ public sealed class ProductsController(IMediator mediator) : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Update(int id, UpdateBody body, CancellationToken cancellationToken)
     {
-        await mediator.Send(new ProductUpdate.Command(id, body.Name, body.CategoryId), cancellationToken);
+        await mediator.Send(new ProductUpdate.Command(id, body.Name, body.CategoryId, body.Description, body.Picture), cancellationToken);
         return NoContent();
     }
 
@@ -52,7 +53,7 @@ public sealed class ProductsController(IMediator mediator) : ControllerBase
         mediator.Send(new ProductStockAdjust.Command(id, body.Quantity), cancellationToken);
 
     /// <summary>The id comes from the route only: a body type without it leaves no second value to disagree.</summary>
-    public sealed record UpdateBody(string Name, int CategoryId);
+    public sealed record UpdateBody(string Name, int CategoryId, string? Description = null, string? Picture = null);
 
     public sealed record PriceBody(decimal Price, string Currency, DateOnly EffectiveFrom);
 

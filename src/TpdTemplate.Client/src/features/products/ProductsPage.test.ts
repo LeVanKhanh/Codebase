@@ -1,7 +1,7 @@
 import { onlineManager, QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { DOMWrapper, enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import ProductsPage from './ProductsPage.vue'
 
@@ -12,7 +12,11 @@ const never: Answer = () => new Promise(() => {})
 const connectionLost = () => Promise.reject(new TypeError('Failed to fetch'))
 
 enableAutoUnmount(afterEach)
-afterEach(() => onlineManager.setOnline(true))
+beforeEach(() => sessionStorage.setItem('tpdtemplate.token', 'of somebody who is signed in'))
+afterEach(() => {
+  onlineManager.setOnline(true)
+  sessionStorage.clear()
+})
 
 /** The page over a fake API that holds one product, with 10 in stock. */
 async function openProducts({ me = () => Response.json({ isAdmin: true }), adjust = never }: { me?: Answer; adjust?: Answer } = {}) {
@@ -24,7 +28,17 @@ async function openProducts({ me = () => Response.json({ isAdmin: true }), adjus
     }
     if (url.includes('/users/me')) return Promise.resolve().then(me)
     if (url.includes('/categories')) return Promise.resolve(Response.json([]))
-    const product = { productId: 7, sku: 'LAMP', name: 'Lamp', stockQuantity: api.stock, price: 10, currency: 'EUR' }
+    const product = {
+      productId: 7,
+      sku: 'LAMP',
+      name: 'Lamp',
+      description: null,
+      picture: null,
+      canBeOrdered: true,
+      stockQuantity: api.stock,
+      price: 10,
+      currency: 'EUR',
+    }
     return Promise.resolve(Response.json({ currentPage: 1, totalItems: 1, totalPages: 1, items: [product] }))
   })
   // Mutations are repeated by default here, so that a test sees it when the adjustment does not forbid it.
@@ -39,6 +53,9 @@ async function openProducts({ me = () => Response.json({ isAdmin: true }), adjus
   await flushPromises()
   return { page, api }
 }
+
+/** What the card says about the stock. */
+const stockIn = (page: Awaited<ReturnType<typeof openProducts>>['page']) => page.get('article').text().match(/In stock: (\d+)/)?.[1]
 
 const adjustAction = '[aria-label="Adjust the stock of Lamp"]'
 // The dialog is rendered in the body, outside the page.
@@ -96,12 +113,12 @@ describe('adjusting the stock', () => {
         return Response.json({ stockQuantity: 15 })
       },
     })
-    expect(page.get('table').text()).toContain('10')
+    expect(stockIn(page)).toBe('10')
     await enterQuantity(page, 5)
     await submitButton().trigger('click')
 
     await vi.waitFor(() => expect(dialog().exists()).toBe(false))
-    expect(page.get('tbody').findAll('td')[2]!.text()).toBe('15')
+    expect(stockIn(page)).toBe('15')
   })
 
   it('shows a refused quantity on its field', async () => {
@@ -125,7 +142,7 @@ describe('adjusting the stock', () => {
     await vi.waitFor(() => expect(dialog().get('[role="alert"]').text()).toContain(message))
     await vi.waitFor(() => expect(dialog().text()).toContain('In stock: 10'))
     expect(dialog().get('input').element.value).toBe('-11')
-    expect(page.get('tbody').findAll('td')[2]!.text()).toBe('10')
+    expect(stockIn(page)).toBe('10')
   })
 
   it('is not sent again when the answer is lost: it says so and shows the current stock', async () => {

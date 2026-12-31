@@ -99,7 +99,8 @@ no seed and no `/dev/token`. [`TestTokens`](../../../../tests/TpdTemplate.Api.Te
     .PostAsJsonAsync("/api/v1/categories", new { name = "Category" })).StatusCode.Should().Be(expected);
 ```
 
-The factory, and so the database, is shared by the tests of one class: use distinct names. Prove each status mapping once; do not repeat business rules here.
+Each request and the background service have their own connection to that database, as on a server: on one shared connection they disturb each other. The factory, and so the database, is
+shared by the tests of one class: use distinct names. Prove each status mapping once; do not repeat business rules here.
 
 ---
 

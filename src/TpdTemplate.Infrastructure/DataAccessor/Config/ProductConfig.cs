@@ -11,6 +11,11 @@ internal sealed class ProductConfig : AggregateRootConfig<Product>
         builder.ToTable("Product");
         builder.Property(p => p.Sku).HasMaxLength(Product.SkuMaxLength);
         builder.Property(p => p.Name).HasMaxLength(Product.NameMaxLength);
+        builder.Property(p => p.Description).HasMaxLength(Product.DescriptionMaxLength);
+        builder.Property(p => p.Picture).HasMaxLength(Product.PictureMaxLength);
+        // The three texts in it, and what separates them.
+        builder.Property(p => p.SearchText)
+            .HasMaxLength(Product.NameMaxLength + Product.DescriptionMaxLength + Product.SkuMaxLength + 2);
         builder.HasIndex(p => p.Sku).IsUnique();
         builder.HasQueryFilter(p => !p.Disabled);     // global soft-delete filter
 

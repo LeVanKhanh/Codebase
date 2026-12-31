@@ -62,7 +62,7 @@ const isCurrent = (item: MenuItem) => item.routes.includes(String(route.name))
     <div class="flex h-16 shrink-0 items-center border-b border-white/10 px-3">
       <AppMenuUser v-if="session.token" :narrow="narrow" @choose="emit('choose')" />
       <template v-else>
-        <p v-if="!narrow" class="flex-1 pl-3 font-serif text-xl font-bold text-primary">{{ t('menu.welcome') }}</p>
+        <p v-if="!narrow" class="flex-1 pl-3 font-heading text-xl font-bold text-primary">{{ t('menu.welcome') }}</p>
         <UTooltip :text="t('menu.signIn')" :disabled="!narrow" :content="{ side: 'right' }">
           <!-- It can be touched a little beside what is drawn. -->
           <UButton

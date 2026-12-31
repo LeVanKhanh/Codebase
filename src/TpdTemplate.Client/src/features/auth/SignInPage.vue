@@ -35,7 +35,7 @@ function completeSignIn(token: string) {
       </div>
       <div class="absolute top-4 right-4 z-10 flex rounded-full bg-default sm:top-6 sm:right-6">
         <LanguageSwitch />
-        <UColorModeButton class="rounded-full" />
+        <UColorModeButton class="size-11 justify-center rounded-full" />
       </div>
 
       <div class="flex flex-col gap-4 px-2 py-3 sm:gap-6 sm:px-6 sm:py-4">

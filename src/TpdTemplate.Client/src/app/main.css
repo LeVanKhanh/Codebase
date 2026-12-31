@@ -1,3 +1,10 @@
 @import 'tailwindcss';
 @import '@nuxt/ui';
 @import '../shared/shop/colors.css';
+@import '../shared/shop/font.css';
+
+@layer base {
+  h1 {
+    font-family: var(--font-heading);
+  }
+}

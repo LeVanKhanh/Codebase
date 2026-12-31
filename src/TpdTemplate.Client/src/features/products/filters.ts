@@ -1,12 +1,12 @@
 import type { LocationQuery } from 'vue-router'
 import { z } from 'zod'
 import { pageParam } from '@/shared/api/paging'
-import type { ProductFilters } from './api'
+import { SEARCH_MAX_LENGTH, type ProductFilters } from './api'
 
 const positiveInt = z.coerce.number().int().positive()
 
 const filtersSchema = z.object({
-  search: z.string().optional().catch(undefined),
+  search: z.string().max(SEARCH_MAX_LENGTH).optional().catch(undefined),
   categoryId: positiveInt.optional().catch(undefined),
   page: pageParam,
 })

@@ -85,7 +85,7 @@ the `live-system` slot of the [solution profile](../../TpdTemplate.Architecture/
 | Which orders does this account have? | `GET /api/v1/orders` `{status, page, limit}` | `items`, `totalItems` — **of the token's owner**, never of the requester |
 | What is the stock now? | `GET /api/v1/products/{id}` | `stockQuantity` — now, not at the time of the refusal: that number is in the diagnostic (§5) |
 | Which price applied on a date? | `GET /api/v1/products/{id}` | `prices`: the latest `effectiveFrom` that is not after the date |
-| Is the product in the catalogue, at which price today? | `GET /api/v1/products` `{search, categoryId, orderBy, descending, page, limit}` | `items`, `price`, `currency` |
+| Is the product in the catalogue, at which price today? | `GET /api/v1/products` `{search, categoryId, orderBy, descending, page, limit}`, without signing in | `items`, `price`, `currency`, `canBeOrdered`; `stockQuantity` only for an administrator, null for others (`MAINT:BR14`) |
 | Which categories exist? | `GET /api/v1/categories` | `categoryId`, `name` |
 | Is this account a customer? | `GET /api/v1/customers/me` | 404 `CUSTOMER_NOT_REGISTERED` = not registered — again for the token's owner |
 
@@ -184,7 +184,7 @@ Match the message to the `VR` of the spec.
 | Catalogue code | Message | Where |
 |---|---|---|
 | `REQUIRED` | "{field} must be provided." | every command |
-| `MAX_LENGTH` | "{field} must be at most {n} characters long." | names, SKU, description |
+| `MAX_LENGTH` | "{field} must be at most {n} characters long." | names, SKU, description, `Search` of the catalogue |
 | `GREATER_THAN` | "{field} must be greater than {n}." | `Price` |
 | `NOT_NEGATIVE` | "{field} cannot be negative." | `StockQuantity` |
 | `CURRENCY_INVALID` | "{field} must be a three-letter ISO 4217 code." | `Currency` |
@@ -193,6 +193,7 @@ Match the message to the `VR` of the spec.
 | `PRODUCT_SKU_EXISTS` | "A product with SKU '{sku}' already exists." | `Sku`; may be a **deleted** product |
 | `CATEGORY_NOT_FOUND` | "Category {id} does not exist." | `CategoryId` |
 | `CATEGORY_NAME_EXISTS` | "A category named '{name}' already exists." | `Name` of a category |
+| (no code) | "Picture must be a file name such as 'latte.webp', at most 64 characters long." | `Picture` of a product |
 | (no code) | "Quantity must be between 1 and 10000." | `Lines[n].Quantity` |
 | (no code) | "Quantity must be between -10000 and 10000, and not 0." | `Quantity` of a stock adjustment |
 | (no code) | "'To' must not be before 'From', and the period cannot exceed 366 days." | `To` of the export |

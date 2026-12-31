@@ -13,8 +13,10 @@ import App from './App.vue'
 import { handleExpiredSignIn } from './expiredSignIn'
 import { createQueryClient } from './queryClient'
 import { createAppRouter } from './router'
+import { forgetOnUserChange } from './userChange'
 
-export type Answer = () => Response | Promise<Response>
+/** Gets the address that was asked for. */
+export type Answer = (request: string) => Response | Promise<Response>
 
 const sampleShop = { ...shop }
 const noItems = { currentPage: 1, totalItems: 0, totalPages: 0, items: [] }
@@ -56,7 +58,7 @@ export async function open(url: string, { token, api = {}, categories = [] }: { 
   }
   const fetch = vi.fn((request: string, init?: RequestInit) => {
     const answer = Object.entries(answers).find(([path]) => `${init?.method ?? 'GET'} ${request}`.includes(path))?.[1]
-    return Promise.resolve().then(answer ?? (() => Response.json(noItems)))
+    return Promise.resolve(request).then(answer ?? (() => Response.json(noItems)))
   })
   vi.stubGlobal('fetch', fetch)
   const google = { initialize: vi.fn(), renderButton: vi.fn() }
@@ -71,9 +73,11 @@ export async function open(url: string, { token, api = {}, categories = [] }: { 
   history.replace(url)
   const router = createAppRouter(history)
   configureHttp({ getAccessToken: session.getAccessToken, onUnauthorized: handleExpiredSignIn(router) })
+  const queryClient = createQueryClient()
+  forgetOnUserChange(queryClient)
   const app = mount(App, {
     attachTo: document.body,
-    global: { plugins: [pinia, [VueQueryPlugin, { queryClient: createQueryClient() }], router, ui] },
+    global: { plugins: [pinia, [VueQueryPlugin, { queryClient }], router, ui] },
   })
   opened = app
   const title = () => app.find('h1').text()

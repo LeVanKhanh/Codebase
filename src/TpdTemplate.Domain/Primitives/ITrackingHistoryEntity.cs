@@ -9,3 +9,7 @@ public sealed class HistoryReadableAttribute(string label) : Attribute
 {
     public string Label { get; } = label;
 }
+
+/// <summary>Leaves a field out of the change history: it only repeats what other fields already say.</summary>
+[AttributeUsage(AttributeTargets.Property)]
+public sealed class HistoryIgnoredAttribute : Attribute;

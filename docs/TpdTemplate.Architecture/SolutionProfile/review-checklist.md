@@ -134,7 +134,7 @@ architecture tests in `tests/TpdTemplate.Api.Tests` catch reference violations; 
 | Check | Severity |
 |---|---|
 | `v-html`, or a secret in a `VITE_…` variable | blocker |
-| A new store with data of the user that `main.ts` does not clear when the session changes | blocker |
+| A new store with data of the user that `app/userChange.ts` does not clear when the session changes | blocker |
 | A permission that only the client enforces | blocker |
 | An ESLint rule switched off to pass | major |
 | An answer of the API used without a Zod schema, or copied into a store | major |

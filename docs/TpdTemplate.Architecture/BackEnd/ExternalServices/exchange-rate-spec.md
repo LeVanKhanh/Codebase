@@ -81,7 +81,7 @@ neither is called.
 | Situation | Provider answers | What the caller of our API gets |
 |---|---|---|
 | a currency Frankfurter does not list | — (not in `/currencies`) | 422 `ORDER_CURRENCY_NOT_SUPPORTED`, before any rate is asked |
-| a *product* priced in an unlisted currency | 404 `{"message":"not found"}` | 502, unless a cached rate exists |
+| a *product* priced in an unlisted currency, such as VND in the sample | 404 `{"message":"not found"}` | 502, unless a cached rate exists |
 | same source and target | 422 `{"message":"bad currency pair"}` | cannot happen from `OrderPlace` |
 | 200 without the requested rate | — | 502: "no rate for EUR/USD." |
 | error status, network failure or timeout, after the retries | — | the last known rate if there is one (§5), otherwise 502 |

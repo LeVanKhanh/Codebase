@@ -18,7 +18,7 @@ Paths are under `src/`; `<f>` is `features/<area>`. Imports point one way: `app`
 | a form | `<f>/<Verb><Name>Form.vue`, its schema in `api.ts` | `customers/RegisterCustomerForm.vue`, and §3 |
 | an action for administrators only | on the page that shows the thing: `useCurrentUser().isAdmin`, passed down as a prop | `products/ProductsPage.vue` |
 | a form in a dialog, sent once | `<f>/<Verb><Name>Modal.vue` | `products/AdjustStockModal.vue`, `useAdjustStock` |
-| a table or a part of a page | `<f>/<Name>.vue`: props in, events out, no request | `products/ProductTable.vue` |
+| a list, a card or a part of a page | `<f>/<Name>.vue`: props in, events out, no request | `products/ProductList.vue`, `products/ProductCard.vue` |
 | state that only the browser knows | `<f>/<name>.ts`, a Pinia setup store | `cart/cart.ts` |
 | a page | also a lazy route with a `title` in `app/router.ts`, and the menu in `app/AppMenu.vue` | the `orders` route |
 | something without business meaning | `shared/` | `shared/format.ts`, `shared/ui/ErrorAlert.vue` |
@@ -32,7 +32,7 @@ Build in that order: `api.ts` → `queries.ts` → components → page → route
 - Every answer goes through its schema, so a changed contract fails there. A nullable field of the API is `.nullable()`, with a comment saying what null means.
 - Keys start with the feature (`orderKeys.all`). A mutation returns the invalidation of **everything** it changed, in other features too: an order also changes stock.
 - An expected refusal can be an answer: `getMyCustomer` returns `null` for `CUSTOMER_NOT_REGISTERED`.
-- **A new store that holds something of the user is cleared in the `watch` of `main.ts`**, or the next person to sign in sees it.
+- **A new store that holds something of the user is cleared in `app/userChange.ts`**, or the next person to sign in sees it.
 - Filters and page number live in the URL, and are parsed with a fallback, because a URL is user input. A new filter goes back to page 1.
 
 **Features**
@@ -82,8 +82,8 @@ ESLint checks the import direction, the use of other features, direct `fetch` an
 | I prove… | Write |
 |---|---|
 | logic: a filter, a store, a format, the retry rule | Vitest next to the file: `products/filters.test.ts` |
-| what a component emits, disables or requests | a mounted component: `products/ProductTable.test.ts`; with route and API: `orders/OrdersPage.test.ts` |
-| how each state looks | a story: `products/ProductTable.stories.ts` |
+| what a component emits, disables or requests | the page with route and API: `orders/OrdersPage.test.ts`; the whole site: `app/menu.test.ts` |
+| how each state looks | a story: `products/ProductList.stories.ts` |
 | a journey that matters, against the real API | Playwright: `e2e/order.spec.ts` |
 
 - Find elements as a user does, by role, label or text, never by CSS class. Fake `fetch`, not your own modules: the schema is then tested too.

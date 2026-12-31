@@ -100,12 +100,14 @@ public class ScenarioContextBase : IDisposable
         return query(scope.ServiceProvider.GetRequiredService<AppDbContext>());
     }
 
-    public void SeedProduct(string sku, int stock, decimal price, string currency) =>
+    public void SeedProduct(
+        string sku, int stock, decimal price, string currency, string? name = null, string? description = null, DateOnly? priceFrom = null) =>
         Query(context =>
         {
             Category category = context.Categories.FirstOrDefault() ?? context.Add(Category.Create("Books", null)).Entity;
             context.SaveChanges();
-            context.Add(Domain.Products.Product.Create(sku, $"Product {sku}", category.Id, stock, Money.Of(price, currency), Clock.UtcNow.ToDateOnly()));
+            context.Add(Domain.Products.Product.Create(
+                sku, name ?? $"Product {sku}", category.Id, stock, Money.Of(price, currency), priceFrom ?? Clock.UtcNow.ToDateOnly(), description));
             return context.SaveChanges();
         });
 

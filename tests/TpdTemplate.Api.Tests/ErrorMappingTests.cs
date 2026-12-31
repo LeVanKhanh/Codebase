@@ -14,6 +14,24 @@ public sealed class ErrorMappingTests(ApiFactory factory) : IClassFixture<ApiFac
         (await Body(response)).GetProperty("errorCode").GetString().Should().Be("PRODUCT_NOT_FOUND");
     }
 
+    /// <summary>MAINT:BR13, VR14. Everybody may search, so nothing in the address may end as a failure of the server.</summary>
+    [Theory]
+    [InlineData("%EF%BF%BE", HttpStatusCode.OK)]               // U+FFFE, which is no character
+    [InlineData("%ED%A0%80", HttpStatusCode.OK)]               // half of a character
+    [InlineData("%00", HttpStatusCode.OK)]
+    [InlineData("%25_%5B", HttpStatusCode.OK)]
+    public async Task A_search_never_fails(string search, HttpStatusCode expected) =>
+        (await factory.CreateClientWith(null).GetAsync($"/api/v1/products?search={search}")).StatusCode.Should().Be(expected);
+
+    [Fact]
+    public async Task A_search_that_is_too_long_is_422_on_its_field()
+    {
+        HttpResponseMessage response = await factory.CreateClientWith(null).GetAsync($"/api/v1/products?search={new string('a', 101)}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+        (await Body(response)).GetProperty("errors").GetProperty("Search")[0].GetString().Should().Be("Search must be at most 100 characters long.");
+    }
+
     [Fact]
     public async Task The_whole_order_flow_over_http()
     {
