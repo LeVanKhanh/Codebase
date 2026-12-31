@@ -2,7 +2,7 @@
 
 - **Outcome for the user:** the first page shows the shop
 - **From idea:** `coffee-shop-site.md` (A3, and one quote of F1) · **Depends on:** none in progress; `feature-menu-cards` is done
-- **Branch:** `feature/home` · **Specs approved:** not yet
+- **Branch:** `feature/home` · **Specs approved:** `5ae43dc`, 2026-12-31: "Approved, start coding"
 - **Started:** 2026-12-31 · **State:** in progress
 
 ## Request
@@ -39,8 +39,8 @@ shows; the further items of the menu, the search and the bag at the top, and the
 | Part | Owner | State | Evidence |
 |---|---|---|---|
 | [Specs](specs/plan.md) | `manage-specs-agent` | done | approved, 2026-12-31 |
-| [Development](development/plan.md) | `development-agent` | not started | |
-| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | not started | |
+| [Development](development/plan.md) | `development-agent` | done | build, type check and lint clean, 2026-12-31; commit "Build the Home page of the shop" |
+| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | Vitest 230 passed; Playwright 86 passed, 2026-12-31 |
 | Review | `code-review-agent` | not started | |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.

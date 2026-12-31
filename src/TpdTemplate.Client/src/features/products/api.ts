@@ -52,6 +52,18 @@ export const getProducts = (filters: ProductFilters, signal?: AbortSignal) =>
     signal,
   })
 
+/** The product with exactly this SKU, or null when the catalogue has none. The API also finds a part of a SKU, and names and descriptions. */
+export async function getProductBySku(sku: string, signal?: AbortSignal): Promise<Product | null> {
+  for (let page = 1; ; page++) {
+    const { items, totalPages } = await request(pagedSchema(productSchema), '/api/v1/products', {
+      query: { search: sku, orderBy: 'Sku', page, limit: 50 },
+      signal,
+    })
+    const product = items.find((item) => item.sku === sku)
+    if (product || page >= totalPages) return product ?? null
+  }
+}
+
 export const getCategories = (signal?: AbortSignal) =>
   request(z.array(categorySchema), '/api/v1/categories', { signal })
 

@@ -1,7 +1,7 @@
 import { DOMWrapper, flushPromises } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { createToken } from '@/features/auth/testing'
-import { languageSwitches, menuOf, open, signOut, type Answer } from './testing'
+import { homeTitle, languageSwitches, menuOf, open, signOut, type Answer } from './testing'
 
 // The menu in the whole client. Sizes, places, colours, motion and the menu of a small screen are in e2e/menu.spec.ts: jsdom has no layout.
 
@@ -25,9 +25,7 @@ const order = {
 describe('Home', () => {
   it('NAV_ANY_MNU_HP_001: is where the site starts', async () => {
     const { app, title } = await open('/')
-    expect(title()).toBe('Home')
-    // Until it is designed it has nothing else.
-    expect(app.get('main').text()).toBe('Home')
+    expect(title()).toBe(homeTitle)
     expect(menuOf(app).current()).toEqual(['Home'])
   })
 })
@@ -232,7 +230,7 @@ describe('signing out', () => {
     const { app, title, router } = await open('/orders', { token: createToken({ name: 'Alice' }) })
     expect(title()).toBe('My orders')
     await signOut(app, 'Alice')
-    await vi.waitFor(() => expect(title()).toBe('Home'), { timeout: 5000 })
+    await vi.waitFor(() => expect(title()).toBe(homeTitle), { timeout: 5000 })
     expect(router.currentRoute.value.fullPath).toBe('/')
     const { sidebar, items, signIn } = menuOf(app)
     expect(sidebar().text()).toContain('Welcome!')
@@ -253,7 +251,7 @@ describe('a sign-in that has expired', () => {
   }
 
   it.each([
-    ['/', 'Home'],
+    ['/', homeTitle],
     ['/tea/ceremony', 'Page not found'],
   ])('NAV_ANY_MNU_PM_005: %s shows a visitor', async (url, pageTitle) => {
     const { app, title } = await open(url, { token: createToken({ name: 'Alice', expiresInSeconds: -1 }) })
@@ -269,7 +267,7 @@ describe('a sign-in that has expired', () => {
   })
 
   it.each([
-    ['Home', 'Home'],
+    ['Home', homeTitle],
     ['My bag', 'Sign in'],
   ])('NAV_ANY_MNU_PM_005: choosing %s after it expired on an open page shows %s', async (item, pageTitle) => {
     const { app, title } = await open('/orders', { token: createToken({ name: 'Alice', expiresInSeconds: 60 }) })
@@ -277,20 +275,20 @@ describe('a sign-in that has expired', () => {
     vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 61_000)
     await menuOf(app).item(item).trigger('click')
     await vi.waitFor(() => expect(title()).toBe(pageTitle), { timeout: 5000 })
-    if (pageTitle === 'Home') expectVisitor(app)
+    if (pageTitle === homeTitle) expectVisitor(app)
   })
 
   it.each([
-    ['Home', '/', 'Home', 'Home'],
-    ['her orders', '/orders', 'My orders', 'Sign in'],
-  ])('NAV_ANY_MNU_PM_005: choosing %s again after it expired there', async (_, url, item, pageTitle) => {
+    ['Home', '/', 'Home', homeTitle, homeTitle],
+    ['her orders', '/orders', 'My orders', 'My orders', 'Sign in'],
+  ])('NAV_ANY_MNU_PM_005: choosing %s again after it expired there', async (_, url, item, titleBefore, pageTitle) => {
     const { app, router, title } = await open(url, { token: createToken({ name: 'Alice', expiresInSeconds: 60 }) })
-    expect(title()).toBe(item)
+    expect(title()).toBe(titleBefore)
     vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 61_000)
     await menuOf(app).item(item).trigger('click')
     await vi.waitFor(() => expect(document.body.textContent).not.toContain('Alice'), { timeout: 5000 })
     await vi.waitFor(() => expect(title()).toBe(pageTitle), { timeout: 5000 })
-    if (pageTitle === 'Home') expectVisitor(app)
+    if (pageTitle === homeTitle) expectVisitor(app)
     else expect(router.currentRoute.value.query).toEqual({ redirect: url })
   })
 })

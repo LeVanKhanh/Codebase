@@ -9,6 +9,10 @@ interface Shop {
   languages: string[]
   currencies: [string, ...string[]]
   picture: string
+  sloganIntro: ShopText
+  slogan: [ShopText, ShopText]
+  productOfToday?: { sku: string; title: ShopText }
+  message: { text: ShopText; author: ShopText; work: ShopText }
 }
 
 /** What identifies the shop. To make the site yours, follow README.md in this folder. */
@@ -27,4 +31,20 @@ export const shop: Shop = {
   currencies: ['VND'],
   // Written this way because vite.config.ts reads this file too, and cannot import a picture.
   picture: new URL('./picture.webp', import.meta.url).href,
+  /** What Home shows, from here to the end. The line above the slogan, and its two lines. */
+  sloganIntro: 'Coffee & Books',
+  slogan: [
+    { en: 'The shop without a name, without sorrow,', vi: 'Quán Không tên không muộn phiền,' },
+    { en: 'The shop with you, with love', vi: 'Quán có bạn có tình tình yêu' },
+  ],
+  /** The SKU as in the catalogue. Without this part, or when no product has the SKU, Home shows the message only. */
+  productOfToday: { sku: 'CF-SALT', title: { en: 'Coffee of today', vi: 'Cà phê hôm nay' } },
+  message: {
+    text: {
+      en: 'Foolish, I look for a quiet place;\nthe wise, they go where the crowd is.',
+      vi: 'Ta dại, ta tìm nơi vắng vẻ,\nNgười khôn, người đến chốn lao xao.',
+    },
+    author: 'Nguyễn Bỉnh Khiêm',
+    work: 'Nhàn',
+  },
 }

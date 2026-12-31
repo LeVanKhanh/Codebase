@@ -2,7 +2,7 @@ import { flushPromises } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createToken } from '@/features/auth/testing'
 import { shop } from '@/shared/shop/shop'
-import { menuOf, open, signOut, type Answer } from './testing'
+import { homeTitle, menuOf, open, signOut, type Answer } from './testing'
 
 // The page with the products, in the whole client. What needs a layout, such as columns, colours and sizes, is in e2e/products.spec.ts.
 
@@ -161,7 +161,7 @@ describe('the bag', () => {
     await add('Trà đào').trigger('click')
     expect(bag()).toMatch(/1$/)
     await signOut(app, 'Alice')
-    await vi.waitFor(() => expect(title()).toBe('Home'), { timeout: 5000 })
+    await vi.waitFor(() => expect(title()).toBe(homeTitle), { timeout: 5000 })
     expect(bag()).toBe('My bag')
   })
 

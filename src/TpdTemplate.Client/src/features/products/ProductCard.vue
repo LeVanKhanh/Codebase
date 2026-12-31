@@ -1,40 +1,20 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
 import { formatMoney, formatNumber } from '@/shared/format'
 import { t } from '@/shared/language/language'
-import { productPicture } from '@/shared/shop/productPictures'
 import type { Product } from './api'
+import ProductPicture from './ProductPicture.vue'
 
-const props = defineProps<{
+defineProps<{
   product: Product
   /** An administrator: shows the SKU and the stock, and offers to adjust it. */
   canAdjust?: boolean
 }>()
 const emit = defineEmits<{ add: []; adjust: [] }>()
-
-const picture = computed(() => productPicture(props.product.picture))
-const brokenPicture = ref<string>()
-const isOutOfStock = computed(() => !props.product.canBeOrdered && props.product.currency !== null)
 </script>
 
 <template>
   <article class="flex h-full flex-col overflow-hidden rounded-2xl border border-default bg-(--shop-card) shadow-sm">
-    <div class="relative aspect-3/2 bg-linear-to-br from-primary/15 to-secondary/25">
-      <!-- Decoration: the name is below it. -->
-      <img
-        v-if="picture && picture !== brokenPicture"
-        :src="picture"
-        alt=""
-        loading="lazy"
-        class="absolute inset-0 size-full object-cover"
-        :class="{ 'opacity-60': !product.canBeOrdered }"
-        @error="brokenPicture = picture"
-      />
-      <span v-else class="absolute inset-0 grid place-items-center text-primary">
-        <UIcon name="i-lucide-coffee" class="size-2/5 max-h-20 max-w-20" />
-      </span>
-      <UBadge v-if="isOutOfStock" color="neutral" class="absolute top-2 left-2 rounded-full px-2.5">{{ t('products.outOfStock') }}</UBadge>
-    </div>
+    <ProductPicture :product="product" class="aspect-3/2" />
 
     <div class="flex flex-1 flex-col p-3 sm:p-4">
       <h2 class="font-heading text-base/snug font-semibold wrap-break-word text-highlighted sm:text-xl/snug">{{ product.name }}</h2>

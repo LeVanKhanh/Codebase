@@ -1,5 +1,8 @@
 import type { Locator, Page } from '@playwright/test'
 
+/** The heading of Home: the slogan of the sample shop, in English. */
+export const homeTitle = 'The shop without a name, without sorrow, The shop with you, with love'
+
 /** Fills in the development form of the sign-in page, which has to be open. */
 export async function signIn(page: Page, { email = 'e2e@example.com', name = 'E2E User', isAdmin = false } = {}): Promise<void> {
   await page.getByLabel('E-mail').fill(email)

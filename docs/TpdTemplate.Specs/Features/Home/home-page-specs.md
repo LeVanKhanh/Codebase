@@ -38,11 +38,11 @@
 - **Handler:** none of its own. Page `/` of the web client, open to everybody
 
 ## Code Files (Dev input Context)
-- **Page:** `src/TpdTemplate.Client/src/app/HomePage.vue`; its blocks: *to be created*
+- **Page:** `src/TpdTemplate.Client/src/app/HomePage.vue`
 - **What the shop sets:** `src/TpdTemplate.Client/src/shared/shop/shop.ts`
-- **The product and its picture:** `src/TpdTemplate.Client/src/features/products/`: `api.ts`, `queries.ts`, `ProductCard.vue`; `src/TpdTemplate.Client/src/shared/shop/productPictures.ts`
+- **The product and its picture:** `src/TpdTemplate.Client/src/features/products/`: `ProductOfToday.vue`, `ProductPicture.vue`, `api.ts`, `queries.ts`; `src/TpdTemplate.Client/src/shared/shop/productPictures.ts`
 - **Texts:** `src/TpdTemplate.Client/src/shared/language/texts/`
-- **Tests:** *to be created*
+- **Tests:** `src/TpdTemplate.Client/src/app/home.test.ts` · `src/TpdTemplate.Client/e2e/home.spec.ts`
 
 ## Domain Dependencies
 ### Product

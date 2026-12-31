@@ -1,0 +1,163 @@
+import { expect, test, type Page } from '@playwright/test'
+import { homeTitle, unreadableTexts } from './testing'
+
+// What only a real browser can show of Home: places, sizes, contrast and the keyboard. Its rules are in src/app/home.test.ts.
+
+const block = (page: Page, title: string) => page.getByRole('main').getByRole('region', { name: title })
+const today = (page: Page, title = 'Coffee of today') => block(page, title)
+const message = (page: Page, title = 'Message of the morning') => block(page, title)
+
+async function openHome(page: Page): Promise<void> {
+  await page.goto('/')
+  await expect(page.getByRole('main').getByText('Cà phê muối')).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+}
+
+for (const { width, place } of [
+  { width: 679, place: 'below each other' },
+  { width: 680, place: 'side by side' },
+  { width: 1024, place: 'side by side' },
+]) {
+  test(`HOM_ANY_PAG_EC_001: at ${width} pixels the coffee of today and the message are ${place}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await openHome(page)
+    const left = (await today(page).boundingBox())!
+    const right = (await message(page).boundingBox())!
+    if (place === 'side by side') {
+      expect(right.x).toBeGreaterThanOrEqual(left.x + left.width)
+      expect(right.y).toBe(left.y)
+    } else {
+      expect(right.y).toBeGreaterThanOrEqual(left.y + left.height)
+      expect(right.x).toBe(left.x)
+    }
+  })
+}
+
+test('HOM_ANY_PAG_BR_004: without a coffee of today the message has the whole width', async ({ page }) => {
+  await page.route(/\/api\/v1\/products\?/, (route) => route.fulfill({ json: { currentPage: 1, totalItems: 0, totalPages: 0, items: [] } }))
+  await page.setViewportSize({ width: 1024, height: 900 })
+  await page.goto('/')
+  await expect(message(page)).toBeVisible()
+  await expect(today(page)).toHaveCount(0)
+  const opening = (await page.locator('main section').first().boundingBox())!
+  const { x, width } = (await message(page).boundingBox())!
+  expect({ x, width }).toEqual({ x: opening.x, width: opening.width })
+})
+
+/** The lowest contrast between each text of the opening and what the browser really paints behind it. */
+async function contrastsOfOpening(page: Page): Promise<{ text: string; contrast: number }[]> {
+  const texts = page.locator('main section').first().locator('p, h1 > span, a > span:first-child')
+  const results: { text: string; contrast: number }[] = []
+  for (const text of await texts.all()) {
+    const colour = await text.evaluate((element) => getComputedStyle(element).color)
+    await text.evaluate((element) => element.style.setProperty('color', 'transparent', 'important'))
+    const picture = (await page.screenshot({ clip: (await text.boundingBox())!, animations: 'disabled' })).toString('base64')
+    await text.evaluate((element) => element.style.removeProperty('color'))
+    const contrast = await page.evaluate(
+      async ({ picture, colour }) => {
+        const image = new Image()
+        image.src = `data:image/png;base64,${picture}`
+        await image.decode()
+        const canvas = document.createElement('canvas')
+        ;[canvas.width, canvas.height] = [image.width, image.height]
+        const context = canvas.getContext('2d', { willReadFrequently: true })!
+        const luminance = ([r, g, b]: number[]) => {
+          const [red, green, blue] = [r!, g!, b!].map((value) => (value / 255 <= 0.04045 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4))
+          return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue!
+        }
+        context.fillStyle = colour
+        context.fillRect(0, 0, 1, 1)
+        const ofText = luminance([...context.getImageData(0, 0, 1, 1).data])
+        context.drawImage(image, 0, 0)
+        const { data } = context.getImageData(0, 0, canvas.width, canvas.height)
+        let lowest = Infinity
+        for (let i = 0; i < data.length; i += 4) {
+          const behind = luminance([data[i]!, data[i + 1]!, data[i + 2]!])
+          lowest = Math.min(lowest, (Math.max(ofText, behind) + 0.05) / (Math.min(ofText, behind) + 0.05))
+        }
+        return Math.round(lowest * 100) / 100
+      },
+      { picture, colour },
+    )
+    results.push({ text: (await text.innerText()).trim(), contrast })
+  }
+  return results
+}
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  for (const width of [375, 1440]) {
+    test(`HOM_ANY_PAG_EC_004: text on a white picture can be read in ${colorScheme} mode, ${width} pixels wide`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme })
+      await page.setViewportSize({ width, height: 900 })
+      let isReplaced = false
+      await page.route(/\/shared\/shop\/picture\.webp(\?|$)|\/picture-[\w-]+\.webp$/, (route) => {
+        isReplaced = true
+        return route.fulfill({
+          contentType: 'image/svg+xml',
+          body: '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1300"><rect width="1000" height="1300" fill="#fff"/></svg>',
+        })
+      })
+      await openHome(page)
+      await expect.poll(() => page.locator('main section img').first().evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(1000)
+      expect(isReplaced).toBe(true)
+      await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${colorScheme}\\b`))
+      const contrasts = await contrastsOfOpening(page)
+      expect(contrasts.map(({ text }) => text.toLowerCase())).toEqual(['coffee & books', 'the shop without a name, without sorrow,', 'the shop with you, with love', 'menu'])
+      expect(contrasts.filter(({ contrast }) => contrast < 4.5)).toEqual([])
+    })
+  }
+}
+
+for (const { language, locale, titles } of [
+  { language: 'English', locale: 'en-US', titles: ['Coffee of today', 'Message of the morning'] },
+  { language: 'Vietnamese', locale: 'vi-VN', titles: ['Cà phê hôm nay', 'Lời nhắn ban mai'] },
+]) {
+  test.describe(`on a small phone, in ${language}`, () => {
+    test.use({ locale, viewport: { width: 375, height: 667 } })
+
+    test('HOM_ANY_PAG_EC_005: everything can be read and touched', async ({ page }) => {
+      await openHome(page)
+      await expect(today(page, titles[0])).toBeVisible()
+      await expect(message(page, titles[1])).toBeVisible()
+      expect(await unreadableTexts(page.locator('body'))).toEqual([])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+      const tooSmall = () =>
+        page.locator('main a, main button').evaluateAll((controls) =>
+          controls
+            .map((control) => ({ name: control.textContent!.trim(), ...(control.getBoundingClientRect().toJSON() as DOMRect) }))
+            .filter(({ width, height }) => width < 44 || height < 44)
+            .map(({ name, width, height }) => `${name}: ${width} × ${height}`),
+        )
+      await expect(page.locator('main a')).toHaveCount(2)
+      expect(await tooSmall()).toEqual([])
+
+      await page.route(/\/api\/v1\/products\?/, (route) => route.abort())
+      await page.reload()
+      // The client asks three times before it gives up.
+      await expect(page.getByRole('main').getByRole('alert').getByRole('button')).toBeVisible({ timeout: 15_000 })
+      expect(await tooSmall()).toEqual([])
+      expect(await unreadableTexts(page.locator('body'))).toEqual([])
+    })
+  })
+}
+
+test('HOM_ANY_PAG_EC_006: with the keyboard only', async ({ page }) => {
+  await openHome(page)
+  await expect(page.getByRole('heading', { name: homeTitle })).toBeVisible()
+  const reached: string[] = []
+  for (let i = 0; i < 30 && reached.length < 2; i++) {
+    await page.keyboard.press('Tab')
+    const focused = page.locator('main a:focus')
+    if ((await focused.count()) === 0) continue
+    // It shows where the keyboard is.
+    const { outlineStyle, outlineWidth, boxShadow } = await focused.evaluate((link) => {
+      const { outlineStyle, outlineWidth, boxShadow } = getComputedStyle(link)
+      return { outlineStyle, outlineWidth, boxShadow }
+    })
+    expect((outlineStyle !== 'none' && outlineWidth !== '0px') || boxShadow !== 'none').toBe(true)
+    reached.push((await focused.innerText()).trim())
+  }
+  expect(reached).toEqual(['Menu', 'View menu'])
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL('/products')
+})
