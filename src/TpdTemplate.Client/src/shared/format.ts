@@ -19,6 +19,11 @@ export function minutesOfDay(time: string): number {
   return hours! * 60 + minutes!
 }
 
+/** A day such as "2026-12-31", which is the same one everywhere. */
+export function formatDate(day: string): string {
+  return new Intl.DateTimeFormat(language.value, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`))
+}
+
 /** The API stores UTC. A value without an offset would be read as local time, so say it is UTC. */
 export function formatDateTime(value: string): string {
   const hasOffset = /(Z|[+-]\d{2}:\d{2})$/.test(value)

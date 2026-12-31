@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createToken } from '@/features/auth/testing'
 import { languages } from '@/shared/language/texts'
 import { shop } from '@/shared/shop/shop'
-import { homeTitle, menuOf, open, type Answer } from './testing'
+import { homeTitle, menuOf, open, writeArticles, type Answer } from './testing'
 
 // Home in the whole client. What needs a layout, such as places, sizes and contrast, is in e2e/home.spec.ts.
 
@@ -49,6 +49,7 @@ async function openHome({ products = catalogue(saltCoffee, peachTea), token, api
   return {
     ...opened,
     blocks,
+    block,
     today,
     textOfToday: () => plain(today()?.text() ?? ''),
     opening: () => blocks()[0]!,
@@ -66,11 +67,11 @@ describe('Home', () => {
     ['somebody not signed in', undefined, false],
     ['Alice', createToken({ name: 'Alice' }), false],
     ['Root', createToken({ name: 'Root' }), true],
-  ])('HOM_ANY_PAG_HP_001: shows %s the opening, the coffee of today and the message', async (_, token, isAdmin) => {
+  ])('HOM_ANY_PAG_HP_001: shows %s the opening, the coffee of today, the message, the new articles and the book', async (_, token, isAdmin) => {
     const { app, title, blocks, opening, message, expectToday, today } = await openHome({ token, api: { '/users/me': () => Response.json({ isAdmin }) } })
     await expectToday('Cà phê muối')
     expect(title()).toBe(homeTitle)
-    expect(blocks().map((block) => block.find('h2').exists() && block.get('h2').text())).toEqual([false, 'Coffee of today', 'Message of the morning'])
+    expect(blocks().map((block) => block.find('h2').exists() && block.get('h2').text())).toEqual([false, 'Coffee of today', 'Message of the morning', 'New articles', 'Suggested book'])
 
     expect(opening().get('img').attributes('src')).toBe(shop.picture)
     expect(opening().text()).toContain('Coffee & Books')
@@ -88,7 +89,7 @@ describe('Home', () => {
     expect(today()!.get('img').attributes('src')).toMatch(/ca-phe-muoi.*\.webp/)
     expect(textOfToday()).toContain('Cà phê phin, kem muối')
     expect(textOfToday()).toContain('₫35,000')
-    expect(app.findAll('main button')).toHaveLength(0)
+    expect(app.findAll('main button').map((button) => button.text())).toEqual(['All', 'Coffee', 'Books', 'Knowledge', 'Essays'])
     expect(menuOf(app).item('My bag').text()).toBe('My bag')
   })
 
@@ -156,7 +157,7 @@ describe('the coffee of today', () => {
     await vi.waitFor(() => expect(today()).toBeUndefined())
     await flushPromises()
     expect(today()).toBeUndefined()
-    expect(blocks()).toHaveLength(2)
+    expect(blocks().map((block) => block.find('h2').exists() && block.get('h2').text())).toEqual([false, 'Message of the morning', 'New articles', 'Suggested book'])
     expect(message().text()).toContain('Foolish')
     expect(app.find('main [role="alert"]').exists()).toBe(false)
   })
@@ -199,7 +200,7 @@ describe('the coffee of today', () => {
     try {
       const { app } = await openHome()
       await vi.waitFor(() => expect(app.get('main').text()).toContain('Cà phê muối'))
-      expect(app.findAll('main a').map((link) => link.text())).toEqual(['Speisekarte', 'First visit', 'Speisekarte ansehen'])
+      expect(app.findAll('main a').map((link) => link.text()).slice(0, 4)).toEqual(['Speisekarte', 'Read articles', 'First visit', 'Speisekarte ansehen'])
     } finally {
       delete languages.de
     }
@@ -241,7 +242,10 @@ describe('what the shop sets', () => {
     ['en', ['Tea & Music', 'A garden in town,', 'open for you', 'Tea of today', 'Slowly is also a way.', 'A guest', 'The guest book']],
     ['vi', ['Trà & Nhạc', 'Khu vườn trong phố,', 'mở cửa chờ bạn', 'Trà hôm nay', 'Chậm cũng là một cách đi.', 'Một vị khách', 'Sổ lưu niệm']],
   ])('SHP_ANY_SIT_HP_010: in "%s" Home says what the shop set', async (language, expected) => {
+    // Those have a test of their own: SHP_ANY_SIT_HP_012 in articles.test.ts.
+    writeArticles({})
     Object.assign(shop, {
+      suggestedBook: undefined,
       sloganIntro: { en: 'Tea & Music', vi: 'Trà & Nhạc' },
       slogan: [
         { en: 'A garden in town,', vi: 'Khu vườn trong phố,' },
@@ -260,5 +264,85 @@ describe('what the shop sets', () => {
     await vi.waitFor(() => expect(text()).toContain('Trà đào'))
     for (const part of expected) expect(text()).toContain(part)
     expect(text()).not.toMatch(/Coffee|sorrow|with love|Foolish|muộn phiền|tình yêu|Cà phê|Ta dại|Khiêm|Nhàn/)
+  })
+})
+
+describe('something to read', () => {
+  /** The titles of the cards, the topics, and the chosen one. */
+  const readingOf = ({ app }: Awaited<ReturnType<typeof openHome>>) => ({
+    titles: () => app.findAll('main article h3').map((title) => title.text()),
+    topics: () => app.findAll('main [aria-label="Topic"] button').map((button) => button.text()),
+    chosen: () => app.findAll('main [aria-pressed="true"]').map((button) => button.text()),
+    choose: (topic: string) => app.findAll('main [aria-label="Topic"] button').find((button) => button.text() === topic)!.trigger('click'),
+    use: (link: string) => app.findAll('main a').find((candidate) => candidate.text() === link)!.trigger('click'),
+  })
+  const samples = ['Có gì trong một ly cà phê sữa đá?', 'Khu vườn bí mật và niềm vui chăm chút', 'Đọc xong một chương, bạn nhớ điều gì?', 'Bàn nhỏ bên cửa sổ']
+
+  it('HOM_ANY_PAG_HP_005: "Read articles" leads to Articles, with "All" chosen', async () => {
+    const home = await openHome()
+    expect(home.opening().findAll('a').map((link) => link.text())).toEqual(['Menu', 'Read articles', 'First visit'])
+    await readingOf(home).use('Read articles')
+    await vi.waitFor(() => expect(home.title()).toBe('Articles'), { timeout: 5000 })
+    expect(home.router.currentRoute.value.fullPath).toBe('/articles')
+    expect(readingOf(home).chosen()).toEqual(['All'])
+  })
+
+  it('HOM_ANY_PAG_HP_006: has the new articles, by topic, and "See all" keeps the topic', async () => {
+    const home = await openHome()
+    const { titles, chosen, choose, use } = readingOf(home)
+    expect(titles()).toEqual(samples)
+    expect(chosen()).toEqual(['All'])
+    await choose('Books')
+    expect(titles()).toEqual([samples[1]])
+    expect(chosen()).toEqual(['Books'])
+    expect(home.router.currentRoute.value.fullPath).toBe('/')
+    await use('See all')
+    await vi.waitFor(() => expect(home.title()).toBe('Articles'), { timeout: 5000 })
+    expect(chosen()).toEqual(['Books'])
+    expect(home.app.findAll('main article h2').map((title) => title.text())).toEqual([samples[1]])
+  })
+
+  it('HOM_ANY_PAG_HP_007: has the suggested book, which leads to its article', async () => {
+    const home = await openHome()
+    const book = home.block('Suggested book')!
+    expect(book.get('h3').text()).toBe('The Secret Garden')
+    expect(book.text()).toContain('Frances Hodgson Burnett')
+    expect(book.get('[aria-hidden="true"]').text()).toMatch(/The Secret Garden\s*F\. H\. Burnett/)
+    await readingOf(home).use('What we thought of it')
+    await vi.waitFor(() => expect(home.title()).toBe(samples[1]), { timeout: 5000 })
+  })
+
+  it.each([
+    [3, ['Tea 3', 'Tea 2', 'Tea 1']],
+    [4, ['Tea 4', 'Tea 3', 'Tea 2', 'Tea 1']],
+    [5, ['Tea 5', 'Tea 4', 'Tea 3', 'Tea 2']],
+  ])('HOM_ANY_PAG_BR_006: of %i articles it has the newest, at most four', async (number, expected) => {
+    writeArticles(Object.fromEntries(Array.from({ length: number }, (_, index) => [`tea-${index + 1}`, { title: `Tea ${index + 1}`, date: `2026-12-0${index + 1}` }])))
+    const home = await openHome()
+    expect(readingOf(home).titles()).toEqual(expected)
+  })
+
+  it('HOM_ANY_PAG_BR_007: a topic shows its own newest, also when none is among the newest of all', async () => {
+    const coffees = Array.from({ length: 5 }, (_, index) => [`coffee-${index + 1}`, { title: `Coffee ${index + 1}`, date: `2026-12-1${index}` }])
+    writeArticles({ book: { title: 'An old book', topic: 'books', date: '2026-01-01' }, ...Object.fromEntries(coffees) })
+    const { titles, topics, choose } = readingOf(await openHome())
+    expect(titles()).toEqual(['Coffee 5', 'Coffee 4', 'Coffee 3', 'Coffee 2'])
+    expect(topics()).toEqual(['All', 'Coffee', 'Books'])
+    await choose('Books')
+    expect(titles()).toEqual(['An old book'])
+  })
+
+  it.each([
+    ['has no article', true, []],
+    ['suggests no book', false, ['Read articles', 'New articles']],
+  ])('HOM_ANY_PAG_BR_008: when the shop %s, Home says nothing about it', async (_, isWithoutArticles, seen) => {
+    shop.suggestedBook = undefined
+    if (isWithoutArticles) writeArticles({})
+    const { app, expectToday, message } = await openHome()
+    await expectToday('Cà phê muối')
+    expect(message().text()).toContain('Foolish')
+    const text = app.get('main').text()
+    expect(['Read articles', 'New articles', 'Suggested book'].filter((part) => text.includes(part))).toEqual(seen)
+    expect(app.find('main [role="alert"]').exists()).toBe(false)
   })
 })

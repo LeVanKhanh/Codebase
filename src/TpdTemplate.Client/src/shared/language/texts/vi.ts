@@ -6,6 +6,7 @@ export const texts: Partial<Record<TextKey, string>> = {
 
   'page.home': 'Trang chủ',
   'page.firstVisit': 'Lần đầu',
+  'page.articles': 'Bài viết',
   'page.signIn': 'Đăng nhập',
   'page.orders': 'Đơn của tôi',
   'page.order': 'Đơn hàng',
@@ -14,6 +15,18 @@ export const texts: Partial<Record<TextKey, string>> = {
 
   'home.viewProducts': 'Xem {products}',
   'home.message': 'Lời nhắn ban mai',
+  'home.readArticles': 'Đọc bài',
+  'home.newArticles': 'Bài viết mới',
+  'home.seeAllArticles': 'Xem tất cả',
+  'home.suggestedBook': 'Sách gợi ý',
+  'home.aboutBook': 'Đọc cảm nhận',
+
+  'articles.topic': 'Chủ đề',
+  'articles.allTopics': 'Tất cả',
+  'articles.none': 'Chưa có bài viết nào.',
+  'articles.minutesToRead': '{minutes} phút đọc',
+  'articles.readOn': 'Đọc tiếp',
+  'articles.all': 'Tất cả bài viết',
 
   'firstVisit.intro': 'Lần đầu ghé quán',
   'firstVisit.pond': 'Ngắm cá',

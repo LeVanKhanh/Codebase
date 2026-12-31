@@ -5,6 +5,8 @@ import { createToken } from '@/features/auth/testing'
 import { isVietnamese } from '@/shared/language/testing'
 import { languages } from '@/shared/language/texts'
 import { texts as vietnamese } from '@/shared/language/texts/vi'
+import { articles } from '@/shared/shop/articles'
+import { articleTexts } from '@/shared/shop/articleTexts'
 import { shop } from '@/shared/shop/shop'
 import { allTexts, chooseLanguage, homeTitle, languageSwitches, open, openLanguages, signOut, type Answer } from './testing'
 
@@ -76,7 +78,7 @@ describe('changing the language', () => {
     await vi.waitFor(() => expect(isVietnamese(title())).toBe(true))
     expect(router.currentRoute.value.fullPath).toBe('/')
     const items = app.findAll('aside nav a').map((item) => item.text())
-    expect(items).toHaveLength(3)
+    expect(items).toHaveLength(4)
     expect(items.filter((item) => !isVietnamese(item))).toEqual([])
     expect(document.title).toBe('Trang chủ · Coffee Shop')
   })
@@ -126,7 +128,13 @@ describe('changing the language', () => {
 describe('the translation', () => {
   // The same in both languages: what people entered, the name of the shop, what it says in one way only, the names of the languages, and codes.
   const notTranslated = ['Coffee & Books', 'Nguyễn Bỉnh Khiêm', 'Nhàn', 'Cappuccino', 'CAPPU', 'Cappuccino (CAPPU)', 'Coffee', 'Coffee Shop', 'Alice', 'A', 'English', 'Tiếng Việt', 'EUR']
-  const isTranslatable = (text: string) => /\p{L}/u.test(text) && !notTranslated.includes(text) && !/^ORD-\d+-\d+$/.test(text)
+  // An article stays in the language it was written in, and so does the cover of a book.
+  const ofArticles = [
+    ...articles.flatMap(({ title, opening, image }) => [title, `${title} · Coffee Shop`, opening, ...Object.values(image)]),
+    ...Object.values(articleTexts).flatMap((text) => text.flatMap((node) => (typeof node === 'string' ? node : node.children))),
+    'Frances Hodgson Burnett',
+  ]
+  const isTranslatable = (text: string) => /\p{L}/u.test(text) && !notTranslated.includes(text) && !ofArticles.includes(text) && !/^ORD-\d+-\d+$/.test(text)
 
   const readPage = async (url: string, language: string, api = shopWithData) => {
     browserPrefers(language)
@@ -153,6 +161,8 @@ describe('the translation', () => {
   it.each([
     ['LNG_ANY_SIT_HP_002', 'Home', '/', readHome, ['Cappuccino']],
     ['LANG:BR2', 'First visit', '/first-visit', readPage, []],
+    ['LANG:BR2', 'Articles', '/articles', readPage, ['Bàn nhỏ bên cửa sổ']],
+    ['LANG:BR2', 'an article', '/articles/ban-nho-ben-cua-so', readPage, ['Bàn nhỏ bên cửa sổ', 'Bánh sừng bò']],
     ['LNG_ANY_SIT_HP_002', 'the list of products', '/products', readPage, ['Cappuccino']],
     ['LNG_ANY_SIT_HP_002', 'her bag, empty', '/cart', readPage, []],
     ['LNG_ANY_SIT_HP_002', 'her bag, with a cappuccino', '/cart', readBag, ['Cappuccino']],

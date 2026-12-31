@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { focusRingContrast, homeTitle, unreadableTexts } from './testing'
+import { focusRingContrast, homeTitle, tooSmallToTouch, unreadableTexts } from './testing'
 
 // What only a real browser can show of Home: places, sizes, contrast and the keyboard. Its rules are in src/app/home.test.ts.
 
@@ -127,7 +127,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       expect(isReplaced).toBe(true)
       await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${colorScheme}\\b`))
       const contrasts = await contrastsOfOpening(page)
-      expect(contrasts.map(({ text }) => text.toLowerCase())).toEqual(['coffee & books', 'the shop without a name, without sorrow,', 'the shop with you, with love', 'menu', 'first visit'])
+      expect(contrasts.map(({ text }) => text.toLowerCase())).toEqual(['coffee & books', 'the shop without a name, without sorrow,', 'the shop with you, with love', 'menu', 'read articles', 'first visit'])
       expect(contrasts.filter(({ contrast }) => contrast < 4.5)).toEqual([])
     })
   }
@@ -146,21 +146,16 @@ for (const { language, locale, titles } of [
       await expect(message(page, titles[1])).toBeVisible()
       expect(await unreadableTexts(page.locator('body'))).toEqual([])
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
-      const tooSmall = () =>
-        page.locator('main a, main button').evaluateAll((controls) =>
-          controls
-            .map((control) => ({ name: control.textContent!.trim(), ...(control.getBoundingClientRect().toJSON() as DOMRect) }))
-            .filter(({ width, height }) => width < 44 || height < 44)
-            .map(({ name, width, height }) => `${name}: ${width} × ${height}`),
-        )
-      await expect(page.locator('main a')).toHaveCount(3)
-      expect(await tooSmall()).toEqual([])
+      // Three buttons of the opening, one of the coffee, four articles, "See all", the book, and the five topics.
+      await expect(page.locator('main a')).toHaveCount(10)
+      await expect(page.locator('main button')).toHaveCount(5)
+      expect(await tooSmallToTouch(page)).toEqual([])
 
       await page.route(/\/api\/v1\/products\?/, (route) => route.abort())
       await page.reload()
       // The client asks three times before it gives up.
       await expect(page.getByRole('main').getByRole('alert').getByRole('button')).toBeVisible({ timeout: 15_000 })
-      expect(await tooSmall()).toEqual([])
+      expect(await tooSmallToTouch(page)).toEqual([])
       expect(await unreadableTexts(page.locator('body'))).toEqual([])
     })
   })
@@ -172,16 +167,38 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await openHome(page)
     await expect(page.getByRole('heading', { name: homeTitle })).toBeVisible()
     const reached: string[] = []
-    for (let i = 0; i < 30 && reached.length < 3; i++) {
+    const samples = ['Có gì trong một ly cà phê sữa đá?', 'Khu vườn bí mật và niềm vui chăm chút', 'Đọc xong một chương, bạn nhớ điều gì?', 'Bàn nhỏ bên cửa sổ']
+    const expected = [
+      ...['Menu', 'Read articles', 'First visit', 'View menu', 'All', 'Coffee', 'Books', 'Knowledge', 'Essays'],
+      ...samples.map((title) => `Read on ${title}`),
+      ...['See all', 'What we thought of it'],
+    ]
+    for (let i = 0; i < 40 && reached.length < expected.length; i++) {
       await page.keyboard.press('Tab')
-      const focused = page.locator('main a:focus')
+      const focused = page.locator('main :is(a, button):focus')
       if ((await focused.count()) === 0) continue
       // She sees where she is: 3 is what WCAG 2.2 asks for in 1.4.11.
       await expect.poll(() => focusRingContrast(focused)).toBeGreaterThanOrEqual(3)
-      reached.push((await focused.innerText()).trim())
+      reached.push((await focused.textContent())!.replace(/\s+/g, ' ').trim())
     }
-    expect(reached).toEqual(['Menu', 'First visit', 'View menu'])
+    expect(reached).toEqual(expected)
     await page.keyboard.press('Enter')
-    await expect(page).toHaveURL('/products')
+    await expect(page).toHaveURL('/articles/khu-vuon-bi-mat')
   })
 }
+
+test('HOM_ANY_PAG_HP_006: choosing a topic does not move the page', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 700 })
+  await openHome(page)
+  const topics = page.getByRole('group', { name: 'Topic' })
+  await topics.evaluate((row) => window.scrollBy(0, row.getBoundingClientRect().top - 200))
+  const before = (await topics.boundingBox())!.y
+  expect(before).toBeCloseTo(200, -1)
+  // One article in place of four makes the page a lot shorter.
+  await topics.getByRole('button', { name: 'Books' }).click()
+  await expect(block(page, 'New articles').getByRole('article')).toHaveCount(1)
+  expect((await topics.boundingBox())!.y).toBe(before)
+  await topics.getByRole('button', { name: 'All' }).click()
+  await expect(block(page, 'New articles').getByRole('article')).toHaveCount(4)
+  expect((await topics.boundingBox())!.y).toBe(before)
+})

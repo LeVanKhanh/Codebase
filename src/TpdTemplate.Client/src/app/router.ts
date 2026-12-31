@@ -1,4 +1,5 @@
-import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { createRouter, createWebHistory, type RouteLocationNormalized, type RouteRecordRaw } from 'vue-router'
+import { findArticle } from '@/features/articles/articles'
 import { useSessionStore } from '@/features/auth/session'
 import { wantedPage } from '@/features/auth/wantedPage'
 import { shopText, t } from '@/shared/language/language'
@@ -7,7 +8,7 @@ import { shop } from '@/shared/shop/shop'
 declare module 'vue-router' {
   interface RouteMeta {
     /** A function, so that it changes with the language. App.vue shows it in the tab. */
-    title: () => string
+    title: (route: RouteLocationNormalized) => string
     /** Like the API: a route that says nothing requires a signed-in user. */
     allowAnonymous?: boolean
     /** The page fills the window and brings its own frame: no header, no menu. */
@@ -28,6 +29,19 @@ const createRoutes = (): RouteRecordRaw[] => [
     name: 'first-visit',
     component: () => import('./FirstVisitPage.vue'),
     meta: { title: () => t('page.firstVisit'), allowAnonymous: true },
+  },
+  {
+    path: '/articles',
+    name: 'articles',
+    component: () => import('@/features/articles/ArticlesPage.vue'),
+    meta: { title: () => t('page.articles'), allowAnonymous: true },
+  },
+  {
+    path: '/articles/:address',
+    name: 'article',
+    component: () => import('@/features/articles/ArticlePage.vue'),
+    props: true,
+    meta: { title: (route) => findArticle(String(route.params.address))?.title ?? t('page.notFound'), allowAnonymous: true },
   },
   {
     path: '/sign-in',
@@ -83,6 +97,9 @@ export function createAppRouter(history = createWebHistory(import.meta.env.BASE_
     if (!isSignedIn && session.token) session.signOut()
     // The sign-in page has no menu, so it would be a dead end for somebody who is already signed in.
     if (to.name === 'sign-in' && isSignedIn) return wantedPage(to)
+    // The page changes, and the address stays as it was typed.
+    if (to.name === 'article' && !findArticle(String(to.params.address)))
+      return { name: 'not-found', params: { path: ['articles', String(to.params.address)] }, query: to.query, hash: to.hash, replace: true }
     if (to.meta.allowAnonymous || isSignedIn) return true
     return { name: 'sign-in', query: { redirect: to.fullPath } }
   })

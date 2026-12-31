@@ -34,14 +34,14 @@ test.describe('the sidebar', () => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await openHome(page)
     const sidebar = page.getByRole('complementary')
-    expect(await seenTexts(sidebar)).toEqual(['Welcome!', 'Sign in', 'Shop', 'Home', 'Menu', 'My bag'])
+    expect(await seenTexts(sidebar)).toEqual(['Welcome!', 'Sign in', 'Shop', 'Home', 'Menu', 'My bag', 'Articles'])
     const full = (await sidebar.boundingBox())!
     expect(full.x).toBe(0)
 
     await sidebarButton(page).click()
     await expect.poll(() => seenTexts(sidebar)).toEqual([])
     await expect.poll(async () => (await sidebar.boundingBox())!.width).toBeLessThan(full.width / 2)
-    await expect(menu(page).getByRole('link')).toHaveCount(3)
+    await expect(menu(page).getByRole('link')).toHaveCount(4)
 
     await page.reload()
     await expect(home(page)).toBeVisible()
@@ -71,7 +71,7 @@ test.describe('the sidebar', () => {
     await page.addInitScript(() => localStorage.setItem('tpdtemplate.sidebar-narrow', 'true'))
     await signInAt(page)
     const sidebar = page.getByRole('complementary')
-    const names = ['Home', 'Menu', 'My bag', 'My orders']
+    const names = ['Home', 'Menu', 'My bag', 'Articles', 'My orders']
     // The part of the tooltip that can be seen: its role is on a copy for the screen reader.
     const expectTooltip = async (name: string) => {
       await expect(page.getByRole('tooltip')).toHaveText([name])
@@ -110,13 +110,13 @@ test.describe('the sidebar', () => {
       }
 
       // Each item is the current one once.
-      for (const name of ['Home', 'Menu', 'My bag', 'My orders']) {
+      for (const name of ['Home', 'Menu', 'My bag', 'Articles', 'My orders']) {
         await menu(page).getByRole('link', { name }).click()
         await expect(menu(page).getByRole('link', { name })).toHaveAttribute('aria-current', 'page')
         await page.mouse.move(800, 600)
         const { icons } = await measureColours(page)
-        expect(icons.map(({ item }) => item)).toEqual(['Home', 'Menu', 'My bag', 'My orders'])
-        expect(new Set(icons.map(({ colour }) => colour)).size).toBe(4)
+        expect(icons.map(({ item }) => item)).toEqual(['Home', 'Menu', 'My bag', 'Articles', 'My orders'])
+        expect(new Set(icons.map(({ colour }) => colour)).size).toBe(5)
         expect(icons.filter(({ contrast }) => contrast < 3)).toEqual([])
       }
       await expectHeights()
@@ -187,7 +187,7 @@ test.describe('the menu on a phone', () => {
     const mode = await page.locator('html').getAttribute('class')
 
     const dialog = await openMenu(page)
-    expect(await seenTexts(dialog)).toEqual(expect.arrayContaining(['Welcome!', 'Sign in', 'Shop', 'Home', 'Menu', 'My bag']))
+    expect(await seenTexts(dialog)).toEqual(expect.arrayContaining(['Welcome!', 'Sign in', 'Shop', 'Home', 'Menu', 'My bag', 'Articles']))
     expect((await dialog.boundingBox())!.width).toBeLessThan(PHONE.width)
     // Neither with the keyboard...
     for (let i = 0; i < 12; i++) {
@@ -374,7 +374,7 @@ test.describe('the end of a sign-in', () => {
         await page.waitForLoadState('networkidle')
         await expect(page.getByRole('heading', { name: title })).toBeVisible()
         expect(new URL(page.url()).pathname).toBe(url)
-        expect(await seenTexts(page.getByRole('complementary'))).toEqual(['Welcome!', 'Sign in', 'Shop', 'Home', 'Menu', 'My bag'])
+        expect(await seenTexts(page.getByRole('complementary'))).toEqual(['Welcome!', 'Sign in', 'Shop', 'Home', 'Menu', 'My bag', 'Articles'])
       })
     }
 
@@ -497,7 +497,7 @@ test.describe('the end of a sign-in', () => {
     await signIn(page, { email: `e2e-bob-${run}@example.com`, name: 'Bob' })
     const expectNothingOfAlice = async () => {
       await expect(page.getByRole('button', { name: 'Bob' })).toBeVisible()
-      expect(await seenTexts(sidebar)).toEqual(['B', 'Bob', 'Shop', 'Home', 'Menu', 'My bag', 'My account', 'My orders'])
+      expect(await seenTexts(sidebar)).toEqual(['B', 'Bob', 'Shop', 'Home', 'Menu', 'My bag', 'Articles', 'My account', 'My orders'])
       expect(await order.count()).toBe(0)
     }
     await expect(home(page)).toBeVisible()

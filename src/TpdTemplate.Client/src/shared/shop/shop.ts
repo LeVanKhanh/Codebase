@@ -20,6 +20,15 @@ interface Shop {
   openingHours: OpeningHours
   phone: string
   map: string
+  articleTopics: { id: string; name: ShopText }[]
+  suggestedBook?: SuggestedBook
+}
+
+export interface SuggestedBook {
+  /** The address of the article about it. */
+  article: string
+  title: ShopText
+  author: ShopText
 }
 
 /** Such as "7:00" or "17:30". */
@@ -50,7 +59,7 @@ export const shop: Shop = {
   currencies: ['VND'],
   // Written this way because vite.config.ts reads this file too, and cannot import a picture.
   picture: new URL('./picture.webp', import.meta.url).href,
-  /** What Home shows, from here to the end. The line above the slogan, and its two lines. */
+  /** What Home shows, from here to the message. The line above the slogan, and its two lines. */
   sloganIntro: 'Coffee & Books',
   slogan: [
     { en: 'The shop without a name, without sorrow,', vi: 'Quán Không tên không muộn phiền,' },
@@ -66,7 +75,7 @@ export const shop: Shop = {
     author: 'Nguyễn Bỉnh Khiêm',
     work: 'Nhàn',
   },
-  /** What First visit shows, from here to the end. The fish swim in this picture. */
+  /** What First visit shows, from here to the map. The fish swim in this picture. */
   pondPicture: new URL('./first-visit/pond.webp', import.meta.url).href,
   /** `pictureText` says what is on the picture, for somebody who cannot see it. */
   corners: [
@@ -138,4 +147,17 @@ export const shop: Shop = {
   phone: '0900 000 000',
   /** The link that Google Maps gives for the shop, under "Share". */
   map: 'https://www.google.com/maps/search/?api=1&query=12%20%C4%90%C6%B0%E1%BB%9Dng%20M%E1%BA%ABu%2C%20Ph%C6%B0%E1%BB%9Dng%20M%E1%BA%ABu',
+  /** What the articles are about, in the order of the buttons. An article names the `id` of its topic, which is in the address of the page too. */
+  articleTopics: [
+    { id: 'coffee', name: { en: 'Coffee', vi: 'Cà phê' } },
+    { id: 'books', name: { en: 'Books', vi: 'Sách' } },
+    { id: 'knowledge', name: { en: 'Knowledge', vi: 'Tri thức' } },
+    { id: 'essays', name: { en: 'Essays', vi: 'Tản văn' } },
+  ],
+  /** The book on Home, and the name of the file of the article about it. Without this part Home suggests none. */
+  suggestedBook: {
+    article: 'khu-vuon-bi-mat',
+    title: { en: 'The Secret Garden', vi: 'Khu vườn bí mật' },
+    author: 'Frances Hodgson Burnett',
+  },
 }

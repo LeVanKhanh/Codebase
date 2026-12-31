@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { hasArticles } from '@/features/articles/articles'
+import NewArticles from '@/features/articles/NewArticles.vue'
+import SuggestedBook from '@/features/articles/SuggestedBook.vue'
 import { useSessionStore } from '@/features/auth/session'
 import ProductOfToday from '@/features/products/ProductOfToday.vue'
 import { useProductBySku } from '@/features/products/queries'
@@ -31,8 +34,18 @@ const { data: product, error, refetch } = useProductBySku(shop.productOfToday?.s
           {{ ' ' }}
           <span class="block text-balance text-shop-primary-200">{{ shopText(shop.slogan[1]) }}</span>
         </h1>
-        <div class="flex flex-wrap gap-2">
+        <!-- On a small phone the buttons are a little tighter, so that short words stay in one row. -->
+        <div class="flex flex-wrap gap-2 max-[440px]:gap-1.5 max-[440px]:*:gap-1 max-[440px]:*:px-2.5">
           <UButton to="/products" :label="shopText(shop.productsName)" trailing-icon="i-lucide-arrow-up-right" class="min-h-11 rounded-full px-4 font-semibold" />
+          <UButton
+            v-if="hasArticles()"
+            to="/articles"
+            :label="t('home.readArticles')"
+            icon="i-lucide-book-open"
+            color="neutral"
+            variant="outline"
+            class="min-h-11 rounded-full bg-transparent px-4 font-semibold text-highlighted ring-white/50 hover:bg-white/15 active:bg-white/15"
+          />
           <UButton
             to="/first-visit"
             :label="t('page.firstVisit')"
@@ -69,5 +82,8 @@ const { data: product, error, refetch } = useProductBySku(shop.productOfToday?.s
         </figure>
       </section>
     </div>
+
+    <NewArticles v-if="hasArticles()" />
+    <SuggestedBook v-if="shop.suggestedBook" :book="shop.suggestedBook" />
   </div>
 </template>

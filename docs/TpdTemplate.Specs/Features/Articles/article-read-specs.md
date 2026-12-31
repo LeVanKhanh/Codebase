@@ -44,13 +44,14 @@
 - **Handler:** none. Pages `/articles` and `/articles/<address of the article>` of the web client, open to everybody
 
 ## Code Files (Dev input Context)
-- **Pages, cards and topics:** `src/TpdTemplate.Client/src/features/articles/`, *to be created*
-- **The articles, one file each, and their pictures:** `src/TpdTemplate.Client/src/shared/shop/articles/`, *to be created*
+- **Pages, cards and topics:** `src/TpdTemplate.Client/src/features/articles/` · `src/TpdTemplate.Client/src/shared/ui/ChoiceButtons.vue` · `src/TpdTemplate.Client/src/shared/ui/PictureOrDrawing.vue`
+- **The articles, one file each, and their pictures:** `src/TpdTemplate.Client/src/shared/shop/articles/`; how to write one is in `src/TpdTemplate.Client/src/shared/shop/README.md`
+- **Reading and checking them in the build:** `src/TpdTemplate.Client/build/` · `src/TpdTemplate.Client/vite.config.ts`
 - **Topics:** `src/TpdTemplate.Client/src/shared/shop/shop.ts`
 - **Addresses of the pages:** `src/TpdTemplate.Client/src/app/router.ts`
 - **Item in the menu:** `src/TpdTemplate.Client/src/app/AppMenu.vue`
 - **Texts:** `src/TpdTemplate.Client/src/shared/language/texts/`
-- **Tests:** *to be created*
+- **Tests:** `src/TpdTemplate.Client/src/app/articles.test.ts` · `src/TpdTemplate.Client/build/articles.test.ts` · `src/TpdTemplate.Client/e2e/articles.spec.ts`
 
 ## Domain Dependencies
 None.

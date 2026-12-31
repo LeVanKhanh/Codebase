@@ -2,7 +2,7 @@
 
 - **Outcome for the user:** a visitor reads articles by topic
 - **From idea:** `coffee-shop-site.md` (F2) · **Depends on:** none in progress; `feature-home` and `feature-first-visit` are done
-- **Branch:** `feature/articles` · **Specs approved:** not yet
+- **Branch:** `feature/articles` · **Specs approved:** `7e4c112`, 2026-12-31: "Approved, start the code"
 - **Started:** 2026-12-31 · **State:** in progress
 
 ## Request
@@ -22,13 +22,13 @@ Then: "Start the page Articles".
 
 Confirmed by the requester on 2026-12-31, together with the specs: "Approved, start the code".
 
-- [ ] The sidebar has one new item, "Articles". It leads to a page with all articles as cards, the newest first, open to everybody. The rest of the sidebar and the top of the page are as before.
-- [ ] A button for each topic shows only its articles.
-- [ ] Each article has an address of its own that can be sent to somebody else.
-- [ ] Home has the button "Read articles", the four newest articles with the buttons of the topics and "See all", and the suggested book with a button to its article.
-- [ ] The four articles of the design are there, in Vietnamese in both languages of the site. Topics, dates and buttons follow the language of the site.
-- [ ] A new article is one file and its picture. When something is missing in it, the build says what.
-- [ ] Home looks like the design on a wide screen. On a phone of 375 pixels nothing is cut off, and all is easy to read in light and in dark mode.
+- [x] The sidebar has one new item, "Articles". It leads to a page with all articles as cards, the newest first, open to everybody. The rest of the sidebar and the top of the page are as before.
+- [x] A button for each topic shows only its articles.
+- [x] Each article has an address of its own that can be sent to somebody else.
+- [x] Home has the button "Read articles", the four newest articles with the buttons of the topics and "See all", and the suggested book with a button to its article.
+- [x] The four articles of the design are there, in Vietnamese in both languages of the site. Topics, dates and buttons follow the language of the site.
+- [x] A new article is one file and its picture. When something is missing in it, the build says what.
+- [x] Home looks like the design on a wide screen. On a phone of 375 pixels nothing is cut off, and all is easy to read in light and in dark mode.
 
 **Out of scope:** writing articles on a screen (F3); saving an article for later; search; comments; a second language for one article; the further items of the menu, the search and the bar at
 the bottom of a phone that the design draws.
@@ -38,8 +38,8 @@ the bottom of a phone that the design draws.
 | Part | Owner | State | Evidence |
 |---|---|---|---|
 | [Specs](specs/plan.md) | `manage-specs-agent` | done | approved, 2026-12-31 |
-| [Development](development/plan.md) | `development-agent` | not started | |
-| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | not started | |
+| [Development](development/plan.md) | `development-agent` | done | type check, lint and build clean, 2026-12-31 |
+| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | Vitest 328 passed, Playwright 132 passed, 2026-12-31 |
 | Review | `code-review-agent` | not started | |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.

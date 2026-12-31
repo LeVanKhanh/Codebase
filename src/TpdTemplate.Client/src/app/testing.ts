@@ -8,7 +8,11 @@ import { createMemoryHistory } from 'vue-router'
 import { useSessionStore } from '@/features/auth/session'
 import { createToken } from '@/features/auth/testing'
 import { configureHttp } from '@/shared/api/http'
+import type { Article } from '@/shared/shop/article'
+import { articles } from '@/shared/shop/articles'
+import { articleTexts } from '@/shared/shop/articleTexts'
 import { shop } from '@/shared/shop/shop'
+import { readArticle } from '../../build/readArticle'
 import App from './App.vue'
 import { handleExpiredSignIn } from './expiredSignIn'
 import { createQueryClient } from './queryClient'
@@ -22,6 +26,8 @@ export const homeTitle = shop.slogan.map((line) => (typeof line === 'string' ? l
 export type Answer = (request: string) => Response | Promise<Response>
 
 const sampleShop = { ...shop }
+const sampleArticles = [...articles]
+const sampleTexts = { ...articleTexts }
 const noItems = { currentPage: 1, totalItems: 0, totalPages: 0, items: [] }
 let opened: VueWrapper | undefined
 
@@ -40,9 +46,34 @@ beforeEach(() => {
 afterEach(() => {
   close()
   Object.assign(shop, sampleShop)
+  articles.splice(0, Infinity, ...sampleArticles)
+  Object.assign(articleTexts, sampleTexts)
   vi.unstubAllEnvs()
   document.head.replaceChildren()
 })
+
+/** What the owner writes at the top of the file of an article, and its text. Without a picture it gets one. */
+export type WrittenArticle = Partial<Record<'title' | 'topic' | 'date' | 'language' | 'opening' | 'picture' | 'pictureText' | 'bookTitle' | 'bookAuthor' | 'text', string>>
+
+/** The file of an article that is complete, unless a value is undefined. */
+export function articleFile({ text = 'A text.', ...top }: WrittenArticle): string {
+  const image = 'bookTitle' in top ? {} : { picture: 'tea.webp', pictureText: 'A cup of tea' }
+  const lines = { title: 'A title', topic: 'coffee', date: '2026-12-30', language: 'en', opening: 'An opening.', ...image, ...top }
+  return ['---', ...Object.entries(lines).flatMap(([name, value]) => (value === undefined ? [] : `${name}: ${value}`)), '---', '', text].join('\n')
+}
+
+/** The owner deletes the sample articles and writes these, each by its address. Before the site is opened. */
+export function writeArticles(written: Record<string, WrittenArticle>): void {
+  const topics = shop.articleTopics.map(({ id }) => id)
+  const read = Object.entries(written).map(([address, file]): Article => {
+    const { article, problems } = readArticle(address, articleFile(file), topics)
+    if (!article) throw new Error(problems.join())
+    const { text, image, ...card } = article
+    articleTexts[address] = text
+    return { ...card, image: 'file' in image ? { url: `/pictures/${image.file}`, text: image.text } : image }
+  })
+  articles.splice(0, Infinity, ...read)
+}
 
 /**
  * The whole client as in production, over an API without data and a stand-in for Google. `api` replaces answers, by a part of the address;

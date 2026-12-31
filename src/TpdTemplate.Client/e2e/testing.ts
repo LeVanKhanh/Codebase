@@ -123,6 +123,16 @@ export function unreadableTexts(root: Locator): Promise<string[]> {
   })
 }
 
+/** What one can use on a page, but is smaller than a finger: 44 × 44 pixels. */
+export function tooSmallToTouch(page: Page): Promise<string[]> {
+  return page.locator('main a, main button').evaluateAll((controls) =>
+    controls
+      .map((control) => ({ name: control.textContent!.trim(), ...(control.getBoundingClientRect().toJSON() as DOMRect) }))
+      .filter(({ width, height }) => width < 44 || height < 44)
+      .map(({ name, width, height }) => `${name}: ${width} × ${height}`),
+  )
+}
+
 interface Colours {
   /** Every text in a colour of the shop, or on one; with `everyText` all the others too. */
   texts: { text: string; contrast: number }[]
