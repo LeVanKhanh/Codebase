@@ -34,6 +34,7 @@ const shopWithData: Record<string, Answer> = {
   '/products': page(cappuccino),
   '/customers/me': () => Response.json({ customerId: 1, email: 'alice@example.com', fullName: 'Alice' }),
   '/users/me': () => Response.json({ isAdmin: true }),
+  '/site-settings': () => Response.json({ language: 'device', appearance: 'ByDevice' }),
 }
 const notRegistered = refusal({ detail: 'Please register as a customer first.', errorCode: 'CUSTOMER_NOT_REGISTERED' }, 404)
 
@@ -173,6 +174,7 @@ describe('the translation', () => {
     ['LANG:BR2', 'the form to register', '/cart', readRegistration, ['Cappuccino']],
     ['LANG:BR2', 'the dialog to adjust the stock', '/products', readStockDialog, ['Cappuccino']],
     ['LANG:BR2', 'the menu of a small screen', '/', readPhoneMenu, []],
+    ['LANG:BR2', 'the site settings', '/site-settings', readPage, []],
   ])('%s: %s has no text left in English', async (_, __, url, read, entered) => {
     await read(url, 'en')
     const english = allTexts().filter(isTranslatable)

@@ -3,6 +3,7 @@ import { defineAsyncComponent } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { shopText, t } from '@/shared/language/language'
 import { shop } from '@/shared/shop/shop'
+import AppearanceSwitch from '@/shared/ui/AppearanceSwitch.vue'
 import LanguageSwitch from '@/shared/ui/LanguageSwitch.vue'
 import GoogleSignInButton from './GoogleSignInButton.vue'
 import { useSessionStore } from './session'
@@ -35,7 +36,7 @@ function completeSignIn(token: string) {
       </div>
       <div class="absolute top-4 right-4 z-10 flex rounded-full bg-default sm:top-6 sm:right-6">
         <LanguageSwitch />
-        <UColorModeButton class="size-11 justify-center rounded-full" />
+        <AppearanceSwitch class="rounded-full" />
       </div>
 
       <div class="flex flex-col gap-4 px-2 py-3 sm:gap-6 sm:px-6 sm:py-4">

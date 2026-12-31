@@ -88,6 +88,12 @@ const createRoutes = (): RouteRecordRaw[] => [
     meta: { title: () => t('page.order') },
   },
   {
+    path: '/site-settings',
+    name: 'site-settings',
+    component: () => import('@/features/settings/SiteSettingsPage.vue'),
+    meta: { title: () => t('page.siteSettings') },
+  },
+  {
     path: '/:path(.*)*',
     name: 'not-found',
     component: () => import('./NotFoundPage.vue'),

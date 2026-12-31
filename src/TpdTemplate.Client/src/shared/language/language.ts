@@ -31,15 +31,20 @@ export function chooseLanguage(code: string): void {
   }
 }
 
-/** A visit starts: the remembered language, else the first one of the browser that the shop offers, else the main one. */
-export function startLanguage(): void {
-  current.value = firstLanguage()
+export const hasChosenLanguage = (): boolean => remembered() !== undefined
+
+/**
+ * A visit starts: the remembered language, else the default of the site, else the first one of the browser, else the main one.
+ * What the shop does not offer is passed over.
+ */
+export function startLanguage(defaultOfSite?: string): void {
+  current.value = firstLanguage(defaultOfSite)
 }
 
-function firstLanguage(): string {
+function firstLanguage(defaultOfSite?: string): string {
   const offered = offeredLanguages()
   // "en-GB" counts as "en".
-  const wanted = [remembered(), ...navigator.languages].map((tag) => tag?.split('-')[0]!.toLowerCase())
+  const wanted = [remembered(), defaultOfSite, ...navigator.languages].map((tag) => tag?.split('-')[0]!.toLowerCase())
   return wanted.find((code) => code !== undefined && offered.includes(code)) ?? offered[0]!
 }
 

@@ -80,12 +80,35 @@ public sealed class AuthenticationTests(ApiFactory factory) : IClassFixture<ApiF
     [InlineData("DELETE", "/api/v1/products/1")]
     [InlineData("POST", "/api/v1/products/1/prices")]
     [InlineData("POST", "/api/v1/products/1/stock-adjustments")]
+    [InlineData("PATCH", "/api/v1/site-settings")]
     [InlineData("GET", "/api/v1/orders/export?from=2026-01-01&to=2026-01-31")]
     public async Task Administration_is_closed_to_everybody_else(string method, string url)
     {
         using var request = new HttpRequestMessage(new HttpMethod(method), url);
-        if (method is "POST" or "PUT") request.Content = JsonContent.Create(new { });
+        if (method is "POST" or "PUT" or "PATCH") request.Content = JsonContent.Create(new { });
         (await factory.CreateClientWith(TestTokens.Local()).SendAsync(request)).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    /// <summary>SETTINGS:BR1. The administrator puts back what was there, because the tests of this class share one database.</summary>
+    [Fact]
+    public async Task Only_an_administrator_changes_the_site_settings()
+    {
+        (await Change(null)).Should().Be(HttpStatusCode.Unauthorized);
+        (await Change(TestTokens.Local())).Should().Be(HttpStatusCode.Forbidden);
+        (await Change(TestTokens.Local("root", isAdmin: true))).Should().Be(HttpStatusCode.NoContent);
+
+        async Task<HttpStatusCode> Change(string? token) =>
+            (await factory.CreateClientWith(token).PatchAsJsonAsync("/api/v1/site-settings", new { appearance = "ByDevice" })).StatusCode;
+    }
+
+    /// <summary>DEFAULTS:BR5. Not who changed them, nor when.</summary>
+    [Fact]
+    public async Task A_visitor_reads_the_site_settings_and_nothing_else()
+    {
+        JsonElement settings = await factory.CreateClientWith(null).GetFromJsonAsync<JsonElement>("/api/v1/site-settings");
+
+        settings.EnumerateObject().Select(p => (p.Name, p.Value.GetString()))
+            .Should().BeEquivalentTo([("language", "device"), ("appearance", "ByDevice")]);
     }
 
     /// <summary>A client shows the actions of an administrator by this answer, so it must agree with the policy.</summary>

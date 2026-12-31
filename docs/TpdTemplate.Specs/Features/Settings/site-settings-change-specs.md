@@ -36,22 +36,21 @@ The texts quoted here are the English ones (`LANG:BR2`).
 - **Page of the web client:** `/site-settings`
 
 ## Code Files (Dev input Context)
-All *to be created*.
 - **Handler + validator:** `src/TpdTemplate.Application/Features/Settings/Commands/SiteSettingsChange.cs`
 - **Errors:** `src/TpdTemplate.Application/Features/Settings/Common/SettingsErrors.cs`
 - **Controller:** `src/TpdTemplate.Api/Controllers/SiteSettingsController.cs`
 - **Domain:** `src/TpdTemplate.Domain/Settings/SiteSettings.cs` · `src/TpdTemplate.Domain/Enums/Appearance.cs`
-- **Web client:** `src/TpdTemplate.Client/src/features/settings/`
-- **Tests:** `tests/TpdTemplate.Application.Tests/Features/Settings/SiteSettingsChange.feature` · `tests/TpdTemplate.Application.Tests/Steps/Settings/SiteSettingsChangeSteps.cs` · tests of the web client next to the page
+- **Web client:** `src/TpdTemplate.Client/src/features/settings/SiteSettingsPage.vue` · `queries.ts` and `api.ts` next to it
+- **Tests:** `tests/TpdTemplate.Application.Tests/Features/Settings/SiteSettingsChange.feature` · `tests/TpdTemplate.Application.Tests/Steps/Settings/SiteSettingsChangeSteps.cs` · `tests/TpdTemplate.Api.Tests/AuthenticationTests.cs` (BR1) · of the web client `src/app/site-tests/settings.test.ts`, `e2e/settings.spec.ts`, and `src/features/settings/SiteSettingsPage.stories.ts` for how it looks
 
 ## Domain Dependencies
 ### SiteSettings
 - Description: the settings of the whole site. There is exactly one set of them, and it cannot be deleted. Its changes are recorded in the change history.
-- Code file: `src/TpdTemplate.Domain/Settings/SiteSettings.cs`, *to be created*
+- Code file: `src/TpdTemplate.Domain/Settings/SiteSettings.cs`
 
 ### Appearance
 - Description: stable ids `ByDevice` = 1, `Light` = 2, `Dark` = 3.
-- Code file: `src/TpdTemplate.Domain/Enums/Appearance.cs`, *to be created*
+- Code file: `src/TpdTemplate.Domain/Enums/Appearance.cs`
 
 ## External Systems (Dev input)
 None.

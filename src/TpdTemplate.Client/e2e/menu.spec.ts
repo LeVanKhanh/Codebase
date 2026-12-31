@@ -14,9 +14,9 @@ async function openHome(page: Page): Promise<void> {
   await expect(home(page)).toBeVisible()
 }
 
-async function signInAt(page: Page, name = 'Alice Martin'): Promise<void> {
+async function signInAt(page: Page, name = 'Alice Martin', isAdmin = false): Promise<void> {
   await page.goto('/sign-in')
-  await signIn(page, { email: 'e2e-menu@example.com', name })
+  await signIn(page, { email: 'e2e-menu@example.com', name, isAdmin })
   await expect(home(page)).toBeVisible()
 }
 
@@ -102,7 +102,8 @@ test.describe('the sidebar', () => {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`NAV_ANY_MNU_BR_008: the icons can be seen in ${colorScheme} mode`, async ({ page }) => {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
-      await signInAt(page)
+      // An administrator has every item.
+      await signInAt(page, 'Alice Martin', true)
       await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${colorScheme}\\b`))
       const links = menu(page).getByRole('link')
       const expectHeights = async () => {
@@ -110,13 +111,14 @@ test.describe('the sidebar', () => {
       }
 
       // Each item is the current one once.
-      for (const name of ['Home', 'Menu', 'My bag', 'Articles', 'My orders']) {
+      const names = ['Home', 'Menu', 'My bag', 'Articles', 'My orders', 'Site settings']
+      for (const name of names) {
         await menu(page).getByRole('link', { name }).click()
         await expect(menu(page).getByRole('link', { name })).toHaveAttribute('aria-current', 'page')
         await page.mouse.move(800, 600)
         const { icons } = await measureColours(page)
-        expect(icons.map(({ item }) => item)).toEqual(['Home', 'Menu', 'My bag', 'Articles', 'My orders'])
-        expect(new Set(icons.map(({ colour }) => colour)).size).toBe(5)
+        expect(icons.map(({ item }) => item)).toEqual(names)
+        expect(new Set(icons.map(({ colour }) => colour)).size).toBe(names.length)
         expect(icons.filter(({ contrast }) => contrast < 3)).toEqual([])
       }
       await expectHeights()

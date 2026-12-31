@@ -90,6 +90,7 @@ for (const { language, locale, names } of [
       { name: 'the orders', url: '/orders', sign: 'td:has-text("ORD-2026-000003")' },
       { name: 'an order', url: '/orders/1', sign: 'main li' },
       { name: 'an address that is unknown', url: '/tea/ceremony', sign: 'h1' },
+      { name: 'the site settings', url: '/site-settings', sign: 'main form' },
     ]) {
       test(`LNG_ANY_SIT_EC_001: ${name} can be read`, async ({ page }) => {
         await openPage(page, url)

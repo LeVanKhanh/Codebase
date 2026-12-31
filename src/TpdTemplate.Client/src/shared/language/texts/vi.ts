@@ -10,6 +10,7 @@ export const texts: Partial<Record<TextKey, string>> = {
   'page.signIn': 'Đăng nhập',
   'page.orders': 'Đơn của tôi',
   'page.order': 'Đơn hàng',
+  'page.siteSettings': 'Cài đặt trang',
   'page.notFound': 'Không tìm thấy trang',
   'notFound.goHome': 'Về trang chủ',
 
@@ -53,6 +54,7 @@ export const texts: Partial<Record<TextKey, string>> = {
   'menu.main': 'Chính',
   'menu.shop': 'Cửa hàng',
   'menu.account': 'Tài khoản',
+  'menu.admin': 'Quản trị',
   'menu.notEmpty': 'đang có sản phẩm',
   'menu.welcome': 'Xin chào!',
   'menu.signIn': 'Đăng nhập',
@@ -113,6 +115,16 @@ export const texts: Partial<Record<TextKey, string>> = {
   'order.status.Pending': 'Chờ xác nhận',
   'order.status.Confirmed': 'Đã xác nhận',
   'order.status.Cancelled': 'Đã hủy',
+
+  'settings.help': 'Dành cho những ai chưa tự chọn. Thay đổi có hiệu lực từ lần tải trang tiếp theo.',
+  'settings.language': 'Ngôn ngữ mặc định',
+  'settings.appearance': 'Sáng hay tối mặc định',
+  'settings.byDevice': 'Theo thiết bị',
+  'settings.light': 'Sáng',
+  'settings.dark': 'Tối',
+  'settings.save': 'Lưu',
+  'settings.saved': 'Đã lưu cài đặt trang',
+  'settings.adminsOnly': 'Trang này chỉ dành cho quản trị viên.',
 
   'error.tryAgain': 'Thử lại',
   'error.unexpected': 'Đã có lỗi xảy ra',

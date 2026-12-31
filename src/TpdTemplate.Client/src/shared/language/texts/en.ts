@@ -11,6 +11,7 @@ export const texts = {
   'page.signIn': 'Sign in',
   'page.orders': 'My orders',
   'page.order': 'Order',
+  'page.siteSettings': 'Site settings',
   'page.notFound': 'Page not found',
   'notFound.goHome': 'Go to the start page',
 
@@ -54,6 +55,7 @@ export const texts = {
   'menu.main': 'Main',
   'menu.shop': 'Shop',
   'menu.account': 'My account',
+  'menu.admin': 'Admin',
   'menu.notEmpty': 'not empty',
   'menu.welcome': 'Welcome!',
   'menu.signIn': 'Sign in',
@@ -113,6 +115,16 @@ export const texts = {
   'order.status.Pending': 'Pending',
   'order.status.Confirmed': 'Confirmed',
   'order.status.Cancelled': 'Cancelled',
+
+  'settings.help': 'For everybody who has not chosen for themselves. A change counts from the next time somebody loads the site.',
+  'settings.language': 'Default language',
+  'settings.appearance': 'Default for light or dark',
+  'settings.byDevice': 'By device',
+  'settings.light': 'Light',
+  'settings.dark': 'Dark',
+  'settings.save': 'Save',
+  'settings.saved': 'The site settings are saved',
+  'settings.adminsOnly': 'This page is for administrators only.',
 
   'error.tryAgain': 'Try again',
   'error.unexpected': 'Something went wrong',

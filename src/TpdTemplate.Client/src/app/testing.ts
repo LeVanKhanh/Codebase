@@ -17,6 +17,7 @@ import App from './App.vue'
 import { handleExpiredSignIn } from './expiredSignIn'
 import { createQueryClient } from './queryClient'
 import { createAppRouter } from './router'
+import { startVisit } from './startVisit'
 import { forgetOnUserChange } from './userChange'
 
 /** The heading of Home: the slogan of the shop, in English. */
@@ -78,16 +79,18 @@ export function writeArticles(written: Record<string, WrittenArticle>): void {
 /**
  * The whole client as in production, over an API without data and a stand-in for Google. `api` replaces answers, by a part of the address;
  * "POST /api/v1/orders" is for that method only. The first one that fits counts.
+ * `device` is what the device asks for: light, unless it is given.
  * Opening it a second time in one test loads the page again: the browser keeps what it remembers.
  */
-export async function open(url: string, { token, api = {}, categories = [] }: { token?: string; api?: Record<string, Answer>; categories?: object[] } = {}) {
+export async function open(url: string, { token, api = {}, categories = [], device = 'light' }: { token?: string; api?: Record<string, Answer>; categories?: object[]; device?: 'light' | 'dark' } = {}) {
   close()
   vi.stubEnv('DEV', false)
   vi.stubEnv('VITE_GOOGLE_CLIENT_ID', 'client-1')
   // jsdom has no layout and draws nothing: the router cannot scroll, and the pond stays without fish.
   vi.stubGlobal('scrollTo', vi.fn())
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
-  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+  const matches = (query: string) => query === `(prefers-color-scheme: ${device})`
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: matches(query), addEventListener: vi.fn(), removeEventListener: vi.fn() }))
   const answers: Record<string, Answer> = {
     ...api,
     '/categories': () => Response.json(categories),
@@ -112,6 +115,7 @@ export async function open(url: string, { token, api = {}, categories = [] }: { 
   configureHttp({ getAccessToken: session.getAccessToken, onUnauthorized: handleExpiredSignIn(router) })
   const queryClient = createQueryClient()
   forgetOnUserChange(queryClient)
+  await startVisit()
   const app = mount(App, {
     attachTo: document.body,
     global: { plugins: [pinia, [VueQueryPlugin, { queryClient }], router, ui] },

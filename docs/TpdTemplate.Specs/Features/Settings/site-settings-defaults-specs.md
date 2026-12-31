@@ -34,16 +34,16 @@
 - **Handler:** `GetSiteSettings.Handler`
 
 ## Code Files (Dev input Context)
-- **Handler:** `src/TpdTemplate.Application/Features/Settings/Queries/GetSiteSettings.cs`, *to be created*
-- **Controller:** `src/TpdTemplate.Api/Controllers/SiteSettingsController.cs`, *to be created*
-- **Web client, reading them:** `src/TpdTemplate.Client/src/features/settings/`, *to be created*
-- **Web client, using them:** `src/TpdTemplate.Client/src/main.ts` · `src/TpdTemplate.Client/src/app/App.vue` · `src/TpdTemplate.Client/src/shared/language/language.ts`
-- **Tests:** `tests/TpdTemplate.Application.Tests/Features/Settings/GetSiteSettings.feature` · `tests/TpdTemplate.Application.Tests/Steps/Settings/GetSiteSettingsSteps.cs`, *to be created* · tests of the web client
+- **Handler:** `src/TpdTemplate.Application/Features/Settings/Queries/GetSiteSettings.cs`
+- **Controller:** `src/TpdTemplate.Api/Controllers/SiteSettingsController.cs`
+- **Web client, reading them:** `src/TpdTemplate.Client/src/features/settings/defaults.ts` · `api.ts` next to it
+- **Web client, using them:** `src/TpdTemplate.Client/src/app/startVisit.ts`, called by `src/TpdTemplate.Client/src/main.ts` · `src/TpdTemplate.Client/src/shared/language/language.ts` · `src/TpdTemplate.Client/src/shared/appearance.ts` · `src/TpdTemplate.Client/src/shared/ui/AppearanceSwitch.vue`
+- **Tests:** `tests/TpdTemplate.Application.Tests/Features/Settings/GetSiteSettings.feature` · `tests/TpdTemplate.Application.Tests/Steps/Settings/GetSiteSettingsSteps.cs` · `tests/TpdTemplate.Api.Tests/AuthenticationTests.cs` (BR5) · of the web client `src/app/startVisit.test.ts` and `e2e/settings.spec.ts`
 
 ## Domain Dependencies
 ### SiteSettings
 - Description: holds the two settings, "By device" until somebody changes them.
-- Code file: `src/TpdTemplate.Domain/Settings/SiteSettings.cs`, *to be created*
+- Code file: `src/TpdTemplate.Domain/Settings/SiteSettings.cs`
 
 ## External Systems (Dev input)
 None.

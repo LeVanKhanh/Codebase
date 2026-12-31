@@ -5,6 +5,7 @@ using TpdTemplate.Domain.Categories;
 using TpdTemplate.Domain.Customers;
 using TpdTemplate.Domain.Orders;
 using TpdTemplate.Domain.Products;
+using TpdTemplate.Domain.Settings;
 
 namespace TpdTemplate.Infrastructure.DataAccessor;
 
@@ -16,6 +17,7 @@ internal sealed class UnitOfWork(AppDbContext context, DomainEventDispatcher dom
     public IRepository<Product> Product => field ??= new Repository<Product>(context);
     public IRepository<Customer> Customer => field ??= new Repository<Customer>(context);
     public IRepository<Order> Order => field ??= new Repository<Order>(context);
+    public IRepository<SiteSettings> SiteSettings => field ??= new Repository<SiteSettings>(context);
 
     public async Task SaveChangesAsync(CancellationToken cancellationToken)
     {

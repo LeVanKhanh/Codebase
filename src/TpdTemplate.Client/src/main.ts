@@ -7,6 +7,7 @@ import App from './app/App.vue'
 import { handleExpiredSignIn } from './app/expiredSignIn'
 import { createQueryClient } from './app/queryClient'
 import { createAppRouter } from './app/router'
+import { startVisit } from './app/startVisit'
 import { forgetOnUserChange } from './app/userChange'
 import { useSessionStore } from './features/auth/session'
 import { configureHttp } from './shared/api/http'
@@ -21,4 +22,5 @@ configureHttp({ getAccessToken: session.getAccessToken, onUnauthorized: handleEx
 
 forgetOnUserChange(queryClient)
 
-app.use(router).use(ui).mount('#app')
+app.use(router).use(ui)
+void startVisit().then(() => app.mount('#app'))

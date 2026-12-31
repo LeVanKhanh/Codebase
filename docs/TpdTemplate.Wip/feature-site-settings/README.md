@@ -2,7 +2,7 @@
 
 - **Outcome for the user:** an administrator sets which language and which of light and dark somebody gets who has not chosen
 - **From idea:** `site-and-user-settings.md`, feature 1 · **Depends on:** none
-- **Branch:** `feature/site-settings` · **Specs approved:** not yet
+- **Branch:** `feature/site-settings` · **Specs approved:** `74e147b`, 2026-12-31: "Approved, write the code"
 - **Started:** 2026-12-31 · **State:** in progress
 
 ## Request
@@ -39,8 +39,8 @@ which languages the site offers, or the name, texts and colours of the shop; sho
 | Part | Owner | State | Evidence |
 |---|---|---|---|
 | [Specs](specs/plan.md) | `manage-specs-agent` | done | approved, 2026-12-31 |
-| [Development](development/plan.md) | `development-agent` | not started | |
-| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | not started | |
+| [Development](development/plan.md) | `development-agent` | done | built and tried on SQL Server, 2026-12-31 |
+| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | in progress | 717 of 717 automated tests passed, 2026-12-31; M1 is open |
 | Review | `code-review-agent` | not started | |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.

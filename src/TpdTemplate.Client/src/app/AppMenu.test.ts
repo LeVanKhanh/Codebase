@@ -148,6 +148,31 @@ describe('an administrator', () => {
     expect(menuOf(app).user('Test User')!.text()).toMatch(/^TU\s*Test User$/)
     expect(app.text()).not.toContain('Administrator')
   })
+
+  const groups = (app: Parameters<typeof menuOf>[0]) =>
+    menuOf(app).sidebar().findAll('nav ul').map((list) => ({
+      name: document.getElementById(list.attributes('aria-labelledby')!)!.textContent!.trim(),
+      items: list.findAll('a').map((link) => link.text()),
+    }))
+
+  it('NAV_ANY_MNU_PM_006: has a group of their own, with the site settings', async () => {
+    const api = { '/users/me': admin, '/site-settings': () => Response.json({ language: 'device', appearance: 'ByDevice' }) }
+    const { app, title } = await open('/', { token: token(), api })
+    await vi.waitFor(() => expect(groups(app)).toHaveLength(3))
+    expect(groups(app).map(({ name }) => name)).toEqual(['Shop', 'My account', 'Admin'])
+    expect(groups(app)[2]!.items).toEqual(['Site settings'])
+
+    await menuOf(app).item('Site settings').trigger('click')
+    await vi.waitFor(() => expect(title()).toBe('Site settings'), { timeout: 5000 })
+    expect(menuOf(app).current()).toEqual(['Site settings'])
+  })
+
+  it('NAV_ANY_MNU_PM_007: has no such group when the site cannot find out', async () => {
+    const { app, fetch } = await open('/', { token: token(), api: { '/users/me': () => new Response(null, { status: 403 }) } })
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/users/me'), expect.anything()))
+    await flushPromises()
+    expect(groups(app).map(({ name }) => name)).toEqual(['Shop', 'My account'])
+  })
 })
 
 describe('the sidebar', () => {
