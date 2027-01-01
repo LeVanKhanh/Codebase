@@ -23,6 +23,9 @@ public static class MySettingsChange
             RuleFor(c => c.TimeZone)
                 .Must(UserSettings.IsTimeZone).WithMessage(UserSettingsErrors.TimeZoneInvalid.Message)
                 .When(c => c.TimeZone is not null);
+            RuleFor(c => c)
+                .Must(c => c is not { Language: null, Appearance: null, TimeZone: null }).WithMessage(UserSettingsErrors.NothingNamed.Message)
+                .OverridePropertyName("Settings");
         }
     }
 
@@ -30,8 +33,6 @@ public static class MySettingsChange
     {
         public async Task Handle(Command request, CancellationToken cancellationToken)
         {
-            if (request is { Language: null, Appearance: null, TimeZone: null }) return;
-
             string externalId = currentUser.Id;
             UserSettings? settings = await unitOfWork.UserSettings.Entities.SingleOrDefaultAsync(s => s.ExternalId == externalId, cancellationToken);
             if (settings is null)

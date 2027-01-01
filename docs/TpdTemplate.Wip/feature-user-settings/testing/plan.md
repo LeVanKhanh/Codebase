@@ -34,6 +34,7 @@ says how each one is proven.
 | `MSC_ANY_SET_FV_001` | A language that cannot be one | `MYSET:VR1` | application | passed |
 | `MSC_ANY_SET_FV_002` | A brightness that does not exist | `MYSET:VR2` | application | passed |
 | `MSC_ANY_SET_FV_003` | A time zone that cannot be one | `MYSET:VR3` | application | passed |
+| `MSC_ANY_SET_FV_004` | A change that names no setting | `MYSET:VR5` | application; API for the answer 422 | passed |
 | `MSF_ANY_SET_HP_001` | Reading one's own settings | `FOLLOW:BR2`, `MYSET:BR1` | application | passed |
 | `MSF_ANY_SET_HP_002` | On another device | `FOLLOW:BR1`, `FOLLOW:BR3` | start; browser with the real API | passed |
 | `MSF_ANY_SET_HP_003` | The time of an order | `FOLLOW:BR6` | web | passed |
@@ -59,13 +60,14 @@ says how each one is proven.
 | `MYSET:BR5` | A choice that failed and was replaced by a later one gives no message; a switch used during "Save" is the later choice | `MYSET:BR5` | web | passed |
 | `MYSET:BR1` | A change that is saved late shows nothing to the next user | `MYSET:BR1` | web | passed |
 | `MYSET:BR4` | The times of orders go by a time zone as soon as it is saved | `MYSET:BR4`, `FOLLOW:BR6` | web | passed |
-| `MYSET:BR4` | A change that names no setting changes nothing | `MYSET:BR4` | application | passed |
 | `SIGNIN:BR2` | While the settings are awaited: a second sign-in, and another page that is opened | `SIGNIN:BR2`, `MENU:BR11` | start | passed |
 | `MYSET:BR7` | Every time zone of the browser, under its name of today | `MYSET:BR7` | `src/shared/timeZone.test.ts` | passed |
 | `MYSET:BR8` | The placeholder is there, and nothing can be saved | `MYSET:BR8` | web | passed |
 | `DEFAULTS:BR7` | Who has set both does not wait for the defaults | `FOLLOW:BR1`, `DEFAULTS:BR7` | start | passed |
 | `SSC_ADM_SET_BR_010` | Site settings: the page was left before the answer | `SETTINGS:BR6` | `src/app/site-tests/settings.test.ts` | passed |
 | `SSC_ADM_SET_BR_011` | Site settings: back on the page before the answer | `SETTINGS:BR6` | `src/app/site-tests/settings.test.ts` | passed |
+| `SSC_ADM_SET_FV_003` | Site settings: a change that names no setting | `SETTINGS:VR4` | application; API for the answer 422 | passed |
+| `FOLLOW:BR3` | Another open tab gets the brightness at once, the one that asked does not | `FOLLOW:BR3` | start; browser with the real API | passed |
 | `NAV_ANY_MNU_HP_003` | The menu on the name | `NAV:BR5` | `src/app/AppMenu.test.ts` | passed |
 
 State: `planned`, `written`, `passed` or `failed: <cause>`.
@@ -120,3 +122,18 @@ State: `planned`, `written`, `passed` or `failed: <cause>`.
 - `NAV_ANY_MNU_HP_003` now chooses "My settings" in the menu. Before, it was marked as passed without that step.
 - `MSF_ANY_SET_BR_006` has a clock of its own: 10:30 at the shop, when it is closed by the clock of New York.
 - The migration and two first changes at the same moment were not run again on SQL Server: the code of the API has not changed since.
+
+### After the second review
+
+2027-01-01, on top of `5647f60`:
+
+| Tests | Result |
+|---|---|
+| Application | 157 of 157 |
+| API | 77 of 77 |
+| Vitest | 487 of 487 |
+| Playwright, all of them, in Edge | 149 of 149 |
+
+- The tests of 7, 8 and 9 were written first and failed on `5647f60`. Those of 10 and 11 passed at once: the code was right, only the test was missing.
+- Nine faults were put into copies of the client, one at a time: in the fixes of 8 and 9, in what 10 and 11 are about, and again in the sign-in. A test noticed each of them.
+- The migration and two first changes at the same moment were not run again on SQL Server: neither the table nor the saving has changed since.

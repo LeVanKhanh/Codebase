@@ -32,6 +32,21 @@ public sealed class ErrorMappingTests(ApiFactory factory) : IClassFixture<ApiFac
         (await Body(response)).GetProperty("errors").GetProperty("Search")[0].GetString().Should().Be("Search must be at most 100 characters long.");
     }
 
+    /// <summary>SETTINGS:VR4, MYSET:VR5. The body can be read, so it is no 400.</summary>
+    [Theory]
+    [InlineData("/api/v1/site-settings", "{}")]
+    [InlineData("/api/v1/site-settings", "{\"language\":null,\"appearance\":null}")]
+    [InlineData("/api/v1/users/me/settings", "{}")]
+    [InlineData("/api/v1/users/me/settings", "{\"language\":null,\"appearance\":null,\"timeZone\":null}")]
+    public async Task A_change_that_names_no_setting_is_422(string url, string body)
+    {
+        HttpClient admin = factory.CreateClientWith(TestTokens.Local("root", isAdmin: true));
+        HttpResponseMessage response = await admin.PatchAsync(url, new StringContent(body, System.Text.Encoding.UTF8, "application/json"));
+
+        response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+        (await Body(response)).GetProperty("errors").GetProperty("Settings")[0].GetString().Should().Be("Name at least one setting to change.");
+    }
+
     [Fact]
     public async Task The_whole_order_flow_over_http()
     {

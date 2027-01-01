@@ -57,7 +57,7 @@
 None.
 
 ## Inputs (Dev input)
-A setting that is left out is not changed (BR4).
+A setting that is left out, or null, is not changed (BR4). At least one has to be there (VR5).
 - **Language:** string, optional - `site` for "Default of the site", `device` for "By device", or the short code of a language, such as `vi`
 - **Appearance:** `UserAppearance`, optional - `BySite`, `ByDevice`, `Light` or `Dark`
 - **TimeZone:** string, optional - `device` for "By device", or the IANA name of a time zone, such as `Asia/Ho_Chi_Minh`
@@ -72,6 +72,7 @@ The rules run in this order; the first stage that fails ends the request.
 - **VR1:** `Language`, when given, is `site`, `device` or a code of two or three lower-case ASCII letters. Message: "Language must be 'site', 'device', or a language code of two or three lower-case letters."
 - **VR2:** `Appearance`, when given, is one of its four values. Message: "Appearance must be BySite, ByDevice, Light or Dark."
 - **VR3:** `TimeZone`, when given, is `device`, or has 1 to 64 characters, all of them ASCII letters, digits, `/`, `_`, `+` or `-`. Message: "TimeZone must be 'device', or the name of a time zone such as 'Asia/Ho_Chi_Minh'."
+- **VR5:** At least one setting is given. A setting that is null counts as left out. It belongs to no single property, so it is reported under `Settings`. Message: "Name at least one setting to change."
 
 ### Concurrency
 - **VR4:** The settings of this user did not change between read and save, and nobody created them in the meantime (unique index). Otherwise 409 `CONCURRENCY_CONFLICT`: "The data was changed by someone else. Reload it and try again."
@@ -400,6 +401,18 @@ Examples:
 ```
 `refused` means: validation fails on "TimeZone" with "TimeZone must be 'device', or the name of a time zone such as 'Asia/Ho_Chi_Minh'.", and the setting is still not set.
 
+#### MSC_ANY_SET_FV_004: A change that names no setting
+Validates: VR5
+```gherkin
+Given Bob is signed in
+And his own setting "Language" has been changed to "vi"
+When the own settings are changed without naming one
+Then validation fails on "Settings" with "Name at least one setting to change."
+And the own setting "Language" is "vi"
+And the own setting "Appearance" is not set
+And the own setting "TimeZone" is not set
+```
+
 ### Rules without a scenario
 
 | Rule | What is missing |
@@ -410,7 +423,6 @@ Examples:
 | BR9, the screen reader | A test checks the names and the state of the choices. How it sounds needs a person. |
 
 ## Edge Cases
-- A change that names no setting succeeds and changes nothing.
 - An unknown name for `Appearance` is refused with a framework 400 and no `errorCode`; a number outside the enum reaches VR2.
 - The API knows neither the languages that the site offers nor the time zones that a browser knows: these lists are in the web client, and differ between browsers. It takes what looks like one, and the site then does what `FOLLOW:BR7` says.
 - The names of regions and cities are English in every language of the site, because they come from the browser as technical names.

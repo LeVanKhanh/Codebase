@@ -29,9 +29,15 @@ const isWide = useMediaQuery('(min-width: 1024px)')
 watch([isWide, hasFrame], () => (isMenuOpen.value = false))
 
 const session = useSessionStore()
-// At once, so that a message about the sign-in that has just expired comes after this.
+// A message is for the user it was about. An expired sign-in does not change who is here.
 const messages = useLastingMessages()
-watch(() => session.token, messages.withdrawAll, { flush: 'sync' })
+watch(
+  () => session.token,
+  () => {
+    if (!session.hasExpired) messages.withdrawAll()
+  },
+  { flush: 'sync' },
+)
 
 const prefersLessMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
 </script>

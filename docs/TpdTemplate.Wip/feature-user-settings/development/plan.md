@@ -30,6 +30,7 @@ Owner: `development-agent`. Starts when the specs are approved.
 | `MYSET:BR7` | `shared/timeZone.ts` | | done |
 | `MYSET:BR10` | `UserSettings` is no `ITrackingHistoryEntity` | | done |
 | `MYSET:VR1`, `VR2`, `VR3` | `MySettingsChange.Validator` | by property | done |
+| `MYSET:VR5`, `SETTINGS:VR4` | `MySettingsChange.Validator`, `SiteSettingsChange.Validator` | under `Settings` | done |
 | `MYSET:VR4` | the version of the aggregate; the unique index on `ExternalId` | `CONCURRENCY_CONFLICT` | done |
 | `FOLLOW:BR1`, `BR2`, `BR4`, `BR7` | `follow` in `features/settings/mySettings.ts`; `shared/timeZone.ts` | | done |
 | `FOLLOW:BR3`, `BR5`, `BR8`, `DEFAULTS:BR7` | `followAccount` in `mySettings.ts`, `app/startVisit.ts`, `features/auth/SignInPage.vue` | | done |
@@ -98,3 +99,19 @@ By an agent that did not write the code, 2027-01-01, of `365f03e`: **Request cha
 | 6 | minor | The README of the client named `session.signIn` for another identity provider, which would skip the settings; a spec did not name `shared/timeZone.ts` | `FOLLOW:BR3` | `src/TpdTemplate.Client/README.md`, `first-visit-page-specs.md` |
 
 Two questions went to the requester; see the decisions in [README.md](../README.md#decisions).
+
+The second review, 2027-01-01, of `5647f60`, by the same agent: **Request changes**. 1 to 6 are solved.
+
+| # | Severity | Finding | Rule | Fixed in |
+|---|---|---|---|---|
+| 7 | major by convention | The scenario of a change that names no setting had no id. The requester decided that such a change is refused | `MYSET:VR5`, `SETTINGS:VR4`, both new | the validators of `MySettingsChange` and `SiteSettingsChange` |
+| 8 | minor | A message that was open already went away when the sign-in expired | `MYSET:BR6`, `SETTINGS:BR6` | `app/App.vue` |
+| 9 | minor | Whoever opened another page while the settings were awaited, and that page did not load, stayed on the sign-in page. Caused by the fix of 2 | `SIGNIN:BR2` | `features/auth/SignInPage.vue` |
+| 10 | minor | No test for the brightness of another open tab | `FOLLOW:BR3` | [testing/plan.md](../testing/plan.md#after-the-second-review) |
+| 11 | minor | No test for a sign-in whose time is over while a change is on its way | `MYSET:BR6` | the same |
+
+**Open, and older than this feature**
+
+| # | Finding | Rule | What to do |
+|---|---|---|---|
+| 12 | When the page they wanted does not load after signing in, nothing says so. Signing in again leads on, but empties the bag, because one sign-in takes the place of another | `SIGNIN:BR2`, `MENU:BR11` | the requester decides what the site says when a page does not load; then a feature or a defect of its own |

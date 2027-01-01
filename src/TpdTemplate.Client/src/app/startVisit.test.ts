@@ -387,6 +387,16 @@ describe('the settings of a signed-in user', () => {
     expect(site().language).toBe('vi')
   })
 
+  it('FOLLOW:BR3: give another open tab the brightness at once, and the language the next time', async () => {
+    await open('/')
+    // What the other tab of this browser does when the settings of its user come.
+    remember('vi', 'dark')
+    window.dispatchEvent(new StorageEvent('storage', { key: 'vueuse-color-scheme', newValue: 'dark' }))
+    await vi.waitFor(() => expect(site()).toEqual({ language: 'en', brightness: 'dark' }))
+    await open('/')
+    expect(site()).toEqual({ language: 'vi', brightness: 'dark' })
+  })
+
   it('MSF_ANY_SET_IN_003: do not undo a switch that was used before they came', async () => {
     const { answer, arrive } = heldBack()
     const { app } = await open('/', { token: alice(), api: { [READ_MINE]: answer } })
@@ -454,6 +464,20 @@ describe('the settings of a signed-in user', () => {
       await router.push('/articles')
       await wait(1200)
       expect(path()).toBe('/articles')
+    })
+
+    it.each([
+      ['before', 200],
+      ['after', 1300],
+    ])('another page that does not load, and fails %s the wait is over, does not keep them from the one they wanted', async (_, delay) => {
+      const { router, path } = await signInAndWait('/cart')
+      const load = vi.fn(() => wait(delay).then(() => Promise.reject(new Error('The file could not be loaded'))))
+      router.getRoutes().find(({ name }) => name === 'articles')!.components = { default: load }
+      // The router says so in the console, because the user sees nothing.
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      await router.push('/articles').catch(() => {})
+      expect(load).toHaveBeenCalled()
+      await vi.waitFor(() => expect(path()).toBe('/cart'), { timeout: 3000 })
     })
   })
 })

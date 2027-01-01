@@ -57,6 +57,33 @@ test.describe('with the real API', () => {
     await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked()
     await expect(page.locator('html')).toHaveClass(/\bdark\b/)
   })
+
+  test('FOLLOW:BR3: settings that come late change another open tab, and not the one that asked', async ({ page, context, browser }) => {
+    const email = newEmail()
+    const phone = await browser.newPage({ colorScheme: 'light' })
+    await openMySettings(phone, email)
+    await phone.getByText('Dark', { exact: true }).click()
+    await save(phone).click()
+    await expect(phone.locator('html')).toHaveClass(/\bdark\b/)
+    await phone.close()
+
+    await page.emulateMedia({ colorScheme: 'light' })
+    const other = await context.newPage()
+    await other.emulateMedia({ colorScheme: 'light' })
+    await other.goto('/')
+    await expect(other.locator('html')).toHaveClass(/\blight\b/)
+    await page.goto('/sign-in')
+    await page.route('**/api/v1/users/me/settings', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 2000))
+      await route.continue()
+    })
+    await signIn(page, { email })
+    await expect(other.locator('html')).toHaveClass(/\bdark\b/)
+    await expect(page.locator('html')).toHaveClass(/\blight\b/)
+    await page.unroute('**/api/v1/users/me/settings')
+    await page.reload()
+    await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+  })
 })
 
 for (const colorScheme of ['light', 'dark'] as const) {

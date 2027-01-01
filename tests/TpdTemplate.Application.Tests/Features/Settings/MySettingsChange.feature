@@ -32,16 +32,6 @@ Feature: MySettingsChange
     And the own setting "Appearance" is "Dark"
     And the own setting "TimeZone" is "Asia/Tokyo"
 
-  # Validates: BR4, the edge case of a change that names no setting
-  Scenario: A change that names no setting
-    Given Bob is signed in
-    And his own setting "Language" has been changed to "vi"
-    When the own settings are changed without naming one
-    Then it succeeds
-    And the own setting "Language" is "vi"
-    And the own setting "Appearance" is not set
-    And the own setting "TimeZone" is not set
-
   # Validates: BR1
   @MSC_ANY_SET_BR_002
   Scenario: Everybody has settings of their own
@@ -113,3 +103,14 @@ Feature: MySettingsChange
       | "Asia/Ho Chi Minh"                 | refused |
       | "Asia/Hồ_Chí_Minh"                 | refused |
       | ""                                 | refused |
+
+  # Validates: VR5
+  @MSC_ANY_SET_FV_004
+  Scenario: A change that names no setting
+    Given Bob is signed in
+    And his own setting "Language" has been changed to "vi"
+    When the own settings are changed without naming one
+    Then validation fails on "Settings" with "Name at least one setting to change."
+    And the own setting "Language" is "vi"
+    And the own setting "Appearance" is not set
+    And the own setting "TimeZone" is not set

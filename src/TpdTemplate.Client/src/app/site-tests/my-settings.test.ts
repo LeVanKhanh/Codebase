@@ -496,6 +496,46 @@ describe('a change that fails later', () => {
     })
   })
 
+  it('MYSET:BR6: whose message is open stays there when the sign-in expires, until somebody signs in', async () => {
+    let isExpired = true
+    const orders: Answer = () => (isExpired ? refused() : Response.json({ currentPage: 1, totalItems: 0, totalPages: 0, items: [] }))
+    const page = await openPage({ url: '/', api: { ...accountsApi().api, [CHANGE_MINE]: noConnection, '/orders': orders } })
+    await chooseBrightness(page.app, 'dark')
+    await vi.waitFor(() => expect(bodyText()).toContain(NOT_IN_ACCOUNT))
+    await page.router.push('/orders')
+    await vi.waitFor(() => expect(page.title()).toBe('Sign in'), { timeout: 5000 })
+    isExpired = false
+    await settle()
+    expect(bodyText()).toContain(NOT_IN_ACCOUNT)
+    await page.signInWithGoogle('Bob')
+    await vi.waitFor(() => expect(bodyText()).not.toContain(NOT_IN_ACCOUNT))
+  })
+
+  it('MYSET:BR6: is reported when the time of the sign-in was over before the answer', async () => {
+    const { page, arrive } = await saveAndHold()
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 61_000)
+    await page.router.push('/orders')
+    await vi.waitFor(() => expect(page.title()).toBe('Sign in'), { timeout: 5000 })
+    arrive(new TypeError('Failed to fetch'))
+    await vi.waitFor(() => expect(bodyText()).toContain(NOT_SAVED))
+  })
+
+  it('MYSET:BR6: is not reported when its user signed out, and the sign-in of the next one has expired', async () => {
+    const { answer, arrive } = heldBack()
+    const page = await openLoaded({ ...accountsApi().api, [CHANGE_MINE]: answer, '/orders': refused })
+    await page.choose(APPEARANCE, 'Dark')
+    void page.submit()
+    await flushPromises()
+    await signOut(page.app, 'Alice')
+    await page.router.push('/sign-in')
+    await page.signInWithGoogle('Bob')
+    await page.router.push('/orders')
+    await vi.waitFor(() => expect(page.title()).toBe('Sign in'), { timeout: 5000 })
+    arrive(new TypeError('Failed to fetch'))
+    await settle()
+    expect(bodyText()).not.toContain(NOT_SAVED)
+  })
+
   it('MYSET:BR6: whose message is open goes away with the user', async () => {
     const { page, arrive } = await saveAndHold()
     await page.goHome()

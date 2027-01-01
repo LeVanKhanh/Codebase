@@ -56,10 +56,12 @@ async function openAt(path: string) {
     expectSignIn: () => {
       expect(router.currentRoute.value).toMatchObject({ name: 'sign-in', query: { redirect: '/orders' } })
       expect(session.token).toBe('')
+      expect(session.hasExpired).toBe(true)
     },
     expectVisitorOn: (page: string) => {
       expect(router.currentRoute.value.fullPath).toBe(page)
       expect(session.token).toBe('')
+      expect(session.hasExpired).toBe(true)
     },
   }
 }
@@ -144,6 +146,21 @@ describe('NAV_ANY_MNU_PM_005: refused on her orders', () => {
     files.signIn.mockImplementation(() => Promise.resolve({ render: () => null }))
     await choose('/orders')
     expectSignIn()
+  })
+})
+
+describe('NAV_ANY_MNU_PM_005: the time of the sign-in is over', () => {
+  it.each([
+    ['products', '/products'],
+    ['orders', '/orders'],
+  ] as const)('while the page %s is loading', async (name, path) => {
+    const { files, choose, expectSignIn, expectVisitorOn } = await openAt('/')
+    const page = hold(files[name])
+    await choose(path)
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 61_000)
+    await page.load()
+    if (name === 'orders') expectSignIn()
+    else expectVisitorOn(path)
   })
 })
 

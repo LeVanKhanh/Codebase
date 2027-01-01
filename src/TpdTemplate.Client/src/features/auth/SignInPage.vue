@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { defineAsyncComponent, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { defineAsyncComponent, onUnmounted, ref } from 'vue'
+import { useRoute, useRouter, type RouteLocationNormalized } from 'vue-router'
 import { followAccount } from '@/features/settings/mySettings'
 import { shopText, t } from '@/shared/language/language'
 import { shop } from '@/shared/shop/shop'
@@ -27,21 +27,40 @@ async function completeSignIn(token: string): Promise<void> {
   if (isCompleting.value) return
   isCompleting.value = true
   const page = wantedPage(route)
-  // Whoever opens another page in the meantime stays there.
-  let isLeaving = false
-  const stopWatching = router.beforeEach(() => {
-    isLeaving = true
-  })
   session.signIn(token)
+  // So that the page they wanted appears in their language and brightness. It takes 1 second at most.
+  await followAccount()
+  nextPage = page
+  if (!otherPage) await openNextPage()
+}
+
+/** The page they wanted, once nothing has to be awaited any more. */
+let nextPage: string | undefined
+
+async function openNextPage(): Promise<void> {
+  const page = nextPage!
+  nextPage = undefined
   try {
-    // So that the page they wanted appears in their language and brightness. It takes 1 second at most.
-    await followAccount()
-    stopWatching()
-    if (!isLeaving) await router.push(page)
+    await router.push(page)
   } finally {
     isCompleting.value = false
   }
 }
+
+// Whoever opens another page while they wait stays there. Only when it does not load do they get the one they wanted.
+let otherPage: RouteLocationNormalized | undefined
+onUnmounted(
+  router.beforeEach((to) => {
+    otherPage = to.path === route.path ? undefined : to
+  }),
+)
+onUnmounted(
+  router.onError((_error, to) => {
+    if (to !== otherPage) return
+    otherPage = undefined
+    if (nextPage) void openNextPage()
+  }),
+)
 </script>
 
 <template>

@@ -2,7 +2,7 @@
 
 - **Outcome for the user:** a signed-in user has their own language, light or dark, and time zone on every device
 - **From idea:** `site-and-user-settings.md`, feature 2 · **Depends on:** `feature-site-settings`, done
-- **Branch:** `feature/user-settings` · **Specs approved:** `efad703`, 2027-01-01: "Approved, write the code"
+- **Branch:** `feature/user-settings` · **Specs approved:** `efad703`, 2027-01-01: "Approved, write the code"; the changes of `5647f60`, 2027-01-01: "Agreed, fix all of it"; `MYSET:VR5` and `SETTINGS:VR4`, 2027-01-01: "Approved, use 422 in both places and fix it all"
 - **Started:** 2027-01-01 · **State:** in progress
 
 ## Request
@@ -44,8 +44,8 @@ Agreed by the requester on 2027-01-01.
 |---|---|---|---|
 | [Specs](specs/plan.md) | `manage-specs-agent` | done | approved, 2027-01-01 |
 | [Development](development/plan.md) | `development-agent` | done | builds without warnings, 2027-01-01 |
-| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | 156 + 73 + 479 tests, and the browser tests, 2027-01-01 |
-| Review | `code-review-agent` | in progress | **Request changes** of `365f03e`, 2027-01-01. [Findings](development/plan.md#findings-of-the-review) 1 to 6 are fixed, the second review is open |
+| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | 157 + 77 + 487 tests, and the browser tests, 2027-01-01 |
+| Review | `code-review-agent` | in progress | **Request changes** of `365f03e` and `5647f60`, 2027-01-01. [Findings](development/plan.md#findings-of-the-review) 1 to 11 are fixed, 12 is older and open; the third review is open |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.
 
@@ -66,3 +66,5 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 | 2027-01-01 | The specs are approved, the proposals P1 to P6 included | requester: "Approved, write the code" |
 | 2027-01-01 | A message about a change that was not saved goes away when somebody signs in or out: the next one may be somebody else (`MYSET:BR6`, `SETTINGS:BR6`) | requester: "Agreed, fix all of it" |
 | 2027-01-01 | The other open tabs of a browser take on a new brightness at once, also from a late answer of the account (`FOLLOW:BR3`) | requester: "Agreed, fix all of it" |
+| 2027-01-01 | A change that names no setting is refused with 422, for one's own settings and for those of the site (`MYSET:VR5`, `SETTINGS:VR4`). Before, it succeeded and changed nothing | requester: "I think it is a bad request with an invalid body", "Approved, use 422 in both places and fix it all" |
+| 2027-01-01 | Finding 12, a page that does not load after signing in, is not part of this feature | requester: "Approved, use 422 in both places and fix it all" |

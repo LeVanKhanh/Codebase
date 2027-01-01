@@ -19,6 +19,9 @@ public static class SiteSettingsChange
             RuleFor(c => c.Appearance)
                 .Must(appearance => Enum.IsDefined(appearance!.Value)).WithMessage(SettingsErrors.AppearanceInvalid.Message)
                 .When(c => c.Appearance is not null);
+            RuleFor(c => c)
+                .Must(c => c is not { Language: null, Appearance: null }).WithMessage(SettingsErrors.NothingNamed.Message)
+                .OverridePropertyName("Settings");
         }
     }
 

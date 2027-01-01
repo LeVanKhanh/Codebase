@@ -57,7 +57,7 @@ The texts quoted here are the English ones (`LANG:BR2`).
 None.
 
 ## Inputs (Dev input)
-A setting that is left out is not changed (BR3).
+A setting that is left out, or null, is not changed (BR3). At least one has to be there (VR4).
 - **Language:** string, optional - `device` for "By device", or the short code of a language, such as `vi`
 - **Appearance:** `Appearance`, optional - `ByDevice`, `Light` or `Dark`
 
@@ -70,6 +70,7 @@ The rules run in this order; the first stage that fails ends the request.
 ### Field Validation (422, reported by property)
 - **VR1:** `Language`, when given, is `device` or a code of two or three lower-case ASCII letters. Message: "Language must be 'device', or a language code of two or three lower-case letters."
 - **VR2:** `Appearance`, when given, is one of its three values. Message: "Appearance must be ByDevice, Light or Dark."
+- **VR4:** At least one setting is given. A setting that is null counts as left out. It belongs to no single property, so it is reported under `Settings`. Message: "Name at least one setting to change."
 
 ### Concurrency
 - **VR3:** The settings did not change between read and save. Otherwise 409 `CONCURRENCY_CONFLICT`: "The data was changed by someone else. Reload it and try again."
@@ -283,6 +284,17 @@ Then validation fails on "Appearance" with "Appearance must be ByDevice, Light o
 And the site setting "Appearance" is "ByDevice"
 ```
 
+#### SSC_ADM_SET_FV_003: A change that names no setting
+Validates: VR4
+```gherkin
+Given Root is signed in as administrator
+When the site settings are changed without naming one
+Then validation fails on "Settings" with "Name at least one setting to change."
+And the site setting "Language" is "device"
+And the site setting "Appearance" is "ByDevice"
+And the history of the site settings is empty
+```
+
 ### Rules without a scenario
 
 | Rule | What is missing |
@@ -291,7 +303,6 @@ And the site setting "Appearance" is "ByDevice"
 | BR8, the placeholder | How it looks while the settings load: seen by a person, in the stories of the page. |
 
 ## Edge Cases
-- A change that names no setting succeeds, and changes and records nothing.
 - An unknown name for `Appearance` is refused with a framework 400 and no `errorCode`; a number outside the enum reaches VR2.
 - The API does not know which languages the site offers: that list is in the source of the web client. It takes any code that looks like one, and the site then does what `DEFAULTS:BR8` says.
 - An administrator who chose a language, or light or dark, for themselves sees no difference after a change. Their own choice comes first (`DEFAULTS:BR2`).
