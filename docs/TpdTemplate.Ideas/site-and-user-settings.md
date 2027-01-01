@@ -1,6 +1,6 @@
 # Idea: Settings of the site and of each user
 
-- **Status:** split into features; feature 1 (`feature-site-settings`) and feature 2 (`feature-user-settings`) are done, 2027-01-01
+- **Status:** split into features; feature 1 (`feature-site-settings`) and feature 2 (`feature-user-settings`) are done, 2027-01-01; feature 3 is next; feature 4 waits for answers
 - **Date:** 2026-12-31
 
 ## Idea
@@ -32,6 +32,19 @@ Everything outside *Decided* is a suggestion or a finding of the agent.
 7. **The two switches at the top** change the site at once, and for a signed-in user they also save to the account.
 8. **The time zone** of a user counts only for the time an order was placed.
 
+2027-01-01, feature 3. The request: "An administrator can save the time zone of the shop in Site settings. Visit us shows the opening hours with the time zone that was set. When a new day starts,
+or something takes effect, goes by the time zone that was set." The answer to the proposals below: "Agreed, correct it".
+
+9. **One feature, not three steps:** a time zone that can be set but does not move the day of a price would mislead.
+10. **It starts as** `Asia/Ho_Chi_Minh`, the time zone of the sample shop today.
+11. **"Visit us" names it** the way "My settings" does: "Asia / Ho Chi Minh (GMT+7)". "Vietnam time" is a fixed text and would be wrong after a change.
+12. **When the settings cannot be loaded,** "Visit us" still shows the opening hours, but neither the time zone nor whether the shop is open now.
+13. **The year in the number of an order** is that of the day at the shop, too.
+14. **A change to a time zone further west** can move "today" back by a day. A product that was added today then has no price, and cannot be ordered, until that day comes again. The page warns about
+    it next to the setting; nothing more is built for it. Orders keep their prices.
+
+What a day is and what a moment is: *The day of the shop* in [coffee-shop-site.md](coffee-shop-site.md).
+
 ## What exists today
 
 | | There is | What is in the way |
@@ -44,7 +57,7 @@ Everything outside *Decided* is a suggestion or a finding of the agent.
 ## Open questions
 
 1. Feature 2: answered, see 5 and 6 under *Decided*.
-2. Feature 3: the day of an order that was placed before the time zone changed. And does the export count days of the shop, too (`QUERY:BR7`)?
+2. Feature 3: answered, see 9 to 14 under *Decided*. An order keeps the prices and the number it was placed with, and the export counts days of the shop.
 3. Feature 4: is an amount in another currency only shown for information, or can somebody order in it? Where does a rate for VND come from?
 
 ## Features
@@ -53,8 +66,8 @@ Everything outside *Decided* is a suggestion or a finding of the agent.
 |---|---|---|---|---|---|
 | 1 | Site settings | An administrator sets which language and which of light and dark somebody gets who has not chosen | read the site settings, change the site settings: **new specs**; language of the site, menu of the site: changed | | `feature-site-settings` |
 | 2 | User settings | A signed-in user has their own language, light or dark, and time zone on every device | read and change one's own settings: **new specs**; `LANG:BR6`, `DEFAULTS:BR1` to `BR3` and `BR7`, `NAV:BR5`, `SETTINGS:BR6` | 1 | `feature-user-settings` |
-| 3 | Time zone of the shop | The day of the shop starts at midnight at the shop | the site settings: changed; `PRICE:BR2`, `PLACE:BR4`, `QUERY:BR7`, `VISIT:BR10`, and *Always true* 9 | 1 | |
+| 3 | Time zone of the shop | The day of the shop starts at midnight at the shop | read and change the site settings: changed; `PRICE:BR2`, `ADD:BR3`, `MAINT:BR6`, `PLACE:BR4`, `QUERY:BR7`, `VISIT:BR10`, and *Always true* 9 | 1 | |
 | 4 | Currency, later | Somebody sees prices, or orders, in another currency | `SHOP:BR7`, `PLACE:BR5` | a source of rates that knows VND | |
 
 - Feature 1 goes first: it brings the page and the storage that 2 and 3 build on.
-- Four features and not one: the currency and the time zone wait for answers that the language and dark mode do not need, and they change rules about money.
+- Four features and not one: the currency and the time zone change rules about money, which the language and dark mode do not, and the currency still waits for answers.

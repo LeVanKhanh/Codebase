@@ -258,19 +258,30 @@ Parts marked *sidebar* are already in the table of [coffee-sidebar.md](coffee-si
 
 ## The day of the shop
 
-Decided: times are saved in UTC and shown in local time by the client. That is enough for almost everything:
+Decided on 2027-01-01, with the requester's "Agreed, correct it":
 
-| Case | Client alone? |
+- **A moment**, such as when an order was placed, is kept and sent in UTC. The client shows it in the time zone of whoever looks at it (`FOLLOW:BR6`).
+- **A day**, such as the one on which a new price starts, is a day of the shop. It starts at 0:00 in the time zone that an administrator set for the shop. The server decides which day it is.
+- **A date that is only a date**, such as a birthday, is never converted.
+
+| Case | Goes by |
 |---|---|
-| showing when an order was placed | yes, `formatDateTime` does it already |
-| quote and music of the day (F1, F4) | yes |
-| takings of a day (D3) | yes, if the client asks for "from this moment to that moment" |
-| worked days (E3) | yes: a date that the owner picks, without a time |
-| **when a new price starts** (`PRICE:BR2`, `PLACE:BR4`) | **no: the API decides it.** In Vietnam the new price starts at 7:00, so a shop that opens at 6:00 sells for an hour at yesterday's price |
-| export between two dates (`QUERY:BR7`) | no: the API takes dates and reads them as UTC days |
+| showing when an order was placed | the viewer's time zone. Built: `formatDateTime` |
+| quote and music of the day (F1, F4) | the client |
+| worked days (E3) | a date that the owner picks |
+| opening hours, and whether the shop is open now (`VISIT:BR10`) | the shop. Its time zone is in `shop.ts` today and moves to the site settings |
+| when a new price starts (`PRICE:BR2`, `PLACE:BR4`) | the shop. Today it is the UTC day, so in Vietnam a new price starts at 7:00 |
+| export between two dates (`QUERY:BR7`) | the shop. Today these are UTC days |
+| takings of a day (D3), limit per day (B9) | the shop |
 
-Suggestion for the last two: keep saving UTC, and give the API one setting, the time zone of the shop, for the question "which day is it?". The API decides today's date in one place
-(`IDateTimeProvider.Today`), so the change for prices is small. It touches the last line of *Always true* and belongs to D1 at the latest.
+The time zone of the shop, and the rows that say "today", are feature 3 in [site-and-user-settings.md](site-and-user-settings.md). Until it is done the rules stand as they are, *Always true* 9 in
+[product.md](../TpdTemplate.Specs/product.md) included.
+
+Turned down:
+
+- **A header with the time zone and one filter on the server that converts every request.** No request carries a time of day today. A filter cannot tell a start, a whole day and a birthday
+  apart, and a missing header or a second conversion moves a time without any error.
+- **Sending moments instead of days**, for prices and periods. The day would follow whoever types it, two people could see different takings for "today", and B9 would still need the day of the shop.
 
 ## Order
 
