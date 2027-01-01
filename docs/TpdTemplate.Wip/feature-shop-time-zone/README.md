@@ -2,7 +2,7 @@
 
 - **Outcome for the user:** the day of the shop starts at midnight at the shop
 - **From idea:** `site-and-user-settings.md`, feature 3 · **Depends on:** `feature-site-settings` and `feature-user-settings`, both done
-- **Branch:** `feature/shop-time-zone` · **Specs approved:** not yet
+- **Branch:** `feature/shop-time-zone` · **Specs approved:** `8a37170`, 2027-01-01: "Agreed, run it"
 - **Started:** 2027-01-01 · **State:** in progress
 
 ## Request
@@ -22,7 +22,7 @@ To start, on 2027-01-01:
 
 ## Acceptance criteria
 
-Proposed on 2027-01-01, to be agreed together with the specs.
+Agreed by the requester on 2027-01-01, together with the specs.
 
 - [ ] An administrator sets the time zone of the shop on "Site settings", from the same list as in "My settings". It starts as Asia / Ho Chi Minh, and every change is in the change history.
 - [ ] A new price starts at 0:00 at the shop. In Vietnam that is no longer 7:00 in the morning.
@@ -39,7 +39,7 @@ of the time zone.
 
 | Part | Owner | State | Evidence |
 |---|---|---|---|
-| [Specs](specs/plan.md) | `manage-specs-agent` | in progress | drafted, 2027-01-01; waits for the approval |
+| [Specs](specs/plan.md) | `manage-specs-agent` | done | approved, 2027-01-01, `8a37170` |
 | [Development](development/plan.md) | `development-agent` | not started | |
 | [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | in progress | cases planned, 2027-01-01 |
 | Review | `code-review-agent` | not started | |
@@ -48,7 +48,7 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 
 ## You must do
 
-- [ ] Approve the text of the specs, with the proposals in [specs/challenge.md](specs/challenge.md#proposals-to-approve-with-the-text).
+- [x] Approve the text of the specs, with the proposals in [specs/challenge.md](specs/challenge.md#proposals-to-approve-with-the-text).
 - [ ] Try it out, and read the Vietnamese texts of the page.
 - [ ] After the merge: update the database, whose site settings get a new column.
 
@@ -57,3 +57,5 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 | Date | Decision | By |
 |---|---|---|
 | 2027-01-01 | Points 9 to 14 of the idea: one feature; it starts as `Asia/Ho_Chi_Minh`; "Visit us" names it as "My settings" does; hours without a time zone when it cannot be loaded; the year of an order number too; a warning and nothing more for a change further west | requester: "Agreed, correct it" |
+| 2027-01-01 | The specs are approved, with the proposals P1 to P4 and the acceptance criteria | requester: "Agreed, run it" |
+| 2027-01-01 | The go covers: committing on `feature/shop-time-zone`; starting `development-agent`, `unit-test-agent` and `code-review-agent`; fixing what the review lists under "Fix before merge"; correcting what `historical-data-design.md` and `import-export-design.md` say about UTC. It does not cover a merge or a push | requester: "Agreed, run it" |
