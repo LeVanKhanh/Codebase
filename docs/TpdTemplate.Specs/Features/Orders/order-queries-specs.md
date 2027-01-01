@@ -199,6 +199,7 @@ Then it succeeds
 ## Edge Cases
 
 ### Boundary Conditions
+- The API sends `PlacedDate` in UTC. The site shows it in the time zone of the user (`FOLLOW:BR6`); the export keeps UTC (BR7).
 - An export from a date to the same date covers one full UTC day.
 - An omitted `from` reads as 0001-01-01, which VR3 refuses; an omitted `to` is then before `from`, which VR2 refuses.
 - A page number far beyond the end does not overflow: the page is empty and the totals stay correct.

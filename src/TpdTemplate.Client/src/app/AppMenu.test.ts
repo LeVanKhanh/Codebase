@@ -56,10 +56,10 @@ describe('the items', () => {
   })
 
   it.each([
-    ['her address', { name: 'Alice Martin', email: 'alice@example.com' }, false, /^alice@example\.com\s*Sign out$/],
-    ['also her name when the sidebar is narrow', { name: 'Alice Martin', email: 'alice@example.com' }, true, /^Alice Martin\s*alice@example\.com\s*Sign out$/],
-    ['no address when the sign-in has none', { name: 'Alice Martin' }, false, /^Sign out$/],
-    ['no second address when it is there as the name', { name: null, email: 'alice@example.com' }, false, /^Sign out$/],
+    ['her address', { name: 'Alice Martin', email: 'alice@example.com' }, false, /^alice@example\.com\s*My settings\s*Sign out$/],
+    ['also her name when the sidebar is narrow', { name: 'Alice Martin', email: 'alice@example.com' }, true, /^Alice Martin\s*alice@example\.com\s*My settings\s*Sign out$/],
+    ['no address when the sign-in has none', { name: 'Alice Martin' }, false, /^My settings\s*Sign out$/],
+    ['no second address when it is there as the name', { name: null, email: 'alice@example.com' }, false, /^My settings\s*Sign out$/],
   ])('NAV_ANY_MNU_HP_003: the menu on her name has %s', async (_, claims, isNarrow, content) => {
     localStorage.setItem(SIDEBAR_KEY, String(isNarrow))
     const { app } = await open('/', { token: createToken(claims) })
@@ -67,6 +67,16 @@ describe('the items', () => {
     const accountMenu = () => new DOMWrapper(document.body).find('[role="menu"]')
     await vi.waitFor(() => expect(accountMenu().exists()).toBe(true))
     expect(accountMenu().text()).toMatch(content)
+  })
+
+  it('NAV_ANY_MNU_HP_003: "My settings" in the menu on her name opens them, and no item stands out', async () => {
+    const { app, title } = await open('/', { token: createToken({ name: 'Alice Martin' }) })
+    await menuOf(app).user('Alice Martin')!.trigger('click')
+    const mySettings = () => new DOMWrapper(document.body).findAll('[role="menuitem"]').find((entry) => entry.text() === 'My settings')
+    await vi.waitFor(() => expect(mySettings()).toBeDefined())
+    await mySettings()!.trigger('click')
+    await vi.waitFor(() => expect(title()).toBe('My settings'), { timeout: 5000 })
+    expect(menuOf(app).current()).toEqual([])
   })
 
   it.each([

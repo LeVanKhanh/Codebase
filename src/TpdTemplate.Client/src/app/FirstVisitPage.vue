@@ -4,8 +4,9 @@ import { computed, ref, useTemplateRef } from 'vue'
 import { formatTime } from '@/shared/format'
 import { shopText, t } from '@/shared/language/language'
 import { shop } from '@/shared/shop/shop'
+import { distanceFromGreenwich } from '@/shared/timeZone'
 import FishPond from './FishPond.vue'
-import { distanceFromGreenwich, isOpen } from './openingHours'
+import { isOpen } from './openingHours'
 
 // Often enough to notice the minute in which the shop opens or closes.
 const now = useNow({ interval: 10_000 })

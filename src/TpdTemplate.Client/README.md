@@ -58,6 +58,6 @@ The layout, the rules, what to copy and how to test are in the [front-end quick 
 ## Before the first release
 
 - **Sign-in:** the form exists in development only. Build with `VITE_GOOGLE_CLIENT_ID` for Google, or connect another identity provider in
-  `SignInPage.vue` and pass its token to `session.signIn(token)`.
+  `SignInPage.vue` and pass its token to `completeSignIn(token)` there, which also takes on the settings of the user.
 - **Hosting:** serve `dist/` with a fallback to `index.html`. On the same origin as the API nothing else is needed. On another origin, build with
   `VITE_API_BASE_URL=https://api.example.com` and add the client's origin to `Cors:AllowedOrigins` of the API.

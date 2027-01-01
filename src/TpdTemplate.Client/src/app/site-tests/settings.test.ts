@@ -1,7 +1,7 @@
 import { fr } from '@nuxt/ui/locale'
 import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import { open, type Answer } from '@/app/testing'
+import { heldBack, homeTitle, open, signOut, type Answer } from '@/app/testing'
 import { createToken } from '@/features/auth/testing'
 import { languages } from '@/shared/language/texts'
 import { shop } from '@/shared/shop/shop'
@@ -240,8 +240,66 @@ describe('the page', () => {
     expect(page.title()).toBe('Site settings')
     expect(page.main().find('form').exists()).toBe(false)
     expect(page.main().findAll('button').some((button) => button.text() === 'Try again')).toBe(canRetry)
-    // The placeholder is busy, for a screen reader.
+    // The placeholder is there to be seen only. Its parts are marked as busy, which is how a test finds them.
     expect(page.main().find('[aria-busy="true"]').exists()).toBe(!canRetry)
+  })
+})
+
+describe('the page was left before the answer', () => {
+  async function saveAndHold() {
+    const { answer, arrive } = heldBack()
+    const shared = settingsApi(undefined, answer)
+    const page = await openSettings(shared)
+    await page.isLoaded()
+    await page.choose(APPEARANCE, 'Dark')
+    void page.submit()
+    await vi.waitFor(() => expect(shared.sent).toHaveLength(1))
+    return { page, arrive }
+  }
+  const message = 'The site settings could not be saved'
+
+  it('SSC_ADM_SET_BR_010: a failure is reported on the page that is open, until the message is closed', async () => {
+    const { page, arrive } = await saveAndHold()
+    await page.router.push('/')
+    await vi.waitFor(() => expect(page.title()).toBe(homeTitle), { timeout: 5000 })
+    vi.useFakeTimers()
+    try {
+      arrive(new TypeError('Failed to fetch'))
+      await vi.advanceTimersByTimeAsync(60_000)
+    } finally {
+      vi.useRealTimers()
+    }
+    expect(document.body.textContent).toContain(message)
+    document.querySelector<HTMLElement>('[data-slot="close"]')!.click()
+    await vi.waitFor(() => expect(document.body.textContent).not.toContain(message))
+  })
+
+  it('SSC_ADM_SET_BR_010: there is no message after signing out', async () => {
+    const { page, arrive } = await saveAndHold()
+    await signOut(page.app, 'Test User')
+    await vi.waitFor(() => expect(page.title()).not.toBe('Site settings'), { timeout: 5000 })
+    arrive(new TypeError('Failed to fetch'))
+    await flushPromises()
+    expect(document.body.textContent).not.toContain(message)
+  })
+
+  it('SSC_ADM_SET_BR_011: back on the page, settings that were read before the change do not replace it', async () => {
+    const { page, arrive } = await saveAndHold()
+    await page.router.push('/')
+    await vi.waitFor(() => expect(page.title()).toBe(homeTitle), { timeout: 5000 })
+    const old = heldBack()
+    const reads = cannotReadAgain(page, () => old.answer('') as Promise<Response>)
+    await page.router.push('/site-settings')
+    await vi.waitFor(() => expect(reads()).toBe(1))
+
+    const readAfterwards = cannotReadAgain(page, () => Promise.resolve(Response.json({ language: 'device', appearance: 'Dark' })))
+    arrive(new Response(null, { status: 204 }))
+    await flushPromises()
+    old.arrive(Response.json({ language: 'device', appearance: 'ByDevice' }))
+    await page.isLoaded()
+    await flushPromises()
+    expect(readAfterwards()).toBeGreaterThan(0)
+    expect(page.chosen(APPEARANCE)).toEqual(['Dark'])
   })
 })
 

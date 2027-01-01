@@ -15,6 +15,7 @@ public interface IUnitOfWork
     IRepository<Customer> Customer { get; }
     IRepository<Order> Order { get; }
     IRepository<SiteSettings> SiteSettings { get; }
+    IRepository<UserSettings> UserSettings { get; }
 
     /// <summary>Dispatches pending domain events, then writes everything atomically.</summary>
     Task SaveChangesAsync(CancellationToken cancellationToken);

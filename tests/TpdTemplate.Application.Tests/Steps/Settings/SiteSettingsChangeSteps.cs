@@ -18,6 +18,9 @@ public sealed class SiteSettingsChangeSteps(ScenarioContextBase context)
     [When("the site setting \"Appearance\" is changed to the unknown value {int}")]
     public Task WhenUnknownAppearance(int value) => context.TrySend(new SiteSettingsChange.Command(null, (Appearance)value));
 
+    [When("the site settings are changed without naming one")]
+    public Task WhenNothingNamed() => context.TrySend(new SiteSettingsChange.Command(null, null));
+
     [When("the site setting {string} is changed to {string} while someone else is changing the site settings")]
     public Task WhenChangedMeanwhile(string setting, string value) =>
         context.ChangeSiteSettingsWhile(() => context.Send(ChangeOf(setting, value)));

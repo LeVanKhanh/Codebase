@@ -32,7 +32,8 @@ Vocabulary bridge between what users write and what the specs say. Users ask in 
 | Article | post, blog, story, something to read | A text of the shop about one of its topics, open to everybody (`ART:BR2`). Never a product here, although users may call one so | spec (other wordings: user wording) |
 | Main language | fallback language | The language of the site when the default is "By device" and the shop offers none that the user's browser prefers (`LANG:BR5`). English in the sample; set in the source | spec (fallback language: user wording) |
 | Default of the site | site settings, default language, default theme | The language, or light or dark, for somebody who has not chosen (`DEFAULTS:BR1`). An administrator sets it (`SETTINGS:BR2`) | spec (other wordings: user wording) |
-| By device | automatic, system | A default that leaves the language to the browser, and light or dark to the device (`DEFAULTS:BR4`) | spec (automatic, system: user wording) |
+| My settings | preferences, profile, personal settings, user settings | The language, light or dark, and time zone that a signed-in user set for themselves (`MYSET:BR2`). They follow the user to every device (`FOLLOW:BR1`) | spec (other wordings: user wording) |
+| By device | automatic, system | A default, or a choice of one's own, that leaves the language to the browser, and light or dark (`DEFAULTS:BR4`) and the time zone (`FOLLOW:BR6`) to the device | spec (automatic, system: user wording) |
 | Visitor | guest, anonymous | Somebody who is not signed in | spec (guest, anonymous: user wording) |
 | SKU | reference, product code, article number | Stock keeping unit: unique product code, upper case | spec (other wordings: user wording) |
 | Stock | `StockQuantity`, availability, out of stock, units left | Units that can still be ordered; reserved when the order is placed | spec (other wordings: user wording) |

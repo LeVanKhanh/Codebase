@@ -2,11 +2,12 @@
 import { useLocalStorage, useMediaQuery } from '@vueuse/core'
 import { computed, ref, watch, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
+import { useSessionStore } from '@/features/auth/session'
+import { useLastingMessages } from '@/features/settings/lastingMessages'
 import { language, t, uiLocale } from '@/shared/language/language'
 import { shop } from '@/shared/shop/shop'
-import AppearanceSwitch from '@/shared/ui/AppearanceSwitch.vue'
-import LanguageSwitch from '@/shared/ui/LanguageSwitch.vue'
 import AppMenu from './AppMenu.vue'
+import AppSwitches from './AppSwitches.vue'
 
 const route = useRoute()
 
@@ -26,11 +27,24 @@ const isNarrow = useLocalStorage('tpdtemplate.sidebar-narrow', false)
 const isMenuOpen = ref(false)
 const isWide = useMediaQuery('(min-width: 1024px)')
 watch([isWide, hasFrame], () => (isMenuOpen.value = false))
+
+const session = useSessionStore()
+// A message is for the user it was about. An expired sign-in does not change who is here.
+const messages = useLastingMessages()
+watch(
+  () => session.token,
+  () => {
+    if (!session.hasExpired) messages.withdrawAll()
+  },
+  { flush: 'sync' },
+)
+
 const prefersLessMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
 </script>
 
 <template>
-  <UApp :locale="uiLocale" :tooltip="{ delayDuration: 100 }">
+  <!-- Without the limit of five messages: the next ones would push out one that has to stay until it is closed. -->
+  <UApp :locale="uiLocale" :tooltip="{ delayDuration: 100 }" :toaster="{ max: Infinity }">
     <RouterView v-if="!hasFrame" />
     <div v-else class="flex min-h-dvh">
       <aside
@@ -83,8 +97,7 @@ const prefersLessMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
           </USlideover>
           <RouterLink to="/" class="min-w-0 truncate font-heading text-xl font-bold text-primary">{{ shop.name }}</RouterLink>
           <div class="ml-auto flex shrink-0">
-            <LanguageSwitch />
-            <AppearanceSwitch />
+            <AppSwitches />
           </div>
         </header>
         <UMain>

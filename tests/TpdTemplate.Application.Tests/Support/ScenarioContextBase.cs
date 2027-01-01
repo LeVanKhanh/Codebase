@@ -136,6 +136,10 @@ public class ScenarioContextBase : IDisposable
     public Task ChangeSiteSettingsWhile(Func<Task> meanwhile) =>
         ChangeWhile(unitOfWork => unitOfWork.SiteSettings.Entities, settings => settings.Change(null, Appearance.Dark), meanwhile);
 
+    /// <summary>The same for the settings of the only user who has some: the first one saves dark.</summary>
+    public Task ChangeUserSettingsWhile(Func<Task> meanwhile) =>
+        ChangeWhile(unitOfWork => unitOfWork.UserSettings.Entities, settings => settings.Change(null, UserAppearance.Dark, null), meanwhile);
+
     public void Dispose()
     {
         _serviceProvider.Dispose();

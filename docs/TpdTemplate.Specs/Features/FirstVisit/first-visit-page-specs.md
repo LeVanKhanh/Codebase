@@ -40,7 +40,7 @@ The texts quoted here are the English ones (`LANG:BR2`). "Visit us" with a capit
 - **Handler:** none. Page `/first-visit` of the web client, open to everybody
 
 ## Code Files (Dev input Context)
-- **Page:** `src/TpdTemplate.Client/src/app/FirstVisitPage.vue`; whether the shop is open: `openingHours.ts` in the same folder
+- **Page:** `src/TpdTemplate.Client/src/app/FirstVisitPage.vue`; whether the shop is open: `openingHours.ts` in the same folder; the distance from Greenwich (BR10): `src/TpdTemplate.Client/src/shared/timeZone.ts`
 - **Pond:** `src/TpdTemplate.Client/src/app/FishPond.vue`; the fish and their food: `pond.ts` in the same folder
 - **Address of the page:** `src/TpdTemplate.Client/src/app/router.ts`
 - **The button that leads here:** `src/TpdTemplate.Client/src/app/HomePage.vue`

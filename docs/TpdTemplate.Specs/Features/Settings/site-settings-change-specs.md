@@ -1,16 +1,17 @@
 # Feature: Change the site settings
 
 ## Spec Links
-- **Source Feature:** `feature-site-settings`
+- **Source Feature:** `feature-user-settings`
 - **Depends on:** [`site-settings-defaults-specs.md`](site-settings-defaults-specs.md) (must stay consistent: what a setting does) · [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (the languages offered) · [`site-language-specs.md`](../Languages/site-language-specs.md) (names of languages, texts and refusals) · [`app-navigation-specs.md`](../Navigation/app-navigation-specs.md) (must stay consistent: who finds the page) · [`user-current-specs.md`](../Users/user-current-specs.md) (who is an administrator)
 - **Citation prefix:** `SETTINGS:` · **Scenario-id prefixes:** `SSC_ADM_SET`, `SSC_ANY_SET`
-- **Last synced:** 2026-12-31
+- **Last synced:** 2027-01-01
 
 ## User Stories History (PO input)
 
 | ID | Title | Summary (Purpose & Expectation) | Status | Date |
 |---|---|---|---|---|
 | `feature-site-settings` | Defaults set by an administrator | An administrator sets the default language and the default for light or dark on a page of the site, without a new build | Active | 2026-12-31 |
+| `feature-user-settings` | No failure goes unseen | An administrator who left the page learns that a change was not saved | Active | 2027-01-01 |
 
 ## Persona
 - **Administrator**: sets what somebody gets who has not chosen for themselves.
@@ -26,7 +27,7 @@ The texts quoted here are the English ones (`LANG:BR2`).
 - **BR3:** A change touches only the settings that the administrator changed; the other one stays as it is at that moment. When two administrators change the same setting one after the other, the later change counts.
 - **BR4:** Every change, the first one included, is recorded in the change history: the setting, old value, new value, who and when. A change to the value that a setting already has records nothing.
 - **BR5:** The page "Site settings" shows both settings with their present values. It says that they are for everybody who has not chosen for themselves, and that they count from the next time somebody loads the site. The languages are listed under their own names (`LANG:BR3`), after "By device". A language that the shop does not offer is shown as "By device", because that is what it does (`DEFAULTS:BR8`). When the shop offers one language, the page has no setting for the language.
-- **BR6:** Nothing changes until the administrator uses "Save", which cannot be used as long as nothing was changed on the page. The change is sent once: the button is locked until the answer arrives, and nothing is repeated by itself. Then the site confirms it, and the page shows what is saved. When it is refused or fails, the site says so, and what the administrator chose is still there.
+- **BR6:** Nothing changes until the administrator uses "Save", which cannot be used as long as nothing was changed on the page. The change is sent once: the button is locked until the answer arrives, and nothing is repeated by itself. Then the site confirms it, and the page shows what is saved. When it is refused or fails, the site says so, and what the administrator chose is still there. Whoever has left the page by then is told on the page that is open, until they close the message or somebody signs in or out; whoever has signed out gets no message.
 - **BR7:** Somebody who is signed in, but is not an administrator, and opens the address of the page reads that it is for administrators only. They see no setting. A visitor signs in first (`SIGNIN:BR2`).
 - **BR8:** While the settings load, a placeholder has their place. When loading fails, or the site cannot find out whether somebody is an administrator, the page says that it did not work and offers to try again, and nothing can be saved.
 
@@ -56,7 +57,7 @@ The texts quoted here are the English ones (`LANG:BR2`).
 None.
 
 ## Inputs (Dev input)
-A setting that is left out is not changed (BR3).
+A setting that is left out, or null, is not changed (BR3). At least one has to be there (VR4).
 - **Language:** string, optional - `device` for "By device", or the short code of a language, such as `vi`
 - **Appearance:** `Appearance`, optional - `ByDevice`, `Light` or `Dark`
 
@@ -69,6 +70,7 @@ The rules run in this order; the first stage that fails ends the request.
 ### Field Validation (422, reported by property)
 - **VR1:** `Language`, when given, is `device` or a code of two or three lower-case ASCII letters. Message: "Language must be 'device', or a language code of two or three lower-case letters."
 - **VR2:** `Appearance`, when given, is one of its three values. Message: "Appearance must be ByDevice, Light or Dark."
+- **VR4:** At least one setting is given. A setting that is null counts as left out. It belongs to no single property, so it is reported under `Settings`. Message: "Name at least one setting to change."
 
 ### Concurrency
 - **VR3:** The settings did not change between read and save. Otherwise 409 `CONCURRENCY_CONFLICT`: "The data was changed by someone else. Reload it and try again."
@@ -216,6 +218,28 @@ When the site setting "Language" is changed to "vi" while someone else is changi
 Then the one who saves last is refused with "CONCURRENCY_CONFLICT"
 ```
 
+#### SSC_ADM_SET_BR_010: The page was left before the answer
+Validates: BR6
+```gherkin
+Given Test User is signed in as an administrator, and has used "Save" on Site settings
+When they <do> before the answer arrives, and then the change fails
+Then <result>
+
+Examples:
+  | do           | result                                                                            |
+  | go to Home   | Home says that the site settings could not be saved, until they close the message |
+  | sign out     | there is no message                                                               |
+```
+
+#### SSC_ADM_SET_BR_011: Back on the page before the answer
+Validates: BR6
+```gherkin
+Given Test User is signed in as an administrator, has chosen "Dark" on Site settings, and has used "Save"
+When they go to Home and back to Site settings before the answer arrives
+And the change is saved, and the settings that were read before it arrive only then
+Then the page shows "Dark"
+```
+
 ### Permission Scenarios
 
 #### SSC_ANY_SET_PM_001: Not for everybody
@@ -260,6 +284,17 @@ Then validation fails on "Appearance" with "Appearance must be ByDevice, Light o
 And the site setting "Appearance" is "ByDevice"
 ```
 
+#### SSC_ADM_SET_FV_003: A change that names no setting
+Validates: VR4
+```gherkin
+Given Root is signed in as administrator
+When the site settings are changed without naming one
+Then validation fails on "Settings" with "Name at least one setting to change."
+And the site setting "Language" is "device"
+And the site setting "Appearance" is "ByDevice"
+And the history of the site settings is empty
+```
+
 ### Rules without a scenario
 
 | Rule | What is missing |
@@ -268,7 +303,6 @@ And the site setting "Appearance" is "ByDevice"
 | BR8, the placeholder | How it looks while the settings load: seen by a person, in the stories of the page. |
 
 ## Edge Cases
-- A change that names no setting succeeds, and changes and records nothing.
 - An unknown name for `Appearance` is refused with a framework 400 and no `errorCode`; a number outside the enum reaches VR2.
 - The API does not know which languages the site offers: that list is in the source of the web client. It takes any code that looks like one, and the site then does what `DEFAULTS:BR8` says.
 - An administrator who chose a language, or light or dark, for themselves sees no difference after a change. Their own choice comes first (`DEFAULTS:BR2`).

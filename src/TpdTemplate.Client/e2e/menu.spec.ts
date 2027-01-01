@@ -154,6 +154,8 @@ test.describe('the account', () => {
       await expect(account).toBeFocused()
 
       await account.press('Enter')
+      await expect(page.getByRole('menuitem', { name: 'My settings' })).toBeFocused()
+      await page.keyboard.press('ArrowDown')
       await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeFocused()
       await page.keyboard.press('Enter')
       await expect(sidebar.getByRole('link', { name: 'Sign in' })).toBeVisible()

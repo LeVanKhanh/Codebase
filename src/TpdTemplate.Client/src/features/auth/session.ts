@@ -1,6 +1,6 @@
 import { useSessionStorage } from '@vueuse/core'
 import { defineStore } from 'pinia'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { z } from 'zod'
 import { t } from '@/shared/language/language'
 
@@ -26,6 +26,8 @@ export const useSessionStore = defineStore('session', () => {
   const claims = computed(() => readClaims(token.value))
   const displayName = computed(() => claims.value?.name ?? claims.value?.email ?? t('menu.userWithoutName'))
   const email = computed(() => claims.value?.email)
+  /** Nobody is signed in, and not because the user wanted it. */
+  const hasExpired = ref(false)
 
   // A function, not a computed: the clock is not reactive, and a cached answer would outlive the token.
   function getAccessToken(): string | undefined {
@@ -33,13 +35,23 @@ export const useSessionStore = defineStore('session', () => {
     return isValid ? token.value : undefined
   }
 
+  // Always before the token, which others watch.
   function signIn(accessToken: string): void {
+    hasExpired.value = false
     token.value = accessToken
   }
 
+  /** The user wants it. */
   function signOut(): void {
+    hasExpired.value = false
     token.value = ''
   }
 
-  return { token, displayName, email, getAccessToken, signIn, signOut }
+  /** The time of the sign-in is over, or the API refuses it. */
+  function expire(): void {
+    hasExpired.value = true
+    token.value = ''
+  }
+
+  return { token, displayName, email, hasExpired, getAccessToken, signIn, signOut, expire }
 })

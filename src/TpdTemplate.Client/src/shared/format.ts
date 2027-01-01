@@ -1,4 +1,5 @@
 import { language } from './language/language'
+import { chosenTimeZone } from './timeZone'
 
 export function formatMoney(amount: number, currency: string): string {
   return new Intl.NumberFormat(language.value, { style: 'currency', currency }).format(amount)
@@ -24,10 +25,13 @@ export function formatDate(day: string): string {
   return new Intl.DateTimeFormat(language.value, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`))
 }
 
-/** The API stores UTC. A value without an offset would be read as local time, so say it is UTC. */
+/**
+ * When something happened, in the time zone of the user.
+ * The API stores UTC. A value without an offset would be read as local time, so say it is UTC.
+ */
 export function formatDateTime(value: string): string {
   const hasOffset = /(Z|[+-]\d{2}:\d{2})$/.test(value)
-  return new Intl.DateTimeFormat(language.value, { dateStyle: 'medium', timeStyle: 'short' }).format(
+  return new Intl.DateTimeFormat(language.value, { dateStyle: 'medium', timeStyle: 'short', timeZone: chosenTimeZone() }).format(
     new Date(hasOffset ? value : `${value}Z`),
   )
 }

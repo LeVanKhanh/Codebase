@@ -1,10 +1,10 @@
 # Feature: Find the way around the site
 
 ## Spec Links
-- **Source Feature:** `feature-site-settings`
-- **Depends on:** [`sign-in-specs.md`](../Auth/sign-in-specs.md) (which pages need a sign-in, and where it leads) · [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (name, words and colours) · [`user-current-specs.md`](../Users/user-current-specs.md) (who is an administrator) · [`site-language-specs.md`](../Languages/site-language-specs.md) (changing the language) · [`home-page-specs.md`](../Home/home-page-specs.md) (what Home shows) · [`article-read-specs.md`](../Articles/article-read-specs.md) (whether there is anything to read) · [`site-settings-change-specs.md`](../Settings/site-settings-change-specs.md) (must stay consistent: the page for administrators)
+- **Source Feature:** `feature-user-settings`
+- **Depends on:** [`sign-in-specs.md`](../Auth/sign-in-specs.md) (which pages need a sign-in, and where it leads) · [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (name, words and colours) · [`user-current-specs.md`](../Users/user-current-specs.md) (who is an administrator) · [`site-language-specs.md`](../Languages/site-language-specs.md) (changing the language) · [`home-page-specs.md`](../Home/home-page-specs.md) (what Home shows) · [`article-read-specs.md`](../Articles/article-read-specs.md) (whether there is anything to read) · [`site-settings-change-specs.md`](../Settings/site-settings-change-specs.md) (must stay consistent: the page for administrators) · [`my-settings-change-specs.md`](../Settings/my-settings-change-specs.md) (must stay consistent: the page of one's own settings, and what the two switches save)
 - **Citation prefix:** `NAV:` · **Scenario-id prefix:** `NAV_ANY_MNU`
-- **Last synced:** 2026-12-31
+- **Last synced:** 2027-01-01
 
 ## User Stories History (PO input)
 
@@ -17,6 +17,7 @@
 | `feature-first-visit` | Pages start at their top | Whoever goes to another page sees its beginning, also after a long page such as First visit, and finds their place again on the way back | Active | 2026-12-31 |
 | `feature-articles` | A way to the articles | Everybody finds what there is to read from every page | Active | 2026-12-31 |
 | `feature-site-settings` | A group for administrators | An administrator finds the site settings in the menu, and nobody else sees them there | Active | 2026-12-31 |
+| `feature-user-settings` | A way to one's own settings | A signed-in user finds their settings in the menu on their name | Active | 2027-01-01 |
 
 ## Persona
 - **Visitor**, not signed in: looks around, and signs in from the menu.
@@ -33,7 +34,7 @@ The texts quoted here are the English ones (`LANG:BR2`).
 - **BR2:** Every page except the sign-in page has the menu, for visitors and for signed-in users.
 - **BR3:** The menu has the group "Shop" for everybody: Home, "Menu", "My bag" and, when the shop has an article (`ART:BR14`), Articles. A signed-in user also has the group "My account": My orders. An administrator also has, below it, the group "Admin": Site settings. As long as the site does not know whether somebody is an administrator, this group is not there.
 - **BR4:** For a visitor, the top of the menu has "Welcome!" and a button "Sign in".
-- **BR5:** For a signed-in user, the top of the menu has their initials and their name. An administrator also sees "Administrator" there; as long as the site does not know whether somebody is one, it does not say so. A menu on the name has their e-mail address, when the sign-in gives one and it is not already there in place of the name, and "Sign out".
+- **BR5:** For a signed-in user, the top of the menu has their initials and their name. An administrator also sees "Administrator" there; as long as the site does not know whether somebody is one, it does not say so. A menu on the name has their e-mail address, when the sign-in gives one and it is not already there in place of the name, "My settings", which opens the page of that name (`MYSET:BR3`), and "Sign out".
 - **BR6:** The top of the page, not the menu, has the name of the shop, the switch for the language when the shop offers more than one, and the switch between light and dark, for everybody.
 - **BR7:** An item has the name of the page it opens. The item of the current page stands out; on the page of one order that is My orders, and on the page of one article it is Articles.
 - **BR8:** On a wide screen the menu is a sidebar on the left that is always there. A button at the top of the page, next to the name of the shop, switches it between full and narrow; narrow, it shows icons only. "Wide" is 1024 pixels or more.
@@ -53,7 +54,7 @@ The texts quoted here are the English ones (`LANG:BR2`).
 - **Handler:** none. The menu is part of the web client, and Home is its page `/`. The other pages keep their addresses.
 
 ## Code Files (Dev input Context)
-- **Menu and top of the page:** `src/TpdTemplate.Client/src/app/App.vue` · `src/TpdTemplate.Client/src/app/AppMenu.vue` · `src/TpdTemplate.Client/src/app/AppMenuUser.vue`
+- **Menu and top of the page:** `src/TpdTemplate.Client/src/app/App.vue` · `src/TpdTemplate.Client/src/app/AppSwitches.vue` · `src/TpdTemplate.Client/src/app/AppMenu.vue` · `src/TpdTemplate.Client/src/app/AppMenuUser.vue`
 - **Home:** `src/TpdTemplate.Client/src/app/HomePage.vue`
 - **Pages and who may open them:** `src/TpdTemplate.Client/src/app/router.ts`
 - **Name and sign-out:** `src/TpdTemplate.Client/src/features/auth/session.ts` · `src/TpdTemplate.Client/src/app/userChange.ts`
@@ -111,7 +112,10 @@ Then the top of the menu has "AM" and "Alice Martin"
 And it has neither "Welcome!", "Sign in" nor "Administrator"
 And the menu has the items Home, "Menu", "My bag", Articles and My orders, and no others
 When she opens the menu on her name
-Then it has her e-mail address and "Sign out"
+Then it has her e-mail address, "My settings" and "Sign out", in this order
+When she chooses "My settings"
+Then she sees her settings
+And no item of the menu stands out
 ```
 
 #### NAV_ANY_MNU_HP_004: The current page stands out
@@ -408,6 +412,7 @@ None.
 
 ## Edge Cases
 - Hiding the group "Admin" is only a help. The page itself (`SETTINGS:BR7`) and the API (`SETTINGS:BR1`) keep everybody else out.
+- "My settings" is only in the menu on the name, so on that page no item of the menu stands out.
 - "Menu" and "My bag" are shown to visitors. "Menu" is open to them (`MENU:BR1`); the page of the bag still needs a sign-in.
 - A long name is cut off in the menu. It never makes the menu wider.
 - Signing out also empties the bag (`MENU:BR11`).

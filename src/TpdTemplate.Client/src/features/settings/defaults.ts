@@ -1,4 +1,5 @@
-import { getSiteSettings, LANGUAGE_BY_DEVICE, siteSettingsSchema, type SiteSettings } from './api'
+import { LANGUAGE_BY_DEVICE } from '@/shared/language/language'
+import { getSiteSettings, siteSettingsSchema, type SiteSettings } from './api'
 
 // Of the site, not of the user. Apart from what somebody chose: a default never counts as a choice.
 const STORAGE_KEY = 'tpdtemplate.site-defaults'

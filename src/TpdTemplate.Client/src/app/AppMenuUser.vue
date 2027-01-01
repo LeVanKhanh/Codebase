@@ -28,7 +28,10 @@ const initials = computed(() => {
 /** Somebody without a name already has their address in its place. */
 const otherEmail = computed(() => (session.email === session.displayName ? undefined : session.email))
 
-const items = computed<DropdownMenuItem[]>(() => [{ label: t('menu.signOut'), icon: 'i-lucide-log-out', onSelect: signOut }])
+const items = computed<DropdownMenuItem[]>(() => [
+  { label: t('page.mySettings'), icon: 'i-lucide-user-cog', to: { name: 'my-settings' }, onSelect: () => emit('choose') },
+  { label: t('menu.signOut'), icon: 'i-lucide-log-out', onSelect: signOut },
+])
 
 function signOut(): void {
   session.signOut()

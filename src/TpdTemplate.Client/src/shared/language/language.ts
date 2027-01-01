@@ -5,6 +5,11 @@ import { en, languages, type RefusalCode, type TextKey } from './texts'
 // Of the browser, not of the user: it says nothing about them, and signing out keeps it.
 const STORAGE_KEY = 'tpdtemplate.language'
 
+/** A choice too: whatever the default of the site is, the browser decides. */
+export const LANGUAGE_BY_DEVICE = 'device'
+
+const choice = ref(remembered())
+let byDefault: string | undefined
 const current = ref(firstLanguage())
 
 /** The ISO 639 code of the language on screen. */
@@ -21,34 +26,50 @@ export function offeredLanguages(): string[] {
 
 export const languageName = (code: string): string => languages[code]!.name
 
-/** Remembers the choice in this browser. Nothing is remembered before somebody chooses. */
-export function chooseLanguage(code: string): void {
-  current.value = code
+/** A language, or "by device". Without one the default of the site counts again. Nothing is remembered before somebody chooses. */
+export function chooseLanguage(value?: string): void {
+  choice.value = value
+  current.value = firstLanguage()
+  rememberLanguage(value)
+}
+
+/** For the next visit only: the screen stays as it is. */
+export function rememberLanguage(value?: string): void {
   try {
-    localStorage.setItem(STORAGE_KEY, code)
+    if (value === undefined) localStorage.removeItem(STORAGE_KEY)
+    else localStorage.setItem(STORAGE_KEY, value)
   } catch {
     // A browser that stores nothing keeps the choice until the page is loaded again.
   }
 }
 
-/** A choice of a language that is no longer offered counts as none. With one language there is nothing to choose, so nothing is open. */
-export function hasChosenLanguage(): boolean {
-  const offered = offeredLanguages()
-  return offered.length === 1 || offered.includes(remembered() ?? '')
+/** What was chosen in this browser. A language that is no longer offered counts as no choice. */
+export function chosenLanguage(): string | undefined {
+  const isChoice = choice.value === LANGUAGE_BY_DEVICE || offeredLanguages().includes(choice.value ?? '')
+  return isChoice ? choice.value : undefined
 }
 
-/**
- * A visit starts: the remembered language, else the default of the site, else the first one of the browser, else the main one.
- * What the shop does not offer is passed over.
- */
-export function startLanguage(defaultOfSite?: string): void {
-  current.value = firstLanguage(defaultOfSite)
+/** With one language there is nothing to choose, so nothing is open. */
+export const hasChosenLanguage = (): boolean => offeredLanguages().length === 1 || chosenLanguage() !== undefined
+
+/** A visit starts, with what the browser remembers. */
+export function startLanguage(): void {
+  choice.value = remembered()
+  current.value = firstLanguage()
 }
 
-function firstLanguage(defaultOfSite?: string): string {
+/** What counts as long as nobody has chosen: a language, or "by device". */
+export function setDefaultLanguage(value: string): void {
+  byDefault = value
+  current.value = firstLanguage()
+}
+
+/** The chosen language, else the default of the site, else the first one of the browser, else the main one. What the shop does not offer is passed over. */
+function firstLanguage(): string {
   const offered = offeredLanguages()
+  const first = choice.value === LANGUAGE_BY_DEVICE ? [] : [choice.value, byDefault]
   // "en-GB" counts as "en".
-  const wanted = [remembered(), defaultOfSite, ...navigator.languages].map((tag) => tag?.split('-')[0]!.toLowerCase())
+  const wanted = [...first, ...navigator.languages].map((tag) => tag?.split('-')[0]!.toLowerCase())
   return wanted.find((code) => code !== undefined && offered.includes(code)) ?? offered[0]!
 }
 

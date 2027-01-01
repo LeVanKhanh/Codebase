@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { defineAsyncComponent } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { defineAsyncComponent, onUnmounted, ref } from 'vue'
+import { isNavigationFailure, NavigationFailureType, useRoute, useRouter, type RouteLocationNormalized } from 'vue-router'
+import { followAccount } from '@/features/settings/mySettings'
 import { shopText, t } from '@/shared/language/language'
 import { shop } from '@/shared/shop/shop'
 import AppearanceSwitch from '@/shared/ui/AppearanceSwitch.vue'
@@ -19,10 +20,58 @@ const route = useRoute()
 const router = useRouter()
 const session = useSessionStore()
 
-function completeSignIn(token: string) {
+// Set before the first await, so that a second answer finds it.
+const isCompleting = ref(false)
+
+async function completeSignIn(token: string): Promise<void> {
+  if (isCompleting.value) return
+  isCompleting.value = true
+  const page = wantedPage(route)
   session.signIn(token)
-  return router.push(wantedPage(route))
+  // So that the page they wanted appears in their language and brightness. It takes 1 second at most.
+  await followAccount()
+  nextPage = page
+  await goOn()
 }
+
+/** The page they wanted, once the settings are there. */
+let nextPage: string | undefined
+/** Any page that is loading. Whoever opens one while they wait stays there, if it does load. */
+let loadingPage: RouteLocationNormalized | undefined
+
+async function goOn(): Promise<void> {
+  if (nextPage === undefined || loadingPage) return
+  const page = nextPage
+  nextPage = undefined
+  try {
+    // The API may have refused the sign-in in the meantime: then they can sign in again.
+    if (session.token) await router.push(page)
+  } finally {
+    isCompleting.value = false
+  }
+}
+
+const signInPath = route.path
+onUnmounted(
+  router.beforeEach((to) => {
+    loadingPage = to
+  }),
+)
+onUnmounted(
+  router.onError((_error, to) => {
+    if (to !== loadingPage) return
+    loadingPage = undefined
+    void goOn()
+  }),
+)
+// Still, or again, on the sign-in page. Cancelled means that a newer navigation has taken over.
+onUnmounted(
+  router.afterEach((_to, _from, failure) => {
+    if (router.currentRoute.value.path !== signInPath || isNavigationFailure(failure, NavigationFailureType.cancelled)) return
+    loadingPage = undefined
+    void goOn()
+  }),
+)
 </script>
 
 <template>
@@ -48,10 +97,13 @@ function completeSignIn(token: string) {
             <p class="text-balance text-toned">{{ shopText(shop.welcomeText) }}</p>
           </div>
 
-          <GoogleSignInButton v-if="googleClientId" :client-id="googleClientId" @signed-in="completeSignIn" />
-          <USeparator v-if="googleClientId && DevelopmentSignInForm" label="or" />
-          <DevelopmentSignInForm v-if="DevelopmentSignInForm" @signed-in="completeSignIn" />
-          <p v-else-if="!googleClientId" class="text-center text-toned">{{ t('signIn.noProvider') }}</p>
+          <!-- Pale only when it takes a while. Undefined, because a browser that does not know it would keep inert="false", which looks the same. -->
+          <div :inert="isCompleting || undefined" class="space-y-6 transition-opacity delay-200 inert:opacity-60">
+            <GoogleSignInButton v-if="googleClientId" :client-id="googleClientId" @signed-in="completeSignIn" />
+            <USeparator v-if="googleClientId && DevelopmentSignInForm" label="or" />
+            <DevelopmentSignInForm v-if="DevelopmentSignInForm" @signed-in="completeSignIn" />
+            <p v-else-if="!googleClientId" class="text-center text-toned">{{ t('signIn.noProvider') }}</p>
+          </div>
         </div>
       </div>
     </div>

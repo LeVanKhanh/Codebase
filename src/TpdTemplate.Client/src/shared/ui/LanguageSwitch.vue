@@ -3,6 +3,9 @@ import type { DropdownMenuItem } from '@nuxt/ui'
 import { computed } from 'vue'
 import { chooseLanguage, language, languageName, offeredLanguages, t } from '@/shared/language/language'
 
+/** Somebody chose a language. It is on the screen already, and this browser remembers it. */
+const emit = defineEmits<{ choose: [code: string] }>()
+
 /** Nothing at all when the shop offers one language. */
 const offered = offeredLanguages()
 const items = computed<DropdownMenuItem[]>(() =>
@@ -10,7 +13,10 @@ const items = computed<DropdownMenuItem[]>(() =>
     type: 'checkbox',
     label: languageName(code),
     checked: code === language.value,
-    onSelect: () => chooseLanguage(code),
+    onSelect: () => {
+      chooseLanguage(code)
+      emit('choose', code)
+    },
   })),
 )
 </script>

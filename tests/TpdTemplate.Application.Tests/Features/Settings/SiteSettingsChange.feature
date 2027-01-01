@@ -74,3 +74,13 @@ Feature: SiteSettingsChange
     When the site setting "Appearance" is changed to the unknown value 4
     Then validation fails on "Appearance" with "Appearance must be ByDevice, Light or Dark."
     And the site setting "Appearance" is "ByDevice"
+
+  # Validates: VR4
+  @SSC_ADM_SET_FV_003
+  Scenario: A change that names no setting
+    Given Root is signed in as administrator
+    When the site settings are changed without naming one
+    Then validation fails on "Settings" with "Name at least one setting to change."
+    And the site setting "Language" is "device"
+    And the site setting "Appearance" is "ByDevice"
+    And the history of the site settings is empty
