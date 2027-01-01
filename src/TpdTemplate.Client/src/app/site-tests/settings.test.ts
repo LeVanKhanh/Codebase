@@ -52,16 +52,18 @@ async function openSettings({ sent, api }: Pick<ReturnType<typeof settingsApi>, 
   }
 }
 
-/** From now on reading the settings is refused. Returns how often that happened. */
-function cannotReadAgain({ fetch }: Pick<Awaited<ReturnType<typeof openSettings>>, 'fetch'>) {
+const refusal = () => Promise.resolve(new Response(null, { status: 404 }))
+
+/** From now on reading the settings is refused, or gets another answer. Returns how often that happened. */
+function cannotReadAgain({ fetch }: Pick<Awaited<ReturnType<typeof openSettings>>, 'fetch'>, instead: () => Promise<Response> = refusal) {
   const answer = fetch.getMockImplementation()!
-  let refused = 0
+  let reads = 0
   fetch.mockImplementation((request, init) => {
     if ((init?.method ?? 'GET') !== 'GET' || !request.includes('/site-settings')) return answer(request, init)
-    refused++
-    return Promise.resolve(new Response(null, { status: 404 }))
+    reads++
+    return instead()
   })
-  return () => refused
+  return () => reads
 }
 
 const isLocked = (button: { attributes: (name: string) => string | undefined } | undefined) => button!.attributes('disabled') !== undefined
@@ -220,6 +222,26 @@ describe('the page', () => {
     await retry()!.trigger('click')
     await page.isLoaded()
     expect(page.save()).toBeDefined()
+  })
+
+  it.each<[string, string, () => Promise<Response>, boolean]>([
+    ['SSC_ADM_SET_BR_008', 'offers to try again when they cannot be loaded', refusal, true],
+    ['SETTINGS:BR8', 'has a placeholder while they load', () => new Promise(() => {}), false],
+  ])('%s: opened again, it %s, and not the values of the last time', async (_, __, answer, canRetry) => {
+    const page = await openSettings(settingsApi())
+    await page.isLoaded()
+    await page.router.push('/first-visit')
+    await vi.waitFor(() => expect(page.title()).not.toBe('Site settings'), { timeout: 5000 })
+
+    const reads = cannotReadAgain(page, answer)
+    await page.router.push('/site-settings')
+    await vi.waitFor(() => expect(reads()).toBe(1))
+    await flushPromises()
+    expect(page.title()).toBe('Site settings')
+    expect(page.main().find('form').exists()).toBe(false)
+    expect(page.main().findAll('button').some((button) => button.text() === 'Try again')).toBe(canRetry)
+    // The placeholder is busy, for a screen reader.
+    expect(page.main().find('[aria-busy="true"]').exists()).toBe(!canRetry)
   })
 })
 

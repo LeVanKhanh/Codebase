@@ -72,7 +72,7 @@ Owner: `development-agent`. Starts when the specs are approved.
 
 ## Findings of the review
 
-Of `8e3b85e`, by an agent that did not write the code, 2027-01-01.
+By an agent that did not write the code, 2027-01-01: 1 to 5 of `8e3b85e`, 6 to 8 of `3f66a5e`.
 
 | # | Finding | Rule | Fixed in |
 |---|---|---|---|
@@ -81,3 +81,6 @@ Of `8e3b85e`, by an agent that did not write the code, 2027-01-01.
 | 3 | In a shop with one language everybody waited for the defaults, whatever they had chosen | `DEFAULTS:BR7`, with a new sentence | `hasChosenLanguage` |
 | 4 | The test of "at most 1 second" accepted 2.5 seconds | `DEFAULTS:BR7` | `app/startVisit.test.ts`, with a clock of its own |
 | 5 | The list of endpoints by policy did not have the two new ones | | `BackEnd/ArchitectureDesign/authorization-design.md` §3.2 |
+| 6 | Opened again within five minutes, the page started with the settings of the last time, and when they could not be loaded it did not say so. Caused in part by the fix of 2 | `SETTINGS:BR5`, `BR8` | `useSiteSettings` in `features/settings/queries.ts`, which forgets them when the page is left |
+| 7 | The approval of the new sentence in `DEFAULTS:BR7` was not recorded | | [README.md](../README.md) |
+| 8 | An old date and a missing test file in two specs | | `site-settings-defaults-specs.md`, `site-language-specs.md` |

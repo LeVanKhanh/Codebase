@@ -2,7 +2,7 @@
 
 - **Outcome for the user:** an administrator sets which language and which of light and dark somebody gets who has not chosen
 - **From idea:** `site-and-user-settings.md`, feature 1 · **Depends on:** none
-- **Branch:** `feature/site-settings` · **Specs approved:** `74e147b`, 2026-12-31: "Approved, write the code"
+- **Branch:** `feature/site-settings` · **Specs approved:** `74e147b`, 2026-12-31: "Approved, write the code"; the new sentence of `DEFAULTS:BR7` in `3f66a5e`, 2027-01-01: "commit", to a question that named it
 - **Started:** 2026-12-31 · **State:** in progress
 
 ## Request
@@ -41,7 +41,7 @@ which languages the site offers, or the name, texts and colours of the shop; sho
 | [Specs](specs/plan.md) | `manage-specs-agent` | done | approved, 2026-12-31 |
 | [Development](development/plan.md) | `development-agent` | done | built and tried on SQL Server, 2026-12-31 |
 | [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | in progress | see its result of 2027-01-01; M1 is open |
-| Review | `code-review-agent` | in progress | of `8e3b85e`, 2027-01-01: request changes, 1 to fix and 4 minor. All five are fixed, see [Development](development/plan.md#findings-of-the-review); the fixes were not reviewed again |
+| Review | `code-review-agent` | in progress | twice on 2027-01-01, `8e3b85e` and `3f66a5e`: request changes both times. All eight [findings](development/plan.md#findings-of-the-review) are fixed; the last three were not reviewed again |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.
 

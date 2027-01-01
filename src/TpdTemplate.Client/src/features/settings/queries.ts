@@ -1,18 +1,22 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import type { Ref } from 'vue'
+import { onUnmounted, type Ref } from 'vue'
 import { changeSiteSettings, getSiteSettings, type SiteSettings } from './api'
 
 const settingsKeys = { site: ['settings', 'site'] as const }
 
 /** For the page that changes them. The site itself starts with loadDefaults, before there is a page. */
-export const useSiteSettings = (enabled: Ref<boolean>) =>
-  useQuery({
+export function useSiteSettings(enabled: Ref<boolean>) {
+  const queryClient = useQueryClient()
+  // Another administrator may change them before the page is opened again: then it must not start with the old ones.
+  onUnmounted(() => queryClient.removeQueries({ queryKey: settingsKeys.site }))
+  return useQuery({
     queryKey: settingsKeys.site,
     queryFn: ({ signal }) => getSiteSettings(signal),
     enabled,
-    // Another administrator may have changed them since this page was last open.
+    // For the same reason they are read again when the administrator comes back to the tab.
     staleTime: 0,
   })
+}
 
 export function useChangeSiteSettings() {
   const queryClient = useQueryClient()

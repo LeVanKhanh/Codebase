@@ -38,6 +38,7 @@ says how each one is proven.
 | `SDF_ANY_SIT_IN_001` | The defaults are late or do not come | `DEFAULTS:BR7` | web; browser for what is seen first | passed |
 | `SDF_ANY_SIT_IN_002` | Nobody waits for nothing | `DEFAULTS:BR7` | web | passed |
 | `SDF_ANY_SIT_IN_003` | A late answer counts the next time | `DEFAULTS:BR6`, `BR7` | web | passed |
+| `SETTINGS:BR8` | The page is opened again, and the settings are loading or cannot be loaded | `SETTINGS:BR8` | web | passed |
 | `LANG:BR6` | A choice of a language that is gone, with and without a choice of light or dark | `LANG:BR6`, `DEFAULTS:BR1` | web, `src/app/startVisit.test.ts` | passed |
 | `DEFAULTS:BR5` | What a visitor gets | `DEFAULTS:BR5` | API | passed |
 | `NAV_ANY_MNU_PM_006` | The group for administrators | `NAV:BR3`, `BR7` | web, `src/app/AppMenu.test.ts` | passed |
@@ -78,3 +79,8 @@ The code and its tests have the same author, so the review by somebody else coun
 - Vitest: 385 of 385 passed, in two halves. Six tests are new. Four of them failed before the code was fixed; the one for the limit of 1 second fails when the site waits 1.9 seconds.
 - Playwright in Edge, as above: 141 of 141 passed, in two runs (32 and 109).
 - The back end did not change, so its 197 tests were not run again by the author. The reviewer ran them on `8e3b85e`: all passed.
+
+2027-01-01, after findings 6 to 8, on top of `3f66a5e`:
+
+- Vitest: 387 of 387 passed, in two halves. The two new tests open the page a second time; both failed before the code was fixed.
+- Playwright in Edge, as above: 141 of 141 passed.

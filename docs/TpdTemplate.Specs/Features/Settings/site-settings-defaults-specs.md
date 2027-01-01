@@ -4,7 +4,7 @@
 - **Source Feature:** `feature-site-settings`
 - **Depends on:** [`site-settings-change-specs.md`](site-settings-change-specs.md) (must stay consistent: which settings there are) · [`site-language-specs.md`](../Languages/site-language-specs.md) (must stay consistent: the choice of a language, and the first visit) · [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (the languages offered)
 - **Citation prefix:** `DEFAULTS:` · **Scenario-id prefix:** `SDF_ANY_SIT`
-- **Last synced:** 2026-12-31
+- **Last synced:** 2027-01-01
 
 ## User Stories History (PO input)
 
