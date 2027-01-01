@@ -201,9 +201,11 @@ Match the message to the `VR` of the spec.
 | (no code) | "'To' must not be before 'From', and the period cannot exceed 366 days." | `To` of the export |
 | `SETTINGS_LANGUAGE_INVALID` | "Language must be 'device', or a language code of two or three lower-case letters." | `Language` of the site settings |
 | `SETTINGS_APPEARANCE_INVALID` | "Appearance must be ByDevice, Light or Dark." | `Appearance` of the site settings |
+| `SETTINGS_NOTHING_NAMED` | "Name at least one setting to change." | `Settings`, for a change of the site settings that names none |
 | `USER_SETTINGS_LANGUAGE_INVALID` | "Language must be 'site', 'device', or a language code of two or three lower-case letters." | `Language` of one's own settings |
 | `USER_SETTINGS_APPEARANCE_INVALID` | "Appearance must be BySite, ByDevice, Light or Dark." | `Appearance` of one's own settings |
 | `USER_SETTINGS_TIME_ZONE_INVALID` | "TimeZone must be 'device', or the name of a time zone such as 'Asia/Ho_Chi_Minh'." | `TimeZone` of one's own settings |
+| `USER_SETTINGS_NOTHING_NAMED` | "Name at least one setting to change." | `Settings`, for a change of one's own settings that names none |
 
 ---
 

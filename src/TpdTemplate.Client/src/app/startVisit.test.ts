@@ -1,6 +1,7 @@
 import { fr } from '@nuxt/ui/locale'
 import { flushPromises } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
+import type { RouteComponent } from 'vue-router'
 import { useSessionStore } from '@/features/auth/session'
 import { createToken } from '@/features/auth/testing'
 import { language } from '@/shared/language/language'
@@ -433,8 +434,8 @@ describe('the settings of a signed-in user', () => {
 
   describe('SIGNIN:BR2: while somebody who signed in waits for them', () => {
     /** Alice has used the button of Google, and her settings do not come. */
-    async function signInAndWait(redirect: string) {
-      const opened = await open(`/sign-in?redirect=${redirect}`, { api: { [READ_MINE]: () => new Promise(() => {}) } })
+    async function signInAndWait(redirect: string, settings: Answer = () => new Promise(() => {})) {
+      const opened = await open(`/sign-in?redirect=${redirect}`, { api: { [READ_MINE]: settings } })
       await vi.waitFor(() => expect(document.head.querySelector('script')).not.toBeNull())
       document.head.querySelector('script')!.dispatchEvent(new Event('load'))
       await flushPromises()
@@ -478,6 +479,51 @@ describe('the settings of a signed-in user', () => {
       await router.push('/articles').catch(() => {})
       expect(load).toHaveBeenCalled()
       await vi.waitFor(() => expect(path()).toBe('/cart'), { timeout: 3000 })
+    })
+
+    it.each([
+      ['does not load', () => Promise.reject(new Error('The file could not be loaded'))],
+      ['loads first', () => Promise.resolve({ render: () => null })],
+    ])('the last page that they open counts, also when one before it %s', async (_, end) => {
+      const { router, path } = await signInAndWait('/cart')
+      const load = (name: string, file: () => Promise<RouteComponent>) => (router.getRoutes().find((route) => route.name === name)!.components = { default: file })
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      load('articles', () => wait(300).then(end))
+      load('products', () => wait(1500).then(() => ({ render: () => null })))
+      void router.push('/articles').catch(() => {})
+      await wait(100)
+      await router.push('/products')
+      await wait(100)
+      expect(path()).toBe('/products')
+    })
+
+    it('choosing the sign-in page again gives up the other page', async () => {
+      const { router, path } = await signInAndWait('/cart')
+      router.getRoutes().find(({ name }) => name === 'articles')!.components = { default: () => new Promise(() => {}) }
+      void router.push('/articles')
+      await wait(1200)
+      expect(path()).toBe('/sign-in')
+      await router.push('/sign-in?redirect=/cart')
+      await vi.waitFor(() => expect(path()).toBe('/cart'), { timeout: 3000 })
+    })
+
+    it.each([
+      ['before', 300],
+      ['after', 1300],
+    ])('a sign-in that is refused %s the wait is over can be done again', async (_, delay) => {
+      const { answer, arrive } = heldBack()
+      let reads = 0
+      const settings: Answer = (request) => (++reads === 1 ? answer(request) : Response.json({ language: null, appearance: null, timeZone: null }))
+      const { app, router, useGoogle, path } = await signInAndWait('/cart', settings)
+      // "My orders" is still loading, so the answer finds them on the sign-in page.
+      router.getRoutes().find(({ name }) => name === 'orders')!.components = { default: () => wait(1600).then(() => ({ render: () => null })) }
+      void router.push('/orders')
+      await wait(delay)
+      arrive(new Response(null, { status: 401 }))
+      await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe('/sign-in?redirect=/orders'))
+      await vi.waitFor(() => expect(app.find('[inert]').exists()).toBe(false))
+      useGoogle(createToken({ name: 'Alice', expiresInSeconds: 600 }))
+      await vi.waitFor(() => expect(path()).toBe('/orders'), { timeout: 3000 })
     })
   })
 })

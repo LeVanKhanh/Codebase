@@ -110,8 +110,16 @@ The second review, 2027-01-01, of `5647f60`, by the same agent: **Request change
 | 10 | minor | No test for the brightness of another open tab | `FOLLOW:BR3` | [testing/plan.md](../testing/plan.md#after-the-second-review) |
 | 11 | minor | No test for a sign-in whose time is over while a change is on its way | `MYSET:BR6` | the same |
 
+The third review, 2027-01-01, of `a1a5e49`, by the same agent: **Approve**. 7 to 11 are solved.
+
+| # | Severity | Finding | Rule | Fixed in |
+|---|---|---|---|---|
+| 13 | minor | The sign-in form stayed locked when the sign-in was refused while another page was loading. Caused by the fix of 9 | `SIGNIN:BR2` | `features/auth/SignInPage.vue` |
+| 14 | minor | The two new error codes were not in the playbook | | `Support/ticket-analysis-playbook.md` §5.3 |
+| 15 | minor | The approval of the two new rules named no commit | | [README.md](../README.md) |
+
 **Open, and older than this feature**
 
 | # | Finding | Rule | What to do |
 |---|---|---|---|
-| 12 | When the page they wanted does not load after signing in, nothing says so. Signing in again leads on, but empties the bag, because one sign-in takes the place of another | `SIGNIN:BR2`, `MENU:BR11` | the requester decides what the site says when a page does not load; then a feature or a defect of its own |
+| 12 | When the page they wanted does not load after signing in, nothing says so. Signing in again leads on, but empties the bag, because one sign-in takes the place of another | `SIGNIN:BR2`, `MENU:BR11` | the requester decides what the site says when a page does not load; then a feature or a defect of its own. Kept as an [idea](../../../TpdTemplate.Ideas/page-that-does-not-load.md) |

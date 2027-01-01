@@ -8,13 +8,14 @@ Owner: `manage-specs-agent`. Lists what changes in the [specs](../../../TpdTempl
 
 | Rule | Effect | Why |
 |---|---|---|
-| `MYSET:BR1` to `BR10`, `VR1` to `VR4` | new | changing one's own settings |
+| `MYSET:BR1` to `BR10`, `VR1` to `VR5` | new | changing one's own settings |
 | `FOLLOW:BR1` to `BR8` | new | having them on every device |
 | `LANG:BR6` | change | the account remembers the language too, and comes first; "By device" can be a choice |
 | `DEFAULTS:BR1`, `BR2`, `BR3` | change | the same for light or dark; "Default of the site" takes a choice away |
 | `DEFAULTS:BR7` | change | a signed-in user also waits for their own settings, within the same second |
 | `NAV:BR5` | change | "My settings" in the menu on the name |
 | `SETTINGS:BR6` | change | a failure is reported after the page was left: finding 10 of the site settings |
+| `SETTINGS:VR4` | new | a change that names no setting is refused, as for one's own settings |
 | `LANG:BR3`, `BR4`, `BR5`, `BR13` | keep | the switch stays for everybody; a choice applies at once; the first visit; one language leaves nothing to choose |
 | `LANG:BR9` | keep | the list of codes under *Output* gets the new page |
 | `DEFAULTS:BR4`, `BR5`, `BR6`, `BR8` | keep | what "By device" means, and the defaults, are the same for users with settings |
@@ -35,11 +36,11 @@ Conflict: the old and the new cannot both hold, so it is a question in [challeng
 
 | # | File under `TpdTemplate.Specs` | New or change | What and why | Rules added or changed | State |
 |---|---|---|---|---|---|
-| 1 | `Features/Settings/my-settings-change-specs.md` | new | the page, the switches and the change | `MYSET:BR1`–`BR10`, `VR1`–`VR4` | approved |
+| 1 | `Features/Settings/my-settings-change-specs.md` | new | the page, the switches and the change | `MYSET:BR1`–`BR10`, `VR1`–`VR5` | approved |
 | 2 | `Features/Settings/my-settings-follow-specs.md` | new | reading the settings, and what they do | `FOLLOW:BR1`–`BR8` | approved |
 | 3 | `Features/Languages/site-language-specs.md` | change | the choice of a signed-in user; `LNG_ANY_SIT_BR_004` says that Bob has no settings | `LANG:BR6` | approved |
 | 4 | `Features/Settings/site-settings-defaults-specs.md` | change | the same; `SDF_ANY_SIT_BR_003` and `IN_002` say who is meant | `DEFAULTS:BR1`, `BR2`, `BR3`, `BR7` | approved |
-| 5 | `Features/Settings/site-settings-change-specs.md` | change | findings 9 and 10; scenarios `BR_010`, `BR_011` new | `SETTINGS:BR6` | approved |
+| 5 | `Features/Settings/site-settings-change-specs.md` | change | findings 9 and 10; scenarios `BR_010`, `BR_011`, `FV_003` new | `SETTINGS:BR6`, `VR4` | approved |
 | 6 | `Features/Navigation/app-navigation-specs.md` | change | the menu on the name; `NAV_ANY_MNU_HP_003` | `NAV:BR5` | approved |
 | 7 | `Features/Orders/order-queries-specs.md` | change | an edge case: in which time zone the time of an order is shown | | approved |
 | 8 | `Features/README.md` | change | rows 20 and 21, graph, gaps, stable ids | | approved |

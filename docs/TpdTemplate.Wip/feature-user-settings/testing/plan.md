@@ -137,3 +137,17 @@ State: `planned`, `written`, `passed` or `failed: <cause>`.
 - The tests of 7, 8 and 9 were written first and failed on `5647f60`. Those of 10 and 11 passed at once: the code was right, only the test was missing.
 - Nine faults were put into copies of the client, one at a time: in the fixes of 8 and 9, in what 10 and 11 are about, and again in the sign-in. A test noticed each of them.
 - The migration and two first changes at the same moment were not run again on SQL Server: neither the table nor the saving has changed since.
+
+### After the third review
+
+2027-01-01, on top of `a1a5e49`. Only `SignInPage.vue`, tests of the client and documents changed.
+
+| Tests | Result |
+|---|---|
+| Vitest | 492 of 492 |
+| Playwright, `sign-in`, `my-settings` and `menu`, in Edge | 51 of 51 |
+
+- The tests of 13 were written first and failed on `a1a5e49`.
+- Eight faults were put into copies of `SignInPage.vue`, one at a time. Seven were noticed at once; the eighth, a page that is replaced by another one, got a test of its own and is noticed now.
+- One run of all client tests failed: a test of the list of time zones took longer than its 5 seconds, on a computer that was busy. Alone it takes 2. The tests that open this list now have 15 seconds, and the run after that passed.
+- The tests of the API and the other browser tests were not run again.

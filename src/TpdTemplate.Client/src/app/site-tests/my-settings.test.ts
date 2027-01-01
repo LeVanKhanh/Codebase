@@ -200,7 +200,10 @@ describe('the page', () => {
   })
 })
 
-describe('the list of time zones', () => {
+/** The list has more than 400 entries. jsdom takes 2 seconds for them, and much longer on a computer that is busy. */
+const OPENS_LIST = { timeout: 15_000 }
+
+describe('the list of time zones', OPENS_LIST, () => {
   // jsdom has no layout: the list cannot scroll to what is chosen.
   beforeEach(() => void (Element.prototype.scrollIntoView = vi.fn()))
   const options = () => inBody().findAll('[role="option"]')
@@ -597,7 +600,7 @@ describe('the time of an order', () => {
     await shows(await openPage({ url, api: { ...accountsApi({ Alice: { timeZone } }).api, ...orders } }), time)
   })
 
-  it('MYSET:BR4: goes by a time zone as soon as it is saved', async () => {
+  it('MYSET:BR4: goes by a time zone as soon as it is saved', OPENS_LIST, async () => {
     Element.prototype.scrollIntoView = vi.fn()
     const page = await openLoaded({ ...accountsApi().api, ...orders })
     await page.timeZone().trigger('click')
