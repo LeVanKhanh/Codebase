@@ -27,7 +27,7 @@ byte[] Write(string sheetName, IReadOnlyList<string> headers, IEnumerable<IReadO
 [`ExportOrders.cs`](../../../../src/TpdTemplate.Application/Features/Orders/Queries/ExportOrders.cs):
 
 ```csharp
-/// <summary>Both dates included.</summary>
+/// <summary>Two days of the shop, both included.</summary>
 public sealed record Query(DateOnly From, DateOnly To) : IRequest<Result>;
 
 public sealed record Result(string FileName, string ContentType, byte[] Content);
@@ -35,7 +35,7 @@ public sealed record Result(string FileName, string ContentType, byte[] Content)
 
 ```csharp
 byte[] content = spreadsheetWriter.Write("Orders", s_headers, orders.Select(o =>
-    (IReadOnlyList<object?>)[o.Number, o.PlacedDate, o.StatusId.ToString(), o.Customer, o.Amount, o.Currency]));
+    (IReadOnlyList<object?>)[o.Number, shop.TimeAt(o.PlacedDate), o.StatusId.ToString(), o.Customer, o.Amount, o.Currency]));
 ```
 
 The controller turns the result into a download:
@@ -53,7 +53,8 @@ Rules:
 3. **State its policy.** An export concentrates data: `orders/export` is for administrators.
 4. **Never write a formula.** [`ClosedXmlSpreadsheetWriter`](../../../../src/TpdTemplate.Infrastructure/Services/ClosedXmlSpreadsheetWriter.cs) sets cell
    values, so a customer named `=HYPERLINK(...)` stays text.
-5. Dates are UTC. Say so in the header if readers may be elsewhere.
+5. **Days and times are those of the shop** (`SETTINGS:BR9`), never UTC. Filter from `shop.StartOf(from)` until just before `shop.EndOf(to)`, and write a moment
+   with `shop.TimeAt(…)`. `shop` comes from `GetShopTimeZoneAsync`: see [historical-data-design §4](../CodeFlow/historical-data-design.md).
 
 When an export outgrows memory or the request timeout, make it a background job that writes to file storage and sends a link.
 
