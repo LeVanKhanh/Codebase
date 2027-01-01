@@ -1,4 +1,5 @@
 using TpdTemplate.Application.Features.Customers.Commands;
+using TpdTemplate.Application.Features.Settings.Commands;
 using TpdTemplate.Domain.Primitives;
 
 namespace TpdTemplate.Application.Tests.Steps;
@@ -10,6 +11,16 @@ public sealed class CommonSteps(ScenarioContextBase context)
     [Given("today is {string}")]
     public void GivenToday(string date) =>
         context.Clock.UtcNow = DateTime.SpecifyKind(DateTime.Parse(date, System.Globalization.CultureInfo.InvariantCulture), DateTimeKind.Utc).AddHours(9);
+
+    /// <summary>Such as "2026-03-10 18:00".</summary>
+    [Given("it is {string} in UTC")]
+    [When("it is {string} in UTC")]
+    public void GivenMoment(string moment) =>
+        context.Clock.UtcNow = DateTime.ParseExact(moment, "yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal);
+
+    [Given("the time zone of the shop is {string}")]
+    public Task GivenTimeZoneOfTheShop(string timeZone) => context.Send(new SiteSettingsChange.Command(null, null, timeZone));
 
     [Given("the products")]
     public void GivenProducts(DataTable table)

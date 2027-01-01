@@ -9,3 +9,4 @@ Feature: GetSiteSettings
     And nobody is signed in
     When the site settings are read
     Then the language is "device" and the appearance is "ByDevice"
+    And the time zone of the shop is "Asia/Ho_Chi_Minh"

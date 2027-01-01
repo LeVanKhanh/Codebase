@@ -642,10 +642,11 @@ describe('the time of an order', () => {
   it('MSF_ANY_SET_BR_006: the opening hours go by the clock of the shop', async () => {
     // 10:30 in the morning at the shop, 22:30 in New York: only one of them is open.
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-02T03:30:00Z') })
-    const first = await openPage({ url: '/first-visit', api: accountsApi().api })
+    const ofTheShop = { '/site-settings': () => Response.json({ language: 'device', appearance: 'ByDevice', timeZone: 'Asia/Ho_Chi_Minh' }) }
+    const first = await openPage({ url: '/first-visit', api: { ...accountsApi().api, ...ofTheShop } })
+    await vi.waitFor(() => expect(first.main().text()).toContain('Open now'))
     const hours = first.main().text()
-    expect(hours).toContain('Open now')
-    const second = await openPage({ url: '/first-visit', api: accountsApi({ Alice: { timeZone: 'America/New_York' } }).api })
-    expect(second.main().text()).toBe(hours)
+    const second = await openPage({ url: '/first-visit', api: { ...accountsApi({ Alice: { timeZone: 'America/New_York' } }).api, ...ofTheShop } })
+    await vi.waitFor(() => expect(second.main().text()).toBe(hours))
   })
 })

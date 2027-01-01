@@ -61,6 +61,36 @@ Feature: OrderQueries
     When the orders from "2026-03-11" to "2026-03-12" are exported
     Then the file "orders_20260311_20260312.xlsx" has 0 order rows
 
+  # Validates: BR7, SETTINGS:BR9
+  # On 29 March 2026 the clocks in Beirut go from 23:59 to 1:00: that day has no 0:00, and 23 hours.
+  @OEX_ADM_ORD_BR_001
+  Scenario Outline: A day of the export is a day of the shop
+    Given the time zone of the shop is "<Time zone>"
+    And it is "<Moment>" in UTC
+    And the customer has ordered 1 "BOOK"
+    When the orders from "2026-03-29" to "2026-03-29" are exported
+    Then the file "orders_20260329_20260329.xlsx" has <Rows> order rows
+
+    Examples:
+      | Time zone        | Moment           | Rows |
+      | Asia/Ho_Chi_Minh | 2026-03-28 16:59 | 0    |
+      | Asia/Ho_Chi_Minh | 2026-03-28 17:00 | 1    |
+      | Asia/Ho_Chi_Minh | 2026-03-29 16:59 | 1    |
+      | Asia/Ho_Chi_Minh | 2026-03-29 17:00 | 0    |
+      | Asia/Beirut      | 2026-03-28 21:59 | 0    |
+      | Asia/Beirut      | 2026-03-28 22:00 | 1    |
+      | Asia/Beirut      | 2026-03-29 20:59 | 1    |
+      | Asia/Beirut      | 2026-03-29 21:00 | 0    |
+
+  # Validates: BR8
+  @OEX_ADM_ORD_BR_002
+  Scenario: The time in the file is the time at the shop
+    Given the time zone of the shop is "Asia/Ho_Chi_Minh"
+    And it is "2026-03-28 17:30" in UTC
+    And the customer has ordered 1 "BOOK"
+    When the orders from "2026-03-29" to "2026-03-29" are exported
+    Then the file says that the order was placed on "2026-03-29 00:30"
+
   # Validates: VR2, VR3
   @OEX_ADM_ORD_FV_001
   Scenario Outline: The period of an export
@@ -75,6 +105,12 @@ Feature: OrderQueries
 
   # Validates: BR7
   @OEX_ADM_ORD_EC_001
-  Scenario: The last representable day can be exported
+  Scenario Outline: The last representable day can be exported
+    Given the time zone of the shop is "<Time zone>"
     When the orders from "9999-12-31" to "9999-12-31" are requested as a file
     Then it succeeds
+
+    Examples:
+      | Time zone        |
+      | Asia/Ho_Chi_Minh |
+      | America/New_York |

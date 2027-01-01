@@ -41,7 +41,7 @@ of the time zone.
 |---|---|---|---|
 | [Specs](specs/plan.md) | `manage-specs-agent` | done | approved, 2027-01-01, `8a37170` |
 | [Development](development/plan.md) | `development-agent` | done | builds without warnings, 2027-01-01; tests of the earlier rules fail until they are updated |
-| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | in progress | cases planned, 2027-01-01 |
+| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | in progress | automated tests green, 2027-01-01: 271 .NET, 503 Vitest, 152 Playwright; the checks by hand are open |
 | Review | `code-review-agent` | not started | |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.

@@ -36,6 +36,20 @@ Feature: ProductAdd
     When a product "BOOK" is added with stock 1 at 1 "EUR"
     Then validation fails on "Sku" with "A product with SKU 'BOOK' already exists."
 
+  # Validates: BR3, SETTINGS:BR9
+  @PAD_ADM_PRD_BR_002
+  Scenario Outline: The first price starts on the day it is at the shop
+    Given the time zone of the shop is "<Time zone>"
+    And it is "2026-03-10 18:00" in UTC
+    When a product "PEN" is added with stock 5 at 2.50 "EUR"
+    Then the first price of "PEN" starts on "<Day>"
+    And the product "PEN" costs 2.50 "EUR" today
+
+    Examples:
+      | Time zone        | Day        |
+      | Asia/Ho_Chi_Minh | 2026-03-11 |
+      | America/New_York | 2026-03-10 |
+
   # Validates: BR4, VR6
   @PAD_ADM_PRD_FV_002
   Scenario: The category must exist

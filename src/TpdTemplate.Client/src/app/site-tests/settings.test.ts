@@ -1,6 +1,6 @@
 import { fr } from '@nuxt/ui/locale'
-import { flushPromises } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
+import { DOMWrapper, flushPromises } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { heldBack, homeTitle, open, signOut, type Answer } from '@/app/testing'
 import { createToken } from '@/features/auth/testing'
 import { languages } from '@/shared/language/texts'
@@ -10,9 +10,13 @@ import { shop } from '@/shared/shop/shop'
 
 const LANGUAGE = 'Default language'
 const APPEARANCE = 'Default for light or dark'
+const TIME_ZONE = 'Time zone of the shop'
+const HO_CHI_MINH = 'Asia / Ho Chi Minh (GMT+7)'
+const UNCHANGED = { language: 'device', appearance: 'ByDevice', timeZone: 'Asia/Ho_Chi_Minh' }
 
 /** An API that keeps the settings, and what was sent to change them. */
-function settingsApi(settings = { language: 'device', appearance: 'ByDevice' }, change?: Answer) {
+function settingsApi(given: Partial<typeof UNCHANGED> = {}, change?: Answer) {
+  const settings = { ...UNCHANGED, ...given }
   const sent: object[] = []
   const api: Record<string, Answer> = {
     '/users/me': () => Response.json({ isAdmin: true }),
@@ -46,6 +50,8 @@ async function openSettings({ sent, api }: Pick<ReturnType<typeof settingsApi>, 
     options: (name: string) => radios(name).map(nameOf),
     chosen: (name: string) => radios(name).filter((radio) => radio.attributes('aria-checked') === 'true').map(nameOf),
     choose: (name: string, option: string) => radios(name).find((radio) => nameOf(radio) === option)!.trigger('click'),
+    /** The button that shows the time zone, and opens the list. */
+    timeZone: () => main().get('button[aria-haspopup="listbox"]'),
     save: () => main().findAll('button').find((button) => button.text() === 'Save'),
     submit: () => main().get('form').trigger('submit'),
     isLoaded: () => vi.waitFor(() => expect(main().find('form').exists()).toBe(true), { timeout: 5000 }),
@@ -66,6 +72,9 @@ function cannotReadAgain({ fetch }: Pick<Awaited<ReturnType<typeof openSettings>
   return () => reads
 }
 
+/** What a screen reader says about something besides its name. */
+const descriptionOf = (element: { attributes: (name: string) => string | undefined }) =>
+  (element.attributes('aria-describedby') ?? '').split(' ').map((id) => document.getElementById(id)?.textContent ?? '').join(' ')
 const isLocked = (button: { attributes: (name: string) => string | undefined } | undefined) => button!.attributes('disabled') !== undefined
 
 describe('the page', () => {
@@ -77,7 +86,9 @@ describe('the page', () => {
     expect(page.options(LANGUAGE)).toEqual(['By device', 'English', 'Tiếng Việt'])
     expect(page.chosen(APPEARANCE)).toEqual(['By device'])
     expect(page.options(APPEARANCE)).toEqual(['By device', 'Light', 'Dark'])
-    expect(page.main().text()).toMatch(/has not chosen for themselves.*next time somebody loads the site/)
+    expect(page.timeZone().text()).toBe(HO_CHI_MINH)
+    expect(page.timeZone().attributes('aria-label')).toBe(`${TIME_ZONE}: ${HO_CHI_MINH}`)
+    expect(page.main().text()).toMatch(/defaults are for everybody who has not chosen for themselves.*next time somebody loads the site/)
     expect(isLocked(page.save())).toBe(true)
 
     await page.choose(LANGUAGE, 'Tiếng Việt')
@@ -185,6 +196,7 @@ describe('the page', () => {
     const page = await openSettings(settingsApi())
     await page.isLoaded()
     expect(page.group(LANGUAGE)).toBeUndefined()
+    expect(page.timeZone().text()).toBe(HO_CHI_MINH)
     await page.choose(APPEARANCE, 'Light')
     expect(isLocked(page.save())).toBe(false)
   })
@@ -193,7 +205,7 @@ describe('the page', () => {
     languages.fr = { name: 'Français', texts: {}, refusals: {}, ui: fr }
     shop.languages = ['en', 'fr']
     try {
-      const page = await openSettings(settingsApi({ language: 'vi', appearance: 'ByDevice' }))
+      const page = await openSettings(settingsApi({ language: 'vi' }))
       await page.isLoaded()
       expect(page.options(LANGUAGE)).toEqual(['By device', 'English', 'Français'])
       expect(page.chosen(LANGUAGE)).toEqual(['By device'])
@@ -245,6 +257,118 @@ describe('the page', () => {
   })
 })
 
+describe('the time zone of the shop', () => {
+  const PARIS = 'Europe / Paris (GMT+1)'
+  const options = () => new DOMWrapper(document.body).findAll('[role="option"]')
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-01T05:00:00Z') })
+    // jsdom has no layout: the list cannot scroll to what is chosen.
+    Element.prototype.scrollIntoView = vi.fn()
+    // A browser that lists Ho Chi Minh City under its former name, as Chromium does. The whole list takes jsdom seconds: it is in e2e/settings.spec.ts.
+    vi.spyOn(Intl, 'supportedValuesOf').mockReturnValue(['America/New_York', 'Asia/Saigon', 'Asia/Tokyo', 'Europe/Paris'])
+  })
+  afterEach(() => void vi.useRealTimers())
+
+  async function openLoaded(shared = settingsApi()) {
+    const page = await openSettings(shared)
+    await page.isLoaded()
+    return page
+  }
+  /** Opens the list, types a text when there is one, and chooses. Returns what the list had then. */
+  async function chooseTimeZone(page: Awaited<ReturnType<typeof openSettings>>, entry: string, typed = '') {
+    await page.timeZone().trigger('click')
+    await vi.waitFor(() => expect(options().length).toBeGreaterThan(0))
+    if (typed) await new DOMWrapper(document.body).get('input[aria-label="Search by region or city"]').setValue(typed)
+    await flushPromises()
+    const names = options().map((option) => option.text())
+    await options().find((option) => option.text() === entry)!.trigger('click')
+    await flushPromises()
+    return names
+  }
+
+  it('SSC_ADM_SET_HP_004: is explained, found by a part of its name, and saved alone', async () => {
+    const shared = settingsApi()
+    const page = await openLoaded(shared)
+    const description = descriptionOf(page.timeZone())
+    expect(description).toMatch(/decides when a day starts/)
+    expect(description).toMatch(/can move today by a day/)
+    expect(description).toMatch(/without a price/)
+    for (const sentence of [/decides when a day starts/, /can move today by a day/, /without a price/]) expect(page.main().text()).toMatch(sentence)
+
+    expect(await chooseTimeZone(page, PARIS, 'paris')).toEqual([PARIS])
+    expect(page.timeZone().text()).toBe(PARIS)
+    await page.submit()
+
+    await vi.waitFor(() => expect(document.body.textContent).toContain('The site settings are saved'))
+    expect(shared.sent).toEqual([{ timeZone: 'Europe/Paris' }])
+    expect(page.timeZone().text()).toBe(PARIS)
+    expect(isLocked(page.save())).toBe(true)
+  })
+
+  it('SSC_ADM_SET_BR_012: the same city under another name is no change', async () => {
+    const page = await openLoaded()
+    expect(page.timeZone().text()).toBe(HO_CHI_MINH)
+    // Once: a second entry with this name would be another value, and so a change.
+    expect(await chooseTimeZone(page, HO_CHI_MINH)).toEqual(['America / New York (GMT-5)', HO_CHI_MINH, 'Asia / Tokyo (GMT+9)', PARIS])
+    expect(page.timeZone().text()).toBe(HO_CHI_MINH)
+    expect(isLocked(page.save())).toBe(true)
+
+    await chooseTimeZone(page, PARIS)
+    expect(isLocked(page.save())).toBe(false)
+    await chooseTimeZone(page, HO_CHI_MINH)
+    expect(page.timeZone().text()).toBe(HO_CHI_MINH)
+    expect(isLocked(page.save())).toBe(true)
+  })
+
+  it('SSC_ADM_SET_BR_013: one that this browser does not know is shown by its name alone', async () => {
+    const shared = settingsApi({ timeZone: 'Mars/Base' })
+    const page = await openLoaded(shared)
+    expect(page.timeZone().text()).toBe('Mars / Base')
+    expect(isLocked(page.save())).toBe(true)
+
+    await page.choose(APPEARANCE, 'Dark')
+    await page.submit()
+    await vi.waitFor(() => expect(document.body.textContent).toContain('The site settings are saved'))
+    expect(shared.sent).toEqual([{ appearance: 'Dark' }])
+    expect(page.chosen(APPEARANCE)).toEqual(['Dark'])
+    expect(page.timeZone().text()).toBe('Mars / Base')
+  })
+
+  it('SETTINGS:BR6, VR5: one that the API refuses stays chosen, and the page says why', async () => {
+    const message = "TimeZone must be the name of a time zone, such as 'Asia/Ho_Chi_Minh'."
+    const refuse = () => Response.json({ title: 'Validation Failure', status: 422, errors: { TimeZone: [message] } }, { status: 422 })
+    const page = await openLoaded(settingsApi(undefined, refuse))
+    await chooseTimeZone(page, PARIS)
+    await page.submit()
+    await vi.waitFor(() => expect(page.main().find('[role="alert"]').exists()).toBe(true))
+    expect(page.main().get('[role="alert"]').text()).toContain(message)
+    expect(page.timeZone().text()).toBe(PARIS)
+    expect(isLocked(page.save())).toBe(false)
+  })
+
+  it('SETTINGS:BR10: a new one counts at once in the menu too, which was read a moment ago', async () => {
+    const shared = settingsApi()
+    // As the real API: in Paris it is another day, with another price.
+    shared.api['/products'] = () => {
+      const price = shared.settings.timeZone === 'Europe/Paris' ? 25 : 20
+      const book = { productId: 1, sku: 'BOOK', name: 'A book', description: null, picture: null, canBeOrdered: true, stockQuantity: 1, price, currency: 'EUR' }
+      return Response.json({ currentPage: 1, totalItems: 1, totalPages: 1, items: [book] })
+    }
+    const page = await openLoaded(shared)
+    await page.router.push('/products')
+    await vi.waitFor(() => expect(page.main().text()).toContain('€20.00'), { timeout: 5000 })
+    await page.router.push('/site-settings')
+    await page.isLoaded()
+
+    await chooseTimeZone(page, PARIS)
+    await page.submit()
+    await vi.waitFor(() => expect(document.body.textContent).toContain('The site settings are saved'))
+    await page.router.push('/products')
+    await vi.waitFor(() => expect(page.main().text()).toContain('€25.00'), { timeout: 5000 })
+  })
+})
+
 describe('the page was left before the answer', () => {
   async function saveAndHold() {
     const { answer, arrive } = heldBack()
@@ -292,10 +416,10 @@ describe('the page was left before the answer', () => {
     await page.router.push('/site-settings')
     await vi.waitFor(() => expect(reads()).toBe(1))
 
-    const readAfterwards = cannotReadAgain(page, () => Promise.resolve(Response.json({ language: 'device', appearance: 'Dark' })))
+    const readAfterwards = cannotReadAgain(page, () => Promise.resolve(Response.json({ ...UNCHANGED, appearance: 'Dark' })))
     arrive(new Response(null, { status: 204 }))
     await flushPromises()
-    old.arrive(Response.json({ language: 'device', appearance: 'ByDevice' }))
+    old.arrive(Response.json(UNCHANGED))
     await page.isLoaded()
     await flushPromises()
     expect(readAfterwards()).toBeGreaterThan(0)
@@ -313,6 +437,6 @@ describe('who may see it', () => {
     const page = await openSettings({ sent: [], api: { ...settingsApi().api, '/users/me': () => Response.json({ isAdmin: false }) } })
     await vi.waitFor(() => expect(page.main().text()).toContain('This page is for administrators only.'))
     expect(page.main().findAll('[role="radio"], button')).toEqual([])
-    expect(page.main().text()).not.toMatch(/Default/)
+    expect(page.main().text()).not.toMatch(/Default|Time zone/)
   })
 })

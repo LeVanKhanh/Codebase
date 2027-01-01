@@ -227,6 +227,12 @@ describe('when the defaults are late or do not come', () => {
     expect(site().language).toBe('vi')
   })
 
+  it('DEFAULTS:BR7: what this browser kept before the shop had a time zone still counts', async () => {
+    localStorage.setItem('tpdtemplate.site-defaults', '{"language":"vi","appearance":"Dark"}')
+    await open('/', { api: failing })
+    expect(site()).toEqual({ language: 'vi', brightness: 'dark' })
+  })
+
   it('DEFAULTS:BR7: what this browser kept, but cannot be read, counts as nothing', async () => {
     localStorage.setItem('tpdtemplate.site-defaults', '{"language":7')
     await open('/', { api: failing })
