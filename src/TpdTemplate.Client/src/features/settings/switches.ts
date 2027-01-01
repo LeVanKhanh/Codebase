@@ -2,7 +2,6 @@ import { shallowRef } from 'vue'
 import { t } from '@/shared/language/language'
 import type { MySettingsChange } from './api'
 import { useLastingMessages } from './lastingMessages'
-import { concernsUser } from './mySettings'
 import { useChangeMySettings } from './queries'
 
 /** The last choice of a switch at the top of the page, for "My settings" when that is open. */
@@ -20,10 +19,10 @@ export function useSaveSwitch() {
     const { started, saved } = change(choice)
     try {
       await saved
-    } catch (error) {
+    } catch {
       // A later choice of the same setting says by itself how it ended.
       const isReplaced = started.isSameUser() && !started.isLast(setting)
-      if (!isReplaced && concernsUser(started, error))
+      if (!isReplaced && started.concernsUser())
         messages.show(setting, { title: () => t('mySettings.notInAccount'), help: () => t('mySettings.notInAccountHelp') })
     }
   }

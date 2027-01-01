@@ -44,8 +44,8 @@ Agreed by the requester on 2027-01-01.
 |---|---|---|---|
 | [Specs](specs/plan.md) | `manage-specs-agent` | done | approved, 2027-01-01 |
 | [Development](development/plan.md) | `development-agent` | done | builds without warnings, 2027-01-01 |
-| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | 155 + 73 + 464 tests, and the browser tests, 2027-01-01 |
-| Review | `code-review-agent` | not started | |
+| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | 156 + 73 + 479 tests, and the browser tests, 2027-01-01 |
+| Review | `code-review-agent` | in progress | **Request changes** of `365f03e`, 2027-01-01. [Findings](development/plan.md#findings-of-the-review) 1 to 6 are fixed, the second review is open |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.
 
@@ -64,3 +64,5 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 | 2027-01-01 | The two switches change the site at once, and save to the account of a signed-in user | requester: "Agreed, write the specs" |
 | 2027-01-01 | The time zone of a user counts only for the time an order was placed | requester: "Agreed, write the specs" |
 | 2027-01-01 | The specs are approved, the proposals P1 to P6 included | requester: "Approved, write the code" |
+| 2027-01-01 | A message about a change that was not saved goes away when somebody signs in or out: the next one may be somebody else (`MYSET:BR6`, `SETTINGS:BR6`) | requester: "Agreed, fix all of it" |
+| 2027-01-01 | The other open tabs of a browser take on a new brightness at once, also from a late answer of the account (`FOLLOW:BR3`) | requester: "Agreed, fix all of it" |

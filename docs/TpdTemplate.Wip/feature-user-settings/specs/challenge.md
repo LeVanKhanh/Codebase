@@ -48,7 +48,7 @@ None is open.
 ## For the development
 
 - The switches write the choice of the browser in `language.ts` and `appearance.ts`. Both know a fixed value only; "By device" as a choice is new there, and in `hasChosenLanguage` and `hasChosenAppearance`.
-- The brightness that the browser remembers reaches other open tabs through the `storage` event. A late answer of the account must not change a tab on screen that way (`FOLLOW:BR3`).
+- The brightness that the browser remembers reaches other open tabs through the `storage` event. A late answer of the account does not change the tab that asked; the other tabs follow it, as decided on 2027-01-01 after the review (`FOLLOW:BR3`).
 - `shared` must not import from `features`: the switches are in `shared/ui`, and saving to the account belongs to `features/settings`.
 - A save must not end up in the account of the next user when somebody signs out and another one signs in meanwhile: the token is read when the request is sent.
 - The first change creates the settings. Nothing is recorded in the change history (`MYSET:BR10`), so they do not have to exist before, unlike the site settings.

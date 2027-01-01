@@ -1,6 +1,7 @@
 import { fr } from '@nuxt/ui/locale'
 import { flushPromises } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
+import { useSessionStore } from '@/features/auth/session'
 import { createToken } from '@/features/auth/testing'
 import { language } from '@/shared/language/language'
 import { languages } from '@/shared/language/texts'
@@ -418,5 +419,41 @@ describe('the settings of a signed-in user', () => {
     expect(router.currentRoute.value.path).toBe('/cart')
     expect(performance.now() - start).toBeGreaterThanOrEqual(990)
     expect(performance.now() - start).toBeLessThan(2500)
+  })
+
+  describe('SIGNIN:BR2: while somebody who signed in waits for them', () => {
+    /** Alice has used the button of Google, and her settings do not come. */
+    async function signInAndWait(redirect: string) {
+      const opened = await open(`/sign-in?redirect=${redirect}`, { api: { [READ_MINE]: () => new Promise(() => {}) } })
+      await vi.waitFor(() => expect(document.head.querySelector('script')).not.toBeNull())
+      document.head.querySelector('script')!.dispatchEvent(new Event('load'))
+      await flushPromises()
+      const { google } = globalThis as unknown as { google: { accounts: { id: { initialize: Mock } } } }
+      const useGoogle = (credential: string) => (google.accounts.id.initialize.mock.lastCall![0] as { callback: (answer: { credential: string }) => void }).callback({ credential })
+      useGoogle(alice())
+      await flushPromises()
+      return { ...opened, useGoogle, path: () => opened.router.currentRoute.value.path }
+    }
+    const wait = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds))
+
+    it('a second sign-in changes neither the page they wanted nor their bag', async () => {
+      const { useGoogle, path } = await signInAndWait('/cart')
+      const session = useSessionStore()
+      const first = session.token
+      await wait(300)
+      // The bag is emptied when one sign-in takes the place of another.
+      useGoogle(createToken({ name: 'Alice', expiresInSeconds: 600 }))
+      expect(session.token).toBe(first)
+      await vi.waitFor(() => expect(path()).toBe('/cart'), { timeout: 3000 })
+      await wait(1200)
+      expect(path()).toBe('/cart')
+    })
+
+    it('another page that they open stays open', async () => {
+      const { router, path } = await signInAndWait('/cart')
+      await router.push('/articles')
+      await wait(1200)
+      expect(path()).toBe('/articles')
+    })
   })
 })

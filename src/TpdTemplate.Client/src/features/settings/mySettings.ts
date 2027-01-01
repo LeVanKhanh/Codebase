@@ -1,4 +1,3 @@
-import { ApiError } from '@/shared/api/apiError'
 import { chooseAppearance, chosenAppearance, rememberAppearance } from '@/shared/appearance'
 import { chooseLanguage, LANGUAGE_BY_DEVICE, offeredLanguages, rememberLanguage } from '@/shared/language/language'
 import { setTimeZone } from '@/shared/timeZone'
@@ -13,7 +12,8 @@ const brightness = { BySite: undefined, ByDevice: 'device', Light: 'light', Dark
 
 let moment = 0
 let userSince = 0
-let isSignedIn = false
+/** Since when the user was here whose sign-in has expired. Until somebody signs in, that is probably still who is here. */
+let expiredUserSince = Infinity
 const changedAt: Partial<Record<Setting, number>> = {}
 
 export interface Started {
@@ -21,6 +21,8 @@ export interface Started {
   isSameUser: () => boolean
   /** And the user has not changed this setting again. */
   isLast: (setting: Setting) => boolean
+  /** Whether the one who is here should hear that it failed: also when the sign-in has expired, but not after signing out. */
+  concernsUser: () => boolean
 }
 
 /** Call it when something is asked or sent, to know later what the answer still means. */
@@ -28,19 +30,19 @@ export function startNow(change: MySettingsChange = {}): Started {
   const now = ++moment
   for (const setting of Object.keys(change) as Setting[]) changedAt[setting] = now
   const isSameUser = () => userSince < now
-  return { isSameUser, isLast: (setting) => isSameUser() && (changedAt[setting] ?? 0) <= now }
+  return {
+    isSameUser,
+    isLast: (setting) => isSameUser() && (changedAt[setting] ?? 0) <= now,
+    concernsUser: () => isSameUser() || expiredUserSince < now,
+  }
 }
 
 /** Somebody signed in or out: answers for the user before them count no more, and neither does their time zone. */
-export function forgetUser(isNowSignedIn: boolean): void {
+export function forgetUser(hasExpired = false): void {
+  expiredUserSince = hasExpired ? userSince : Infinity
   userSince = ++moment
-  isSignedIn = isNowSignedIn
   setTimeZone()
 }
-
-/** Whether the one who is here should hear about a failure. An expired sign-in has just made a visitor of them. */
-export const concernsUser = (started: Started, error: unknown): boolean =>
-  started.isSameUser() || (!isSignedIn && error instanceof ApiError && error.status === 401)
 
 /** "Default of the site", "by device", or a language that the shop offers. Anything else counts as not set. */
 export const isUsable = (language: string | null | undefined): language is string =>

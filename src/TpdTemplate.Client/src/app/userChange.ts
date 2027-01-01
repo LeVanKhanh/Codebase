@@ -13,7 +13,7 @@ export function forgetOnUserChange(queryClient: QueryClient): void {
     (token, previousToken) => {
       queryClient.clear()
       if (previousToken) cart.clear()
-      forgetUser(token !== '')
+      forgetUser(session.hasExpired)
     },
     // At once: the settings of the next user are asked for right after they signed in.
     { flush: 'sync' },

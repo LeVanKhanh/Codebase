@@ -13,6 +13,10 @@ const NOT_IN_ACCOUNT = 'Your choice is not in your account'
 const noConnection = () => Promise.reject(new TypeError('Failed to fetch'))
 const bodyText = () => document.body.textContent
 const inBody = () => new DOMWrapper(document.body)
+const saved = () => new Response(null, { status: 204 })
+const refused = () => new Response(null, { status: 401 })
+/** Time for everything that an answer sets off, to see that something does not happen. */
+const settle = () => new Promise((resolve) => setTimeout(resolve, 100))
 const isLocked = (button: { attributes: (name: string) => string | undefined } | undefined) => button!.attributes('disabled') !== undefined
 const closeMessage = () => document.querySelector<HTMLElement>('[data-slot="close"]')!.click()
 
@@ -272,6 +276,54 @@ describe('the switches', () => {
     await vi.waitFor(() => expect(bodyText()).not.toContain(NOT_IN_ACCOUNT))
   })
 
+  it('MYSET:BR6: that cannot save say so for as long, however many other messages come', async () => {
+    const latte = { productId: 1, sku: 'C1', name: 'Latte', description: null, picture: null, canBeOrdered: true, categoryId: 1, categoryName: 'Coffee', isActive: true, price: 4, currency: 'EUR', stockQuantity: 50 }
+    const api = { ...accountsApi().api, [CHANGE_MINE]: noConnection, '/products': () => Response.json({ currentPage: 1, totalItems: 1, totalPages: 1, items: [latte] }) }
+    const { app, main } = await openPage({ api, url: '/products' })
+    const messages = () => inBody().findAll('[data-slot="title"]').filter((title) => title.text() === NOT_IN_ACCOUNT).length
+    await chooseBrightness(app, 'dark')
+    await vi.waitFor(() => expect(messages()).toBe(1))
+    const add = () => main().find('button[aria-label="Add Latte"]')
+    await vi.waitFor(() => expect(add().exists()).toBe(true), { timeout: 5000 })
+    for (let count = 0; count < 8; count++) {
+      await add().trigger('click')
+      await flushPromises()
+    }
+    expect(messages()).toBe(1)
+    // The message of the other switch does not push it out either.
+    await chooseLanguage('Tiếng Việt')
+    await chooseLanguage('English')
+    await vi.waitFor(() => expect(messages()).toBe(2))
+  })
+
+  it('MYSET:BR5: say nothing when a choice could not be saved, but a later one was', async () => {
+    const { api, accounts } = accountsApi()
+    const first = heldBack()
+    let calls = 0
+    const { app } = await openPage({ url: '/', api: { ...api, [CHANGE_MINE]: (request, init) => (++calls === 1 ? first.answer(request) : api[CHANGE_MINE]!(request, init)) } })
+    await chooseBrightness(app, 'dark')
+    await chooseBrightness(app, 'light')
+    first.arrive(new TypeError('Failed to fetch'))
+    await vi.waitFor(() => expect(accounts.Alice).toEqual({ appearance: 'Light' }))
+    await settle()
+    expect(bodyText()).not.toContain(NOT_IN_ACCOUNT)
+  })
+
+  it('MYSET:BR5: used while "Save" is on its way are the later choice, on the page too', async () => {
+    const save = heldBack()
+    let calls = 0
+    const page = await openLoaded({ ...accountsApi({ Alice: { appearance: 'Dark' } }).api, [CHANGE_MINE]: (request) => (++calls === 1 ? save.answer(request) : new Promise(() => {})) })
+    await page.choose(APPEARANCE, 'By device')
+    void page.submit()
+    await flushPromises()
+    await chooseBrightness(page.app, 'light')
+    save.arrive(saved())
+    await vi.waitFor(() => expect(bodyText()).toContain(SAVED))
+    await settle()
+    expect(page.chosen(APPEARANCE)).toEqual(['Light'])
+    expect(site().brightness).toBe('light')
+  })
+
   it('MSC_ANY_SET_BR_010: of several choices in a row the last one counts', async () => {
     const { api, accounts } = accountsApi()
     const first = heldBack()
@@ -371,20 +423,109 @@ describe('a change that fails later', () => {
     await vi.waitFor(() => expect(bodyText()).not.toContain(NOT_SAVED))
   })
 
-  it('MSC_ANY_SET_BR_012: is not reported to somebody who has signed out', async () => {
+  const failures: [string, () => Response | Error][] = [
+    ['the API cannot be reached', () => new TypeError('Failed to fetch')],
+    ['the sign-in is refused', refused],
+  ]
+
+  it.each(failures)('MSC_ANY_SET_BR_012: is not reported to somebody who has signed out, when %s', async (_, failure) => {
     const { page, arrive } = await saveAndHold()
+    // This one waits for its turn.
+    await chooseBrightness(page.app, 'dark')
     await signOut(page.app, 'Alice')
     await vi.waitFor(() => expect(page.title()).not.toBe('My settings'), { timeout: 5000 })
-    arrive(new TypeError('Failed to fetch'))
-    await flushPromises()
+    arrive(failure())
+    await settle()
     expect(bodyText()).not.toContain(NOT_SAVED)
+    expect(bodyText()).not.toContain(NOT_IN_ACCOUNT)
   })
 
-  it('MYSET:BR6, NAV:BR17: is reported on the sign-in page when the sign-in has expired', async () => {
+  it('MSC_ANY_SET_BR_012: is reported on the sign-in page when the sign-in has expired, until somebody signs in', async () => {
     const { page, arrive } = await saveAndHold()
-    arrive(new Response(null, { status: 401 }))
+    arrive(refused())
     await vi.waitFor(() => expect(page.title()).toBe('Sign in'), { timeout: 5000 })
     await vi.waitFor(() => expect(bodyText()).toContain(NOT_SAVED))
+    await page.signInWithGoogle('Bob')
+    await vi.waitFor(() => expect(bodyText()).not.toContain(NOT_SAVED))
+  })
+
+  it('MYSET:BR6: is reported too when it was waiting for a switch whose sign-in has expired', async () => {
+    const { answer, arrive } = heldBack()
+    const change = vi.fn(answer)
+    const page = await openLoaded({ ...accountsApi().api, [CHANGE_MINE]: change })
+    await chooseBrightness(page.app, 'dark')
+    await page.choose(LANGUAGE, 'English')
+    void page.submit()
+    await flushPromises()
+    arrive(refused())
+    await vi.waitFor(() => expect(page.title()).toBe('Sign in'), { timeout: 5000 })
+    await vi.waitFor(() => expect(bodyText()).toContain(NOT_SAVED))
+    expect(bodyText()).toContain(NOT_IN_ACCOUNT)
+    // Without a sign-in there is nobody to save it for.
+    expect(change).toHaveBeenCalledTimes(1)
+  })
+
+  describe('after another request found that the sign-in has expired', () => {
+    async function expire() {
+      const { answer, arrive } = heldBack()
+      let isExpired = true
+      const orders: Answer = () => (isExpired ? refused() : Response.json({ currentPage: 1, totalItems: 0, totalPages: 0, items: [] }))
+      const page = await openLoaded({ ...accountsApi().api, [CHANGE_MINE]: answer, '/orders': orders })
+      await page.choose(APPEARANCE, 'Dark')
+      void page.submit()
+      await flushPromises()
+      await page.router.push('/orders')
+      await vi.waitFor(() => expect(page.title()).toBe('Sign in'), { timeout: 5000 })
+      isExpired = false
+      return { page, arrive }
+    }
+
+    it.each(failures)('MYSET:BR6: is reported when %s', async (_, failure) => {
+      const { arrive } = await expire()
+      expect(bodyText()).not.toContain(NOT_SAVED)
+      arrive(failure())
+      await vi.waitFor(() => expect(bodyText()).toContain(NOT_SAVED))
+    })
+
+    it.each(failures)('MYSET:BR6: is not reported to the next user, when %s', async (_, failure) => {
+      const { page, arrive } = await expire()
+      await page.signInWithGoogle('Bob')
+      arrive(failure())
+      await settle()
+      expect(bodyText()).not.toContain(NOT_SAVED)
+    })
+  })
+
+  it('MYSET:BR6: whose message is open goes away with the user', async () => {
+    const { page, arrive } = await saveAndHold()
+    await page.goHome()
+    arrive(new TypeError('Failed to fetch'))
+    await vi.waitFor(() => expect(bodyText()).toContain(NOT_SAVED))
+    await signOut(page.app, 'Alice')
+    await vi.waitFor(() => expect(bodyText()).not.toContain(NOT_SAVED))
+  })
+
+  it('MYSET:BR1: and one that is saved later show nothing to the next user', async () => {
+    const { api } = accountsApi({ Bob: { appearance: 'Light' } })
+    const { answer, arrive } = heldBack()
+    let isLastRead = false
+    // Reading them again would put right at once what the test looks for.
+    const read: Answer = (request, init) => (isLastRead ? new Promise(() => {}) : api[READ_MINE]!(request, init))
+    const page = await openLoaded({ ...api, [READ_MINE]: read, [CHANGE_MINE]: answer })
+    await page.choose(APPEARANCE, 'Dark')
+    void page.submit()
+    await flushPromises()
+    await signOut(page.app, 'Alice')
+    await page.router.push('/sign-in?redirect=/my-settings')
+    await page.signInWithGoogle('Bob')
+    await page.isLoaded()
+    isLastRead = true
+    expect(page.chosen(APPEARANCE)).toEqual(['Light'])
+    arrive(saved())
+    await settle()
+    expect(page.chosen(APPEARANCE)).toEqual(['Light'])
+    expect(site().brightness).toBe('light')
+    expect(bodyText()).not.toContain(SAVED)
   })
 
   it('MYSET:BR4: a change that is saved after the page was left still changes the site', async () => {
@@ -416,6 +557,20 @@ describe('the time of an order', () => {
     await shows(await openPage({ url, api: { ...accountsApi({ Alice: { timeZone } }).api, ...orders } }), time)
   })
 
+  it('MYSET:BR4: goes by a time zone as soon as it is saved', async () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    const page = await openLoaded({ ...accountsApi().api, ...orders })
+    await page.timeZone().trigger('click')
+    const tokyo = () => inBody().findAll('[role="option"]').find((option) => option.text().startsWith('Asia / Tokyo'))
+    await inBody().get('input[aria-label="Search by region or city"]').setValue('tokyo')
+    await vi.waitFor(() => expect(tokyo()).toBeDefined())
+    await tokyo()!.trigger('click')
+    await page.submit()
+    await vi.waitFor(() => expect(bodyText()).toContain(SAVED))
+    await page.router.push('/orders')
+    await shows(page, /Jan 1, 2027, 3:30\sAM/)
+  })
+
   it('MSF_ANY_SET_BR_007: goes by the device again for the next user', async () => {
     const api = { ...accountsApi({ Alice: { timeZone: 'Asia/Tokyo' } }).api, ...orders }
     const page = await openPage({ url: '/orders', api })
@@ -442,8 +597,11 @@ describe('the time of an order', () => {
   })
 
   it('MSF_ANY_SET_BR_006: the opening hours go by the clock of the shop', async () => {
+    // 10:30 in the morning at the shop, 22:30 in New York: only one of them is open.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-02T03:30:00Z') })
     const first = await openPage({ url: '/first-visit', api: accountsApi().api })
     const hours = first.main().text()
+    expect(hours).toContain('Open now')
     const second = await openPage({ url: '/first-visit', api: accountsApi({ Alice: { timeZone: 'America/New_York' } }).api })
     expect(second.main().text()).toBe(hours)
   })

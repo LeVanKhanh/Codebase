@@ -50,7 +50,7 @@ The specs quote the English texts of the site. In another language the site says
 - **Languages offered and the texts of the shop:** `src/TpdTemplate.Client/src/shared/shop/`
 - **Dates, numbers and amounts:** `src/TpdTemplate.Client/src/shared/format.ts`
 - **Refusals:** `src/TpdTemplate.Client/src/shared/api/apiError.ts` · `src/TpdTemplate.Client/src/shared/ui/ErrorAlert.vue`
-- **Where to change the language:** `src/TpdTemplate.Client/src/shared/ui/LanguageSwitch.vue` · `src/TpdTemplate.Client/src/app/App.vue` · `src/TpdTemplate.Client/src/features/auth/SignInPage.vue`
+- **Where to change the language:** `src/TpdTemplate.Client/src/shared/ui/LanguageSwitch.vue` · `src/TpdTemplate.Client/src/app/AppSwitches.vue` · `src/TpdTemplate.Client/src/features/auth/SignInPage.vue`
 - **Title of the tab, language of the page:** `src/TpdTemplate.Client/src/app/router.ts` · `src/TpdTemplate.Client/src/app/App.vue` · `src/TpdTemplate.Client/index.html`
 - **Every page and component with a text:** `src/TpdTemplate.Client/src/app/`, `src/TpdTemplate.Client/src/features/`
 - **Tests:** `src/TpdTemplate.Client/src/app/site-tests/languages.test.ts` · `src/TpdTemplate.Client/src/app/startVisit.test.ts` · `src/TpdTemplate.Client/src/shared/ui/ErrorAlert.test.ts` · `src/TpdTemplate.Client/src/features/auth/GoogleSignInButton.test.ts` · `src/TpdTemplate.Client/e2e/languages.spec.ts`

@@ -44,21 +44,32 @@ export function useMySettings() {
   return useQuery({ queryKey: settingsKeys.mine, queryFn: ({ signal }) => getMySettings(signal), staleTime: 0 })
 }
 
+/** The change that was sent last, or waits to be. `answered` never fails. */
+let last: { started: Started; answered: Promise<void> } | undefined
+
 /** Returns at once, with a promise for the answer: whoever changes a setting twice has to know which change was the last one. */
 export function useChangeMySettings() {
   const queryClient = useQueryClient()
   const { mutateAsync } = useMutation({
     ...sentOnce,
-    // One after the other, so that the last choice is also the last one to be saved.
-    scope: { id: 'my-settings' },
-    mutationFn: changeMySettings,
+    // One after the other, so that the last choice is also the last one to be saved. Not with the `scope` of Vue Query: it drops those that
+    // wait when the user changes, and nobody would hear that they were not saved.
+    mutationFn: async ({ change, started, before }: { change: MySettingsChange; started: Started; before?: Promise<void> }) => {
+      await before
+      if (!started.isSameUser()) throw new Error('The user it was for is not signed in any more.')
+      await changeMySettings(change)
+    },
   })
   return (change: MySettingsChange): { started: Started; saved: Promise<void> } => {
     const started = startNow(change)
+    // Nobody waits for the changes of the user before them.
+    const before = last?.started.isSameUser() ? last.answered : undefined
     async function send(): Promise<void> {
-      await mutateAsync(change)
+      await mutateAsync({ change, started, before })
       if (started.isSameUser()) await keepSaved<MySettings>(queryClient, settingsKeys.mine, change)
     }
-    return { started, saved: send() }
+    const saved = send()
+    last = { started, answered: saved.catch(() => {}) }
+    return { started, saved }
   }
 }

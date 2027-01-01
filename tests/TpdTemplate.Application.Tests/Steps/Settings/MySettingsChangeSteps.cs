@@ -23,6 +23,9 @@ public sealed class MySettingsChangeSteps(ScenarioContextBase context)
         return context.TrySend(ChangeOf(setting, value));
     }
 
+    [When("the own settings are changed without naming one")]
+    public Task WhenNothingNamed() => context.TrySend(new MySettingsChange.Command(null, null, null));
+
     [When("the own setting \"TimeZone\" is changed to a name of {int} letters")]
     public Task WhenLongTimeZone(int length) => WhenChanged("TimeZone", new string('a', length));
 

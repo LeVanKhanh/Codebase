@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineAsyncComponent } from 'vue'
+import { defineAsyncComponent, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { followAccount } from '@/features/settings/mySettings'
 import { shopText, t } from '@/shared/language/language'
@@ -20,11 +20,27 @@ const route = useRoute()
 const router = useRouter()
 const session = useSessionStore()
 
+// Set before the first await, so that a second answer finds it.
+const isCompleting = ref(false)
+
 async function completeSignIn(token: string): Promise<void> {
+  if (isCompleting.value) return
+  isCompleting.value = true
+  const page = wantedPage(route)
+  // Whoever opens another page in the meantime stays there.
+  let isLeaving = false
+  const stopWatching = router.beforeEach(() => {
+    isLeaving = true
+  })
   session.signIn(token)
-  // So that the page they wanted appears in their language and brightness. It takes 1 second at most.
-  await followAccount()
-  await router.push(wantedPage(route))
+  try {
+    // So that the page they wanted appears in their language and brightness. It takes 1 second at most.
+    await followAccount()
+    stopWatching()
+    if (!isLeaving) await router.push(page)
+  } finally {
+    isCompleting.value = false
+  }
 }
 </script>
 
@@ -51,10 +67,13 @@ async function completeSignIn(token: string): Promise<void> {
             <p class="text-balance text-toned">{{ shopText(shop.welcomeText) }}</p>
           </div>
 
-          <GoogleSignInButton v-if="googleClientId" :client-id="googleClientId" @signed-in="completeSignIn" />
-          <USeparator v-if="googleClientId && DevelopmentSignInForm" label="or" />
-          <DevelopmentSignInForm v-if="DevelopmentSignInForm" @signed-in="completeSignIn" />
-          <p v-else-if="!googleClientId" class="text-center text-toned">{{ t('signIn.noProvider') }}</p>
+          <!-- Pale only when it takes a while. -->
+          <div :inert="isCompleting" class="space-y-6 transition-opacity delay-200 inert:opacity-60">
+            <GoogleSignInButton v-if="googleClientId" :client-id="googleClientId" @signed-in="completeSignIn" />
+            <USeparator v-if="googleClientId && DevelopmentSignInForm" label="or" />
+            <DevelopmentSignInForm v-if="DevelopmentSignInForm" @signed-in="completeSignIn" />
+            <p v-else-if="!googleClientId" class="text-center text-toned">{{ t('signIn.noProvider') }}</p>
+          </div>
         </div>
       </div>
     </div>

@@ -54,7 +54,13 @@ says how each one is proven.
 | `MYSET:BR1` | A visitor is refused, and the request cannot name another user | `MYSET:BR1` | API | passed |
 | `MYSET:BR1` | A choice that waits for its turn when the user signs out is never saved for the next user | `MYSET:BR1`, `BR5` | web | passed |
 | `MYSET:BR5` | A switch that cannot save leaves its choice on the page, and "Save" tries again | `MYSET:BR5` | web | passed |
-| `MYSET:BR6` | The sign-in has expired when "Save" is used | `MYSET:BR6`, `NAV:BR17` | web | passed |
+| `MYSET:BR6` | The sign-in has expired: a change that was sent, or was waiting, is reported, but not to the next user | `MYSET:BR6`, `NAV:BR17` | web | passed |
+| `MYSET:BR6` | A message stays, however many others come, and goes away with the user | `MYSET:BR6` | web | passed |
+| `MYSET:BR5` | A choice that failed and was replaced by a later one gives no message; a switch used during "Save" is the later choice | `MYSET:BR5` | web | passed |
+| `MYSET:BR1` | A change that is saved late shows nothing to the next user | `MYSET:BR1` | web | passed |
+| `MYSET:BR4` | The times of orders go by a time zone as soon as it is saved | `MYSET:BR4`, `FOLLOW:BR6` | web | passed |
+| `MYSET:BR4` | A change that names no setting changes nothing | `MYSET:BR4` | application | passed |
+| `SIGNIN:BR2` | While the settings are awaited: a second sign-in, and another page that is opened | `SIGNIN:BR2`, `MENU:BR11` | start | passed |
 | `MYSET:BR7` | Every time zone of the browser, under its name of today | `MYSET:BR7` | `src/shared/timeZone.test.ts` | passed |
 | `MYSET:BR8` | The placeholder is there, and nothing can be saved | `MYSET:BR8` | web | passed |
 | `DEFAULTS:BR7` | Who has set both does not wait for the defaults | `FOLLOW:BR1`, `DEFAULTS:BR7` | start | passed |
@@ -97,3 +103,20 @@ State: `planned`, `written`, `passed` or `failed: <cause>`.
 - Ten faults were put into a copy of the client, one at a time, such as a late answer that is applied at once, or changes that are not sent one after the other. A test noticed each of them.
 - Changed tests of other features: `NAV_ANY_MNU_HP_003` and `NAV_ANY_MNU_PM_004` (`NAV:BR5`), and `SIN_ANY_USR_PM_002`, which looked at the last request and now looks at the first one, because signing in also
   asks for the settings (`FOLLOW:BR3`).
+
+### After the review
+
+2027-01-01, on top of `365f03e`:
+
+| Tests | Result |
+|---|---|
+| Application | 156 of 156 |
+| API | 73 of 73 |
+| Vitest | 479 of 479 |
+| Playwright, all of them, in Edge | 148 of 148 |
+
+- The tests of findings 1 to 4 were written first and failed on `365f03e`.
+- 17 faults were put into copies of the client, one at a time: the eight that the review had found without a test, and nine in what was changed since. A test noticed each of them.
+- `NAV_ANY_MNU_HP_003` now chooses "My settings" in the menu. Before, it was marked as passed without that step.
+- `MSF_ANY_SET_BR_006` has a clock of its own: 10:30 at the shop, when it is closed by the clock of New York.
+- The migration and two first changes at the same moment were not run again on SQL Server: the code of the API has not changed since.

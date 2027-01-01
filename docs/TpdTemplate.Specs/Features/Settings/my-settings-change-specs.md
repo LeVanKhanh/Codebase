@@ -25,7 +25,7 @@
 - **BR3:** The page "My settings" shows each setting as it holds for the user at that moment: what their account has; where the account has nothing, what this browser remembers; and without that "Default of the site", or "By device" for the time zone. A setting that comes only from the browser says that it is in this browser only until they save. The page says that the settings count on every device on which they sign in. The languages are listed under their own names (`LANG:BR3`). When the shop offers one language, the page has no setting for the language.
 - **BR4:** Nothing on the page changes the site until the user uses "Save". It can be used once they changed something on the page, or when a setting is in this browser only. Only those settings are sent, so two devices that change different settings do not undo each other; when both change the same one, the later change counts. The change is sent once: the button is locked until the answer arrives, and nothing is repeated by itself. Then the site confirms it and applies it at once (`LANG:BR4`), and the page shows what is saved. When it is refused or fails, the site stays as it was, says so, and what the user chose is still on the page.
 - **BR5:** When a signed-in user uses one of the switches, the site changes at once, and the choice is saved in their account without "Save". Of several choices in a row the last one counts, in the account too. When it cannot be saved, the site keeps the choice, and says that it is not in their account and may be gone the next time they load the site. A switch that is used while "My settings" is open changes that setting on the page too.
-- **BR6:** A change that could not be saved is reported on whatever page is open by then, until the user closes the message. Somebody who has signed out in the meantime gets no message.
+- **BR6:** A change that could not be saved is reported on whatever page is open by then, also when the sign-in expired in the meantime, until the user closes the message or somebody signs in or out. Somebody who has signed out in the meantime gets no message.
 - **BR7:** The list of time zones has every one that the browser knows, each with its region, its city and its present distance from Greenwich, such as "Asia / Ho Chi Minh (GMT+7)". Typing a part of the region or of the city finds it, with or without accents. A city has the name it has today: Ho Chi Minh, not Saigon.
 - **BR8:** While the settings load, a placeholder has their place. When loading fails, the page says so and offers to try again, and nothing can be saved there.
 - **BR9:** Everything on the page can be reached and used with the keyboard, the list of time zones included, and a screen reader says what each setting is and what is chosen. Every button and every choice can be touched on an area of at least 44 × 44 pixels. On a screen that is 375 pixels wide or more, every text is shown whole and the page does not move sideways.
@@ -41,7 +41,7 @@
 - **Errors:** `src/TpdTemplate.Application/Features/Settings/Common/SettingsErrors.cs`
 - **Controller:** `src/TpdTemplate.Api/Controllers/UsersController.cs`
 - **Domain:** `src/TpdTemplate.Domain/Settings/UserSettings.cs` · `src/TpdTemplate.Domain/Enums/UserAppearance.cs`
-- **Web client:** `src/TpdTemplate.Client/src/features/settings/MySettingsPage.vue`, with `save.ts` and `lastingMessages.ts` beside it (BR4, BR6) · `src/TpdTemplate.Client/src/shared/timeZone.ts` (BR7) · `src/TpdTemplate.Client/src/features/settings/switches.ts` (BR5), for the switches `src/TpdTemplate.Client/src/shared/ui/LanguageSwitch.vue` · `src/TpdTemplate.Client/src/shared/ui/AppearanceSwitch.vue`
+- **Web client:** `src/TpdTemplate.Client/src/features/settings/MySettingsPage.vue`, with `save.ts` and `lastingMessages.ts` beside it (BR4, BR6) · `src/TpdTemplate.Client/src/shared/timeZone.ts` (BR7) · `src/TpdTemplate.Client/src/features/settings/switches.ts` (BR5), for the switches `src/TpdTemplate.Client/src/app/AppSwitches.vue` · `src/TpdTemplate.Client/src/shared/ui/LanguageSwitch.vue` · `src/TpdTemplate.Client/src/shared/ui/AppearanceSwitch.vue`
 - **Tests:** `tests/TpdTemplate.Application.Tests/Features/Settings/MySettingsChange.feature` · `tests/TpdTemplate.Application.Tests/Steps/Settings/MySettingsChangeSteps.cs` · `tests/TpdTemplate.Api.Tests/AuthenticationTests.cs` (BR1) · of the web client `src/app/site-tests/my-settings.test.ts`, `e2e/my-settings.spec.ts`, and `src/features/settings/MySettingsPage.stories.ts` for how it looks
 
 ## Domain Dependencies
@@ -284,9 +284,10 @@ When she <does> before the answer arrives, and then the change fails
 Then <result>
 
 Examples:
-  | does         | result                                                                        |
-  | goes to Home | Home says that her settings could not be saved, until she closes the message  |
-  | signs out    | there is no message                                                           |
+  | does                                          | result                                                                         |
+  | goes to Home                                  | Home says that her settings could not be saved, until she closes the message   |
+  | signs out                                     | there is no message                                                            |
+  | is still on the page when her sign-in expires | the sign-in page says the same, until she closes the message or signs in again |
 ```
 
 #### MSC_ANY_SET_BR_013: A shop with one language

@@ -69,6 +69,16 @@ describe('the items', () => {
     expect(accountMenu().text()).toMatch(content)
   })
 
+  it('NAV_ANY_MNU_HP_003: "My settings" in the menu on her name opens them, and no item stands out', async () => {
+    const { app, title } = await open('/', { token: createToken({ name: 'Alice Martin' }) })
+    await menuOf(app).user('Alice Martin')!.trigger('click')
+    const mySettings = () => new DOMWrapper(document.body).findAll('[role="menuitem"]').find((entry) => entry.text() === 'My settings')
+    await vi.waitFor(() => expect(mySettings()).toBeDefined())
+    await mySettings()!.trigger('click')
+    await vi.waitFor(() => expect(title()).toBe('My settings'), { timeout: 5000 })
+    expect(menuOf(app).current()).toEqual([])
+  })
+
   it.each([
     ['the first and the last word of a name', { name: 'Lê Văn Khánh' }, 'LK', 'Lê Văn Khánh'],
     ['one word', { name: 'Zoë' }, 'Z', 'Zoë'],

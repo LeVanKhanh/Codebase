@@ -13,7 +13,7 @@ export function handleExpiredSignIn(router: Router): () => void {
   let wantedRoute = router.currentRoute.value
 
   function check(): void {
-    if (session.token && !session.getAccessToken()) session.signOut()
+    if (session.token && !session.getAccessToken()) session.expire()
     const needsSignIn = wantedRoute.matched.length > 0 && !wantedRoute.meta.allowAnonymous
     if (!session.token && needsSignIn) void router.push({ name: 'sign-in', query: { redirect: wantedRoute.fullPath } })
   }
@@ -41,7 +41,7 @@ export function handleExpiredSignIn(router: Router): () => void {
   return () => {
     // Several requests can be refused at once, and a visitor has no sign-in that could have expired.
     if (!session.token) return
-    session.signOut()
+    session.expire()
     check()
   }
 }

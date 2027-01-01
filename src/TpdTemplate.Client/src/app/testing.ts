@@ -118,7 +118,7 @@ export async function open(url: string, { token, api = {}, categories = [], devi
   vi.stubGlobal('google', { accounts: { id: google } })
 
   // A page that is loaded knows nothing of the user before it. In a test the variables of the modules are still there.
-  forgetUser(false)
+  forgetUser()
   const pinia = createPinia()
   setActivePinia(pinia)
   const session = useSessionStore()

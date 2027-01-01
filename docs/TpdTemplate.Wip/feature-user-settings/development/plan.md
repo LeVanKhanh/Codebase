@@ -7,10 +7,11 @@ Owner: `development-agent`. Starts when the specs are approved.
 **Design**
 
 - The row of a user comes into being with their first change. Until then the API answers three times null, which means "never set" and not "default of the site": the browser then keeps what it remembers.
-- `shared/` knows nothing about accounts. The switches there change the browser as before and say that they were used; `app/App.vue` passes that on to `features/settings/switches.ts`, which saves it.
+- `shared/` knows nothing about accounts. The switches there change the browser as before and say that they were used; `app/AppSwitches.vue` passes that on to `features/settings/switches.ts`, which saves it.
 - `features/settings/mySettings.ts` is the one place that takes on what an account has. Everything that is asked or sent gets a mark of the moment it started, so that a late answer knows whether the user is still
   the same one and whether they have chosen again.
-- Changes of one's own settings are sent one after the other (a `scope` of Vue Query). So the last choice is also the last one to be saved, and one that still waits when the user signs out is never sent.
+- Changes of one's own settings are sent one after the other (`useChangeMySettings`). So the last choice is also the last one to be saved, and one that still waits when the user signs out is never sent. When the
+  sign-in expires it is not sent either, but reported: the session knows the one from the other (`hasExpired`).
 - "By device" is remembered as `device`, next to `light`, `dark` or a language. The `auto` that VueUse once wrote stays no choice (`DEFAULTS:BR2`).
 - Browsers list some cities under an earlier name, such as Asia/Saigon. `shared/timeZone.ts` has the twelve of them with the name of today. The account gets the name that the browser lists, and both names are
   recognised when they come back.
@@ -24,8 +25,8 @@ Owner: `development-agent`. Starts when the specs are approved.
 | `MYSET:BR2` | `UserSettings`, `UserAppearance`, `UserSettingsConfig` | `USER_SETTINGS_INVALID` (invariant) | done |
 | `MYSET:BR3`, `BR8`, `BR9` | `features/settings/MySettingsPage.vue` | | done |
 | `MYSET:BR4` | `UserSettings.Change`; `change` in `MySettingsPage.vue`; `features/settings/save.ts` | | done |
-| `MYSET:BR5` | `features/settings/switches.ts`, `app/App.vue`, `useChangeMySettings` in `features/settings/queries.ts` | | done |
-| `MYSET:BR6` | `features/settings/save.ts`, `lastingMessages.ts`, `concernsUser` in `mySettings.ts` | | done |
+| `MYSET:BR5` | `features/settings/switches.ts`, `app/AppSwitches.vue`, `useChangeMySettings` in `features/settings/queries.ts` | | done |
+| `MYSET:BR6` | `features/settings/save.ts`, `lastingMessages.ts`, `concernsUser` in `mySettings.ts`, `hasExpired` in `features/auth/session.ts`, `app/App.vue` | | done |
 | `MYSET:BR7` | `shared/timeZone.ts` | | done |
 | `MYSET:BR10` | `UserSettings` is no `ITrackingHistoryEntity` | | done |
 | `MYSET:VR1`, `VR2`, `VR3` | `MySettingsChange.Validator` | by property | done |
@@ -82,3 +83,18 @@ Owner: `development-agent`. Starts when the specs are approved.
 
 - The story of the page is type-checked, but was not opened in Storybook.
 - For at most 1 second after signing in, the sign-in page is still there with its two switches. What is chosen in that moment is not saved, and the account comes first.
+
+## Findings of the review
+
+By an agent that did not write the code, 2027-01-01, of `365f03e`: **Request changes**. Nothing was found in the API, the migration or the permissions.
+
+| # | Severity | Finding | Rule | Fixed in |
+|---|---|---|---|---|
+| 1 | major | Nuxt UI shows the five newest messages only, so five confirmations, such as of "Add", pushed out a message that has to stay | `MYSET:BR6`, `SETTINGS:BR6` | no limit in `app/App.vue`; the switches are in `app/AppSwitches.vue`, because above `UApp` the limit of five would still hold |
+| 2 | minor | While the site waits for the settings after signing in, a second sign-in emptied the bag and led to Home, and whoever opened another page was taken away from it | `SIGNIN:BR2`, `MENU:BR11` | `completeSignIn` in `features/auth/SignInPage.vue` |
+| 3 | minor | "Save" that waits behind a switch got lost without a message when the sign-in had expired | `MYSET:BR6` | `useChangeMySettings` in `features/settings/queries.ts` |
+| 4 | minor | Somebody who had signed out could still get the message, when the API refused the sign-in | `MYSET:BR6`, `SETTINGS:BR6` | `hasExpired` in `features/auth/session.ts`, `concernsUser` in `features/settings/mySettings.ts` |
+| 5 | minor | Eight rules had code that works, but no test that would notice a fault, and `NAV_ANY_MNU_HP_003` was marked as passed although no test chose "My settings" | | [testing/plan.md](../testing/plan.md#after-the-review) |
+| 6 | minor | The README of the client named `session.signIn` for another identity provider, which would skip the settings; a spec did not name `shared/timeZone.ts` | `FOLLOW:BR3` | `src/TpdTemplate.Client/README.md`, `first-visit-page-specs.md` |
+
+Two questions went to the requester; see the decisions in [README.md](../README.md#decisions).

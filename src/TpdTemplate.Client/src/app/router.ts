@@ -119,7 +119,7 @@ export function createAppRouter(history = createWebHistory(import.meta.env.BASE_
     const session = useSessionStore()
     const isSignedIn = session.getAccessToken() !== undefined
     // Once a sign-in has expired, a page that everybody may open shows a visitor.
-    if (!isSignedIn && session.token) session.signOut()
+    if (!isSignedIn && session.token) session.expire()
     // The sign-in page has no menu, so it would be a dead end for somebody who is already signed in.
     if (to.name === 'sign-in' && isSignedIn) return wantedPage(to)
     if (to.meta.allowAnonymous || isSignedIn) return true
