@@ -1,8 +1,8 @@
 # Feature: Start with the defaults of the site
 
 ## Spec Links
-- **Source Feature:** `feature-site-settings`
-- **Depends on:** [`site-settings-change-specs.md`](site-settings-change-specs.md) (must stay consistent: which settings there are) · [`site-language-specs.md`](../Languages/site-language-specs.md) (must stay consistent: the choice of a language, and the first visit) · [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (the languages offered)
+- **Source Feature:** `feature-user-settings`
+- **Depends on:** [`site-settings-change-specs.md`](site-settings-change-specs.md) (must stay consistent: which settings there are) · [`site-language-specs.md`](../Languages/site-language-specs.md) (must stay consistent: the choice of a language, and the first visit) · [`my-settings-change-specs.md`](my-settings-change-specs.md) and [`my-settings-follow-specs.md`](my-settings-follow-specs.md) (must stay consistent: the choice of a signed-in user) · [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (the languages offered)
 - **Citation prefix:** `DEFAULTS:` · **Scenario-id prefix:** `SDF_ANY_SIT`
 - **Last synced:** 2027-01-01
 
@@ -11,6 +11,7 @@
 | ID | Title | Summary (Purpose & Expectation) | Status | Date |
 |---|---|---|---|---|
 | `feature-site-settings` | The defaults reach everybody | Somebody who has not chosen gets the language and the brightness that the administrator set | Active | 2026-12-31 |
+| `feature-user-settings` | A choice can come from the account | What a signed-in user set for themselves counts as their choice on every device, and they can go back to the default | Active | 2027-01-01 |
 
 ## Persona
 - **Visitor**, signed in or not: sees the site as the shop wants it, until they choose for themselves.
@@ -20,13 +21,13 @@
 "Light or dark" is how the site looks. The two switches are those at the top of the page (`NAV:BR6`) and on the sign-in page (`SIGNIN:BR7`).
 
 ## Business Rules (PO input)
-- **BR1:** What somebody chose comes first; then the default that an administrator set (`SETTINGS:BR2`); and when that is "By device", what their device says. The language, and light or dark, are decided separately.
-- **BR2:** Somebody has chosen once they used the switch for it in this browser. A default never replaces a choice, also when it changes later, and is never remembered as one.
-- **BR3:** The browser remembers the choice of light or dark, whoever uses it and also after signing out.
+- **BR1:** What somebody chose comes first; then the default that an administrator set (`SETTINGS:BR2`); and when that is "By device", what their device says. The language, and light or dark, are decided separately. A choice can itself be "By device" (`MYSET:BR2`); then the default does not count.
+- **BR2:** Somebody has chosen once they used the switch for it in this browser, or once an account brought a choice to it (`FOLLOW:BR4`). A default never replaces a choice, also when it changes later, and is never remembered as one. Only "Default of the site" in "My settings" takes a choice away (`MYSET:BR2`).
+- **BR3:** The browser remembers the choice of light or dark, whoever uses it and also after signing out. For a signed-in user their account remembers it too (`MYSET:BR5`), and the account comes first (`FOLLOW:BR1`).
 - **BR4:** "By device" means for the language what `LANG:BR5` says about the browser. For light or dark it means what the device asks for, and light when it asks for nothing.
 - **BR5:** The defaults are the same for everybody, signed in or not, and hold on every page, the sign-in page included. Everybody can read them; nobody learns from them who changed them or when.
 - **BR6:** A changed default counts from the next time somebody loads the site. It does not change a page that is already open.
-- **BR7:** Somebody who has not chosen both waits for the defaults before the first page appears, at most 1 second. Where the shop offers one language there is none to choose, so whoever has chosen light or dark does not wait. When the defaults are not there by then, or cannot be loaded, the site uses the ones that this browser got last, and without those "By device". It gives no message, and an answer that comes later does not change what is on the screen. So the site never starts in one language or brightness and then changes to another by itself.
+- **BR7:** Somebody who has not chosen both waits for the defaults before the first page appears, at most 1 second. Where the shop offers one language there is none to choose, so whoever has chosen light or dark does not wait. A signed-in user also waits for their own settings (`FOLLOW:BR3`), within the same second, and for the defaults only when those settings leave something to them. When the defaults are not there by then, or cannot be loaded, the site uses the ones that this browser got last, and without those "By device". It gives no message, and an answer that comes later does not change what is on the screen. So the site never starts in one language or brightness and then changes to another by itself.
 - **BR8:** A default language that the shop does not offer counts as "By device".
 
 ## Target (Dev input)
@@ -50,7 +51,7 @@ None.
 
 ## Inputs (Dev input)
 - **Request:** none
-- **Choice of the user:** kept in the browser, for the language (`LANG:BR6`) and for light or dark (BR3)
+- **Choice of the user:** kept in the browser, for the language (`LANG:BR6`) and for light or dark (BR3), and for a signed-in user in their account (`FOLLOW:BR1`)
 - **Last defaults:** kept in the browser, apart from the choices (BR2, BR7)
 
 ## Output (Dev input)
@@ -128,7 +129,7 @@ And she is signed in and has chosen dark
 When she signs out
 And she loads the page again
 Then the site is dark
-When Bob signs in with the same browser
+When Bob, whose account has no settings, signs in with the same browser
 Then the site is dark
 ```
 
@@ -187,7 +188,7 @@ Examples:
 Validates: BR7
 ```gherkin
 Given the shop offers <languages>
-And Alice has chosen <choice>
+And Alice, who is not signed in, has chosen <choice>
 When she opens Home, and the defaults come after 3 seconds
 Then Home appears at once, as she chose
 

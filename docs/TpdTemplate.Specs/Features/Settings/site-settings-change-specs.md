@@ -1,16 +1,17 @@
 # Feature: Change the site settings
 
 ## Spec Links
-- **Source Feature:** `feature-site-settings`
+- **Source Feature:** `feature-user-settings`
 - **Depends on:** [`site-settings-defaults-specs.md`](site-settings-defaults-specs.md) (must stay consistent: what a setting does) · [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (the languages offered) · [`site-language-specs.md`](../Languages/site-language-specs.md) (names of languages, texts and refusals) · [`app-navigation-specs.md`](../Navigation/app-navigation-specs.md) (must stay consistent: who finds the page) · [`user-current-specs.md`](../Users/user-current-specs.md) (who is an administrator)
 - **Citation prefix:** `SETTINGS:` · **Scenario-id prefixes:** `SSC_ADM_SET`, `SSC_ANY_SET`
-- **Last synced:** 2026-12-31
+- **Last synced:** 2027-01-01
 
 ## User Stories History (PO input)
 
 | ID | Title | Summary (Purpose & Expectation) | Status | Date |
 |---|---|---|---|---|
 | `feature-site-settings` | Defaults set by an administrator | An administrator sets the default language and the default for light or dark on a page of the site, without a new build | Active | 2026-12-31 |
+| `feature-user-settings` | No failure goes unseen | An administrator who left the page learns that a change was not saved | Active | 2027-01-01 |
 
 ## Persona
 - **Administrator**: sets what somebody gets who has not chosen for themselves.
@@ -26,7 +27,7 @@ The texts quoted here are the English ones (`LANG:BR2`).
 - **BR3:** A change touches only the settings that the administrator changed; the other one stays as it is at that moment. When two administrators change the same setting one after the other, the later change counts.
 - **BR4:** Every change, the first one included, is recorded in the change history: the setting, old value, new value, who and when. A change to the value that a setting already has records nothing.
 - **BR5:** The page "Site settings" shows both settings with their present values. It says that they are for everybody who has not chosen for themselves, and that they count from the next time somebody loads the site. The languages are listed under their own names (`LANG:BR3`), after "By device". A language that the shop does not offer is shown as "By device", because that is what it does (`DEFAULTS:BR8`). When the shop offers one language, the page has no setting for the language.
-- **BR6:** Nothing changes until the administrator uses "Save", which cannot be used as long as nothing was changed on the page. The change is sent once: the button is locked until the answer arrives, and nothing is repeated by itself. Then the site confirms it, and the page shows what is saved. When it is refused or fails, the site says so, and what the administrator chose is still there.
+- **BR6:** Nothing changes until the administrator uses "Save", which cannot be used as long as nothing was changed on the page. The change is sent once: the button is locked until the answer arrives, and nothing is repeated by itself. Then the site confirms it, and the page shows what is saved. When it is refused or fails, the site says so, and what the administrator chose is still there. Whoever has left the page by then is told on the page that is open, until they close the message; whoever has signed out gets no message.
 - **BR7:** Somebody who is signed in, but is not an administrator, and opens the address of the page reads that it is for administrators only. They see no setting. A visitor signs in first (`SIGNIN:BR2`).
 - **BR8:** While the settings load, a placeholder has their place. When loading fails, or the site cannot find out whether somebody is an administrator, the page says that it did not work and offers to try again, and nothing can be saved.
 
@@ -214,6 +215,28 @@ Validates: VR3
 Given Root is signed in as administrator
 When the site setting "Language" is changed to "vi" while someone else is changing the site settings
 Then the one who saves last is refused with "CONCURRENCY_CONFLICT"
+```
+
+#### SSC_ADM_SET_BR_010: The page was left before the answer
+Validates: BR6
+```gherkin
+Given Test User is signed in as an administrator, and has used "Save" on Site settings
+When they <do> before the answer arrives, and then the change fails
+Then <result>
+
+Examples:
+  | do           | result                                                                            |
+  | go to Home   | Home says that the site settings could not be saved, until they close the message |
+  | sign out     | there is no message                                                               |
+```
+
+#### SSC_ADM_SET_BR_011: Back on the page before the answer
+Validates: BR6
+```gherkin
+Given Test User is signed in as an administrator, has chosen "Dark" on Site settings, and has used "Save"
+When they go to Home and back to Site settings before the answer arrives
+And the change is saved, and the settings that were read before it arrive only then
+Then the page shows "Dark"
 ```
 
 ### Permission Scenarios

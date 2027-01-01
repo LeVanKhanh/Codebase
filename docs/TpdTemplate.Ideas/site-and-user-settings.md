@@ -1,6 +1,6 @@
 # Idea: Settings of the site and of each user
 
-- **Status:** split into features; feature 1 (`feature-site-settings`) is done, 2027-01-01
+- **Status:** split into features; feature 1 (`feature-site-settings`) is done, and feature 2 (`feature-user-settings`) is in progress, 2027-01-01
 - **Date:** 2026-12-31
 
 ## Idea
@@ -25,6 +25,13 @@ Everything outside *Decided* is a suggestion or a finding of the agent.
    menu on the name of the user and add no item to the sidebar.
 4. **Visitors** go on using the two switches at the top of the page, and their browser remembers the choice, as today.
 
+2027-01-01, the requester's answer to the proposals for feature 2: "Agreed, write the specs".
+
+5. **Signing in on a browser with another choice:** the account counts. A setting that the account does not have stays as the browser has it, and is not copied into the account by itself.
+6. **After signing out** the browser keeps the language and the brightness that are on the screen.
+7. **The two switches at the top** change the site at once, and for a signed-in user they also save to the account.
+8. **The time zone** of a user counts only for the time an order was placed.
+
 ## What exists today
 
 | | There is | What is in the way |
@@ -36,7 +43,7 @@ Everything outside *Decided* is a suggestion or a finding of the agent.
 
 ## Open questions
 
-1. Feature 2: somebody signs in on a browser that has another choice than their account. Which one counts, and what stays in the browser after they sign out?
+1. Feature 2: answered, see 5 and 6 under *Decided*.
 2. Feature 3: the day of an order that was placed before the time zone changed. And does the export count days of the shop, too (`QUERY:BR7`)?
 3. Feature 4: is an amount in another currency only shown for information, or can somebody order in it? Where does a rate for VND come from?
 
@@ -45,7 +52,7 @@ Everything outside *Decided* is a suggestion or a finding of the agent.
 | # | Feature | Outcome, in one sentence | Slices, new or changed | Depends on | Started as |
 |---|---|---|---|---|---|
 | 1 | Site settings | An administrator sets which language and which of light and dark somebody gets who has not chosen | read the site settings, change the site settings: **new specs**; language of the site, menu of the site: changed | | `feature-site-settings` |
-| 2 | User settings | A signed-in user has their own language, light or dark, and time zone on every device | read and change one's own settings: new; `LANG:BR6`, `NAV:BR5` | 1 | |
+| 2 | User settings | A signed-in user has their own language, light or dark, and time zone on every device | read and change one's own settings: **new specs**; `LANG:BR6`, `DEFAULTS:BR1` to `BR3` and `BR7`, `NAV:BR5`, `SETTINGS:BR6` | 1 | `feature-user-settings` |
 | 3 | Time zone of the shop | The day of the shop starts at midnight at the shop | the site settings: changed; `PRICE:BR2`, `PLACE:BR4`, `QUERY:BR7`, `VISIT:BR10`, and *Always true* 9 | 1 | |
 | 4 | Currency, later | Somebody sees prices, or orders, in another currency | `SHOP:BR7`, `PLACE:BR5` | a source of rates that knows VND | |
 

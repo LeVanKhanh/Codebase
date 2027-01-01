@@ -1,10 +1,10 @@
 # Feature: Use the site in one's own language
 
 ## Spec Links
-- **Source Feature:** `feature-site-settings`
-- **Depends on:** [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (the languages offered, and the texts of the shop in each of them) · [`site-settings-defaults-specs.md`](../Settings/site-settings-defaults-specs.md) (must stay consistent: the default language)
+- **Source Feature:** `feature-user-settings`
+- **Depends on:** [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (the languages offered, and the texts of the shop in each of them) · [`site-settings-defaults-specs.md`](../Settings/site-settings-defaults-specs.md) (must stay consistent: the default language) · [`my-settings-change-specs.md`](../Settings/my-settings-change-specs.md) and [`my-settings-follow-specs.md`](../Settings/my-settings-follow-specs.md) (must stay consistent: the language of a signed-in user)
 - **Citation prefix:** `LANG:` · **Scenario-id prefix:** `LNG_ANY_SIT`
-- **Last synced:** 2026-12-31
+- **Last synced:** 2027-01-01
 
 ## User Stories History (PO input)
 
@@ -12,6 +12,7 @@
 |---|---|---|---|---|
 | `feature-languages` | English and Vietnamese | The site is in English and can be translated into other languages, Vietnamese first, so that guests read it in their own | Active | 2026-12-30 |
 | `feature-site-settings` | A default language | Somebody who has not chosen gets the language that the administrator set, before the one of their browser | Active | 2026-12-31 |
+| `feature-user-settings` | A language of one's own | The language of a signed-in user follows them to every device | Active | 2027-01-01 |
 
 ## Persona
 - **Visitor**, signed in or not: reads the site in the language they choose.
@@ -27,7 +28,7 @@ The specs quote the English texts of the site. In another language the site says
 - **BR3:** Everybody, signed in or not, can change the language on every page, the sign-in page included. Each language is listed under its own name: "English", "Tiếng Việt".
 - **BR4:** A choice applies at once to everything on the screen, messages that are already there included. The user stays on the page, and nothing that they typed or put in the bag is lost. Only a confirmation that disappears by itself may keep the earlier language.
 - **BR5:** Without an earlier choice, the site has the default language that an administrator set (`DEFAULTS:BR1`). When that is "By device", as long as nobody changes it, the site has the first of the languages set in the user's browser that the shop offers. A regional form, such as English of the United Kingdom, counts as its language. When the shop offers none of them, the site has the main language of the shop.
-- **BR6:** The browser remembers the choice, whoever uses it and also after signing out. A remembered language that the shop no longer offers counts as no choice.
+- **BR6:** The browser remembers the choice, whoever uses it and also after signing out. For a signed-in user their account remembers it too (`MYSET:BR5`), and the account comes first (`FOLLOW:BR1`). A signed-in user can also choose "By device" (`MYSET:BR2`): the site then has the language that BR5 gives for "By device", whatever the default is. A remembered language that the shop no longer offers counts as no choice.
 - **BR7:** A text without a translation is shown in English, never as an empty place or a technical name.
 - **BR8:** Dates, numbers and amounts are written the way of the chosen language. Only the writing changes, never the value or the currency.
 - **BR9:** A refusal of the API is shown in the chosen language when it has an error code that a page of the site can receive. It says the same as the English text, and names the products that are short and the stock that is left when the English text does. A refusal without such a code is shown in the English of the API. The heading above a refusal is always in the chosen language.
@@ -65,7 +66,7 @@ None.
 ## Inputs (Dev input)
 - **Languages offered:** a list, set by the shop, at least one - English and Vietnamese in the sample
 - **Main language:** one of them - English in the sample
-- **Choice of the user:** kept in the browser; nothing is kept until they choose
+- **Choice of the user:** kept in the browser, and for a signed-in user in their account; nothing is kept until they choose
 - **Languages of the browser:** a list in the order the user prefers
 - **Default language:** set by an administrator, "By device" at first (`SETTINGS:BR2`)
 
@@ -80,6 +81,7 @@ None.
 | Cancel an order | `ORDER_NOT_FOUND`, `ORDER_NOT_ELIGIBLE`, `CONCURRENCY_CONFLICT` (`STATUS:`) |
 | Adjust the stock | `PRODUCT_NOT_FOUND`, `PRODUCT_ADJUSTMENT_EXCEEDS_STOCK`, `PRODUCT_STOCK_TOO_HIGH`, `CONCURRENCY_CONFLICT` (`STOCK:`) |
 | Change the site settings | `CONCURRENCY_CONFLICT` (`SETTINGS:`) |
+| Change one's own settings | `CONCURRENCY_CONFLICT` (`MYSET:`) |
 
 `PRODUCT_STOCK_INSUFFICIENT` comes only when the stock changes while the order is being placed (Edge Cases of `PLACE:`), and without the numbers behind it. So its translation names neither the
 product nor the stock: it says that the stock has just changed, and to place the order again, which succeeds.
@@ -203,7 +205,7 @@ And she is signed in and has chosen Vietnamese
 When she signs out
 And she loads the page again
 Then the site is in Vietnamese
-When Bob signs in with the same browser
+When Bob, whose account has no settings, signs in with the same browser
 Then the site is in Vietnamese
 ```
 
@@ -373,9 +375,10 @@ Examples:
 | BR2 | That the Vietnamese texts are correct and sound natural: a person who speaks the language reads them. |
 
 ## Edge Cases
-- The confirmation e-mail (`PLACE:BR8`) and the exported file (`QUERY:BR8`) stay English: the server does not know the language of the user.
+- The confirmation e-mail (`PLACE:BR8`) and the exported file (`QUERY:BR8`) stay English, also for a user whose account has another language.
 - The form for signing in during development (`SIGNIN:BR5`) stays English: only developers see it.
 - The address of a page does not say the language. Whoever opens a link reads the page in their own.
 - A browser that refuses to store anything forgets the choice when the page is loaded again; then BR5 applies.
 - A second tab that is already open shows the new language at the latest when it is loaded again.
-- Times are shown in the time zone of the device, whatever the language.
+- The language does not decide the time zone: the time an order was placed is shown as `FOLLOW:BR6` says.
+- The regions and cities in the list of time zones have their English names in every language (Edge Cases of `MYSET:`).

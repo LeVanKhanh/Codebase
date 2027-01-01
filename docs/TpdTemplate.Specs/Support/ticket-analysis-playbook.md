@@ -176,6 +176,7 @@ Invariants of the domain. An earlier check normally answers first, so seeing one
 | `MONEY_CURRENCY_MISMATCH` | 422 | Two currencies added together |
 | `MONEY_RATE_INVALID` | 422 | The provider returned a rate of zero or less |
 | `SITE_SETTINGS_INVALID` | 422 | A site setting with a value that it cannot have |
+| `USER_SETTINGS_INVALID` | 422 | One's own setting with a value that it cannot have |
 
 ### 5.3 Field rules (422, `errorCode` null)
 
@@ -200,6 +201,9 @@ Match the message to the `VR` of the spec.
 | (no code) | "'To' must not be before 'From', and the period cannot exceed 366 days." | `To` of the export |
 | `SETTINGS_LANGUAGE_INVALID` | "Language must be 'device', or a language code of two or three lower-case letters." | `Language` of the site settings |
 | `SETTINGS_APPEARANCE_INVALID` | "Appearance must be ByDevice, Light or Dark." | `Appearance` of the site settings |
+| `USER_SETTINGS_LANGUAGE_INVALID` | "Language must be 'site', 'device', or a language code of two or three lower-case letters." | `Language` of one's own settings |
+| `USER_SETTINGS_APPEARANCE_INVALID` | "Appearance must be BySite, ByDevice, Light or Dark." | `Appearance` of one's own settings |
+| `USER_SETTINGS_TIME_ZONE_INVALID` | "TimeZone must be 'device', or the name of a time zone such as 'Asia/Ho_Chi_Minh'." | `TimeZone` of one's own settings |
 
 ---
 
