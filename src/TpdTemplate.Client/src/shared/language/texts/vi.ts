@@ -117,12 +117,18 @@ export const texts: Partial<Record<TextKey, string>> = {
   'order.status.Confirmed': 'Đã xác nhận',
   'order.status.Cancelled': 'Đã hủy',
 
-  'settings.help': 'Dành cho những ai chưa tự chọn. Thay đổi có hiệu lực từ lần tải trang tiếp theo.',
+  'settings.help': 'Các giá trị mặc định dành cho những ai chưa tự chọn. Thay đổi các giá trị này có hiệu lực từ lần tải trang tiếp theo.',
   'settings.language': 'Ngôn ngữ mặc định',
   'settings.appearance': 'Sáng hay tối mặc định',
   'settings.byDevice': 'Theo thiết bị',
   'settings.light': 'Sáng',
   'settings.dark': 'Tối',
+  'settings.timeZone': 'Múi giờ của quán',
+  'settings.timeZoneHelp':
+    'Múi giờ này quyết định khi nào quán bước sang ngày mới: cho giá bán, cho việc xuất đơn hàng và cho năm trong mã đơn hàng. Giờ mở cửa cũng tính theo múi giờ này. Thay đổi có hiệu lực ngay, với tất cả mọi người.',
+  'settings.timeZoneWarning':
+    'Đổi múi giờ có thể làm ngày hôm nay lùi lại hoặc tiến lên một ngày. Khi đó, giá mới có thể áp dụng sớm hoặc muộn hơn dự định, và sản phẩm vừa thêm hôm nay có thể chưa có giá, nên chưa đặt được cho đến khi lại đến ngày đó.',
+  'settings.searchTimeZone': 'Tìm theo khu vực hoặc thành phố',
   'settings.save': 'Lưu',
   'settings.saved': 'Đã lưu cài đặt trang',
   'settings.notSaved': 'Chưa lưu được cài đặt trang',
@@ -134,7 +140,6 @@ export const texts: Partial<Record<TextKey, string>> = {
   'mySettings.appearance': 'Sáng hay tối',
   'mySettings.timeZone': 'Múi giờ',
   'mySettings.timeZoneHelp': 'Dùng cho giờ đặt của các đơn hàng.',
-  'mySettings.searchTimeZone': 'Tìm theo khu vực hoặc thành phố',
   'mySettings.bySite': 'Mặc định của trang',
   'mySettings.onlyHere': 'Chỉ có ở trình duyệt này, cho đến khi bạn lưu',
   'mySettings.saved': 'Đã lưu cài đặt của bạn',

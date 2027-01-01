@@ -1,3 +1,4 @@
+using TpdTemplate.Application.Features.Settings.Common;
 using TpdTemplate.Domain.Primitives;
 using TpdTemplate.Domain.Products;
 using static TpdTemplate.Application.Common.Errors.ErrorMessageTypes;
@@ -58,7 +59,7 @@ public static class GetProductsPaged
     {
         public async Task<PagedResponse<Result>> Handle(Query request, CancellationToken cancellationToken)
         {
-            DateOnly today = clock.Today;
+            DateOnly today = (await unitOfWork.GetShopTimeZoneAsync(cancellationToken)).DayOf(clock.UtcNow);
             bool showStock = currentUser.IsAdmin;
             IQueryable<Product> products = unitOfWork.Product.Entities;
 

@@ -1,4 +1,5 @@
 using TpdTemplate.Application.Features.Products.Validators;
+using TpdTemplate.Application.Features.Settings.Common;
 using TpdTemplate.Domain.Products;
 using static TpdTemplate.Application.Common.Errors.ErrorMessageTypes;
 
@@ -44,9 +45,10 @@ public static class ProductAdd
     {
         public async Task<Result> Handle(Command request, CancellationToken cancellationToken)
         {
+            DateOnly today = (await unitOfWork.GetShopTimeZoneAsync(cancellationToken)).DayOf(clock.UtcNow);
             Product product = Product.Create(
                 request.Sku, request.Name, request.CategoryId, request.StockQuantity,
-                Money.Of(request.Price, request.Currency), clock.Today,
+                Money.Of(request.Price, request.Currency), today,
                 request.Description, request.Picture);
 
             await unitOfWork.Product.AddAsync(product, cancellationToken);

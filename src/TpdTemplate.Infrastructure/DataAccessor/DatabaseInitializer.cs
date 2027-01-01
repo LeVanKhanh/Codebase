@@ -1,5 +1,7 @@
+using TpdTemplate.Application.Features.Settings.Common;
 using TpdTemplate.Domain.Categories;
 using TpdTemplate.Domain.Products;
+using TpdTemplate.Domain.Settings;
 using TpdTemplate.Domain.ValueObjects;
 
 namespace TpdTemplate.Infrastructure.DataAccessor;
@@ -22,7 +24,8 @@ public static class DatabaseInitializer
         context.AddRange(coffee, matcha, tea, cakes);
         await context.SaveChangesAsync(cancellationToken);
 
-        DateOnly today = scope.ServiceProvider.GetRequiredService<IDateTimeProvider>().Today;
+        ShopTimeZone shop = await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().GetShopTimeZoneAsync(cancellationToken);
+        DateOnly today = shop.DayOf(scope.ServiceProvider.GetRequiredService<IDateTimeProvider>().UtcNow);
         context.AddRange(
             Sample("CF-SALT", "Cà phê muối", coffee, 35_000, "Cà phê phin, kem muối", "ca-phe-muoi.webp"),
             Sample("CF-MILK", "Cà phê sữa đá", coffee, 30_000, "Cà phê phin, sữa đặc", "ca-phe-sua-da.webp"),

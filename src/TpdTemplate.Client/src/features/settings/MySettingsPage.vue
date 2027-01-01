@@ -10,6 +10,7 @@ import { appearanceOfBrowser, follow, isUsable } from './mySettings'
 import { useChangeMySettings, useMySettings } from './queries'
 import { useSave } from './save'
 import { lastSwitched } from './switches'
+import TimeZoneSelect from './TimeZoneSelect.vue'
 
 type Shown = Required<MySettingsChange>
 type Setting = keyof Shown
@@ -86,12 +87,6 @@ const timeZones = computed<TimeZoneEntry[]>(() => {
   const unlisted = timeZoneOfAccount.value && !knownTimeZones.some(({ value }) => value === timeZoneOfAccount.value!.value) ? [timeZoneOfAccount.value] : []
   return [{ value: TIME_ZONE_BY_DEVICE, label: t('settings.byDevice'), formerly: '' }, ...unlisted, ...knownTimeZones]
 })
-// By itself the button would have the name of the setting only, so a screen reader would not say what is chosen.
-const timeZoneName = computed(() => `${t('mySettings.timeZone')}: ${timeZones.value.find(({ value }) => value === shown.value?.timeZone)?.label}`)
-const timeZoneSearch = computed(() => {
-  const name = t('mySettings.searchTimeZone')
-  return { placeholder: name, 'aria-label': name, ui: { base: 'h-11' } }
-})
 
 async function submit(): Promise<void> {
   const sent = change.value
@@ -152,16 +147,11 @@ async function submit(): Promise<void> {
         </template>
       </URadioGroup>
       <UFormField :label="t('mySettings.timeZone')" :description="t('mySettings.timeZoneHelp')" :ui="{ label: 'text-base font-semibold text-highlighted', description: 'text-toned' }">
-        <USelectMenu
+        <TimeZoneSelect
           :model-value="shown.timeZone"
-          :items="timeZones"
-          value-key="value"
-          :filter-fields="['label', 'formerly']"
-          :aria-label="timeZoneName"
-          :search-input="timeZoneSearch"
+          :entries="timeZones"
+          :name="t('mySettings.timeZone')"
           :disabled="isSending"
-          class="min-h-12 w-full max-w-md bg-(--shop-card) outline-offset-2 outline-primary focus-visible:outline-2"
-          :ui="{ item: 'min-h-11 items-center', value: 'whitespace-normal text-left' }"
           @update:model-value="chosen = { ...chosen, timeZone: $event }"
         />
       </UFormField>

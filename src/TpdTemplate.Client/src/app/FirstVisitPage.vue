@@ -1,17 +1,23 @@
 <script setup lang="ts">
 import { useNow } from '@vueuse/core'
 import { computed, ref, useTemplateRef } from 'vue'
+import { useShopTimeZone } from '@/features/settings/queries'
 import { formatTime } from '@/shared/format'
 import { shopText, t } from '@/shared/language/language'
 import { shop } from '@/shared/shop/shop'
-import { distanceFromGreenwich } from '@/shared/timeZone'
+import { describeTimeZone } from '@/shared/timeZone'
 import FishPond from './FishPond.vue'
 import { isOpen } from './openingHours'
 
 // Often enough to notice the minute in which the shop opens or closes.
 const now = useNow({ interval: 10_000 })
 const opens = computed(() => formatTime(shop.openingHours.opens))
-const openingState = computed(() => (isOpen(shop.openingHours, now.value) ? t('firstVisit.open') : t('firstVisit.closed', { opens: opens.value })))
+const { data: shopTimeZone, isPending } = useShopTimeZone()
+/** Undefined until it is there, when it cannot be loaded, and when this browser does not know it: then the page has the opening hours only. */
+const timeZone = computed(() => (shopTimeZone.value === undefined ? undefined : describeTimeZone(shopTimeZone.value, now.value)))
+const openingState = computed(
+  () => timeZone.value && (isOpen(shop.openingHours, timeZone.value.value, now.value) ? t('firstVisit.open') : t('firstVisit.closed', { opens: opens.value })),
+)
 const callLink = computed(() => `tel:${shop.phone.replace(/[^\d+]/g, '')}`)
 
 const brokenPictures = ref<string[]>([])
@@ -109,9 +115,12 @@ function goTo(title: HTMLElement | null): void {
             </div>
             <div>
               <dt class="text-sm text-shop-secondary-200">{{ t('firstVisit.hours') }}</dt>
-              <dd>{{ t('firstVisit.everyDay', { opens, closes: formatTime(shop.openingHours.closes) }) }}</dd>
-              <dd class="text-sm text-shop-secondary-200">{{ shopText(shop.openingHours.timeZoneName) }} ({{ distanceFromGreenwich(shop.openingHours, now) }})</dd>
-              <dd class="mt-1 font-semibold">{{ openingState }}</dd>
+              <!-- Room for the two lines on their way: the page must be as high as it was when somebody goes back to a place in it (NAV:BR11). -->
+              <dd :class="{ 'mb-[calc(1.5rem+1lh)]': isPending }">{{ t('firstVisit.everyDay', { opens, closes: formatTime(shop.openingHours.closes) }) }}</dd>
+              <template v-if="timeZone">
+                <dd class="text-sm text-shop-secondary-200">{{ timeZone.label }}</dd>
+                <dd class="mt-1 font-semibold">{{ openingState }}</dd>
+              </template>
             </div>
             <div>
               <dt class="text-sm text-shop-secondary-200">{{ t('firstVisit.phone') }}</dt>

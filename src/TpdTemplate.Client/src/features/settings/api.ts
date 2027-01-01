@@ -4,14 +4,23 @@ import { request, requestNoContent } from '@/shared/api/http'
 const PATH = '/api/v1/site-settings'
 const MY_PATH = '/api/v1/users/me/settings'
 
-export const siteSettingsSchema = z.object({
+/** What somebody gets who has not chosen for themselves. */
+export const siteDefaultsSchema = z.object({
   /** "device", or the code of a language, which the shop may not offer any more. */
   language: z.string(),
   appearance: z.enum(['ByDevice', 'Light', 'Dark']),
 })
+export type SiteDefaults = z.infer<typeof siteDefaultsSchema>
+
+const siteSettingsSchema = siteDefaultsSchema.extend({
+  /** Of the shop. A name that this browser may not know. */
+  timeZone: z.string(),
+})
 export type SiteSettings = z.infer<typeof siteSettingsSchema>
 
 export const getSiteSettings = (signal?: AbortSignal) => request(siteSettingsSchema, PATH, { signal })
+export const getSiteDefaults = () => request(siteDefaultsSchema, PATH)
+export const getShopTimeZone = async (signal?: AbortSignal) => (await request(siteSettingsSchema.pick({ timeZone: true }), PATH, { signal })).timeZone
 
 /** A setting that is left out is not changed. */
 export const changeSiteSettings = (change: Partial<SiteSettings>) => requestNoContent(PATH, { method: 'PATCH', body: change })

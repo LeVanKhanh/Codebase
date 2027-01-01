@@ -117,12 +117,18 @@ export const texts = {
   'order.status.Confirmed': 'Confirmed',
   'order.status.Cancelled': 'Cancelled',
 
-  'settings.help': 'For everybody who has not chosen for themselves. A change counts from the next time somebody loads the site.',
+  'settings.help': 'The defaults are for everybody who has not chosen for themselves. A change of them counts from the next time somebody loads the site.',
   'settings.language': 'Default language',
   'settings.appearance': 'Default for light or dark',
   'settings.byDevice': 'By device',
   'settings.light': 'Light',
   'settings.dark': 'Dark',
+  'settings.timeZone': 'Time zone of the shop',
+  'settings.timeZoneHelp':
+    'It decides when a day starts at the shop: for prices, for the export of orders and for the year in an order number. The opening hours go by it too. A change counts at once, for everybody.',
+  'settings.timeZoneWarning':
+    'A change can move today by a day. A price then starts earlier or later than planned, and a product that was added today can be without a price, and cannot be ordered, until that day comes again.',
+  'settings.searchTimeZone': 'Search by region or city',
   'settings.save': 'Save',
   'settings.saved': 'The site settings are saved',
   'settings.notSaved': 'The site settings could not be saved',
@@ -134,7 +140,6 @@ export const texts = {
   'mySettings.appearance': 'Light or dark',
   'mySettings.timeZone': 'Time zone',
   'mySettings.timeZoneHelp': 'For the time of your orders.',
-  'mySettings.searchTimeZone': 'Search by region or city',
   'mySettings.bySite': 'Default of the site',
   'mySettings.onlyHere': 'In this browser only, until you save',
   'mySettings.saved': 'Your settings are saved',

@@ -40,7 +40,7 @@ of the time zone.
 | Part | Owner | State | Evidence |
 |---|---|---|---|
 | [Specs](specs/plan.md) | `manage-specs-agent` | done | approved, 2027-01-01, `8a37170` |
-| [Development](development/plan.md) | `development-agent` | not started | |
+| [Development](development/plan.md) | `development-agent` | done | builds without warnings, 2027-01-01; tests of the earlier rules fail until they are updated |
 | [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | in progress | cases planned, 2027-01-01 |
 | Review | `code-review-agent` | not started | |
 

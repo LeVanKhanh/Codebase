@@ -16,10 +16,10 @@ public sealed class SiteSettingsChangeSteps(ScenarioContextBase context)
     public Task WhenChanged(string setting, string value) => context.TrySend(ChangeOf(setting, value));
 
     [When("the site setting \"Appearance\" is changed to the unknown value {int}")]
-    public Task WhenUnknownAppearance(int value) => context.TrySend(new SiteSettingsChange.Command(null, (Appearance)value));
+    public Task WhenUnknownAppearance(int value) => context.TrySend(new SiteSettingsChange.Command(null, (Appearance)value, null));
 
     [When("the site settings are changed without naming one")]
-    public Task WhenNothingNamed() => context.TrySend(new SiteSettingsChange.Command(null, null));
+    public Task WhenNothingNamed() => context.TrySend(new SiteSettingsChange.Command(null, null, null));
 
     [When("the site setting {string} is changed to {string} while someone else is changing the site settings")]
     public Task WhenChangedMeanwhile(string setting, string value) =>
@@ -61,8 +61,8 @@ public sealed class SiteSettingsChangeSteps(ScenarioContextBase context)
 
     private static SiteSettingsChange.Command ChangeOf(string setting, string value) => setting switch
     {
-        "Language" => new(value, null),
-        "Appearance" => new(null, Enum.Parse<Appearance>(value)),
+        "Language" => new(value, null, null),
+        "Appearance" => new(null, Enum.Parse<Appearance>(value), null),
         _ => throw new ArgumentOutOfRangeException(nameof(setting), setting, "There is no such site setting.")
     };
 }

@@ -1,4 +1,4 @@
-import type { SiteSettings } from '@/features/settings/api'
+import type { SiteDefaults } from '@/features/settings/api'
 import { lastDefaults, loadDefaults } from '@/features/settings/defaults'
 import { followAccount } from '@/features/settings/mySettings'
 import { chosenAppearance, setDefaultAppearance, startAppearance } from '@/shared/appearance'
@@ -24,7 +24,7 @@ export async function startVisit(isSignedIn = false): Promise<void> {
   if (!hasChosenLanguage() || chosenAppearance() === undefined) await defaults
 }
 
-function setDefaults({ language, appearance }: SiteSettings): void {
+function setDefaults({ language, appearance }: SiteDefaults): void {
   setDefaultLanguage(language)
   setDefaultAppearance(brightness[appearance])
 }
