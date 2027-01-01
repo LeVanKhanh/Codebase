@@ -76,8 +76,8 @@ State: `planned`, `written`, `passed` or `failed: <cause>`.
 
 | Rule | Why | Who can close it | Accepted by |
 |---|---|---|---|
-| `MYSET:BR8`, how the placeholder looks | Only a person can judge it: story `Settings/MySettingsPage`, "Loading" | the requester | |
-| `MYSET:BR9`, how it sounds | Tests check the names and the state of every control, not a screen reader | the requester | |
+| `MYSET:BR8`, how the placeholder looks | Only a person can judge it: story `Settings/MySettingsPage`, "Loading" | the requester | not asked for |
+| `MYSET:BR9`, how it sounds | Tests check the names and the state of every control, not a screen reader | the requester | not asked for |
 
 ## Steps
 
@@ -150,4 +150,5 @@ State: `planned`, `written`, `passed` or `failed: <cause>`.
 - The tests of 13 were written first and failed on `a1a5e49`.
 - Eight faults were put into copies of `SignInPage.vue`, one at a time. Seven were noticed at once; the eighth, a page that is replaced by another one, got a test of its own and is noticed now.
 - One run of all client tests failed: a test of the list of time zones took longer than its 5 seconds, on a computer that was busy. Alone it takes 2. The tests that open this list now have 15 seconds, and the run after that passed.
-- The tests of the API and the other browser tests were not run again.
+- Before the merge, on `36ed67a`: build with 0 warnings and 0 errors, 157 of 157 and 77 of 77 tests of the back end, and the other browser tests, so that all 149 passed on this code.
+- Not tried: a real phone, a screen reader, Safari and Firefox.

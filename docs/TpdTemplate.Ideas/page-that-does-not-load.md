@@ -5,7 +5,7 @@
 
 ## Idea
 
-From the review of [the user settings](../TpdTemplate.Wip/feature-user-settings/development/plan.md#findings-of-the-review), finding 12. The requester wants it written down for later.
+From the review of the user settings (`feature-user-settings`), finding 12. The requester wants it written down for later.
 
 The pages of the site are loaded one by one, when somebody opens them. When the connection fails at that moment, the site stays on the page before and says nothing.
 
