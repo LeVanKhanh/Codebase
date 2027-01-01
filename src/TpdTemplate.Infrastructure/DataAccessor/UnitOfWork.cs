@@ -18,6 +18,7 @@ internal sealed class UnitOfWork(AppDbContext context, DomainEventDispatcher dom
     public IRepository<Customer> Customer => field ??= new Repository<Customer>(context);
     public IRepository<Order> Order => field ??= new Repository<Order>(context);
     public IRepository<SiteSettings> SiteSettings => field ??= new Repository<SiteSettings>(context);
+    public IRepository<UserSettings> UserSettings => field ??= new Repository<UserSettings>(context);
 
     public async Task SaveChangesAsync(CancellationToken cancellationToken)
     {

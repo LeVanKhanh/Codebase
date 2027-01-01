@@ -111,6 +111,27 @@ public sealed class AuthenticationTests(ApiFactory factory) : IClassFixture<ApiF
             .Should().BeEquivalentTo([("language", "device"), ("appearance", "ByDevice")]);
     }
 
+    /// <summary>MYSET:BR1. A visitor has none, and everybody else has their own, whatever the request says.</summary>
+    [Fact]
+    public async Task Everybody_reads_and_changes_their_own_settings_only()
+    {
+        const string url = "/api/v1/users/me/settings";
+        HttpClient visitor = factory.CreateClientWith(null);
+        (await visitor.GetAsync(url)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await visitor.PatchAsJsonAsync(url, new { language = "vi" })).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+
+        HttpClient alice = factory.CreateClientWith(TestTokens.Local("settings-alice"));
+        HttpClient root = factory.CreateClientWith(TestTokens.Local("settings-root", isAdmin: true));
+        (await alice.PatchAsJsonAsync(url, new { language = "vi", appearance = "BySite", externalId = "settings-root" }))
+            .StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        (await SettingsOf(alice)).Should().BeEquivalentTo([("language", "vi"), ("appearance", "BySite"), ("timeZone", null)]);
+        (await SettingsOf(root)).Should().BeEquivalentTo([("language", null), ("appearance", null), ("timeZone", (string?)null)]);
+
+        static async Task<IEnumerable<(string, string?)>> SettingsOf(HttpClient client) =>
+            (await client.GetFromJsonAsync<JsonElement>(url)).EnumerateObject().Select(p => (p.Name, p.Value.GetString()));
+    }
+
     /// <summary>A client shows the actions of an administrator by this answer, so it must agree with the policy.</summary>
     [Theory]
     [InlineData(false, HttpStatusCode.Forbidden)]

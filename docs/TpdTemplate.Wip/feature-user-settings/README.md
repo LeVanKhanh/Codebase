@@ -2,7 +2,7 @@
 
 - **Outcome for the user:** a signed-in user has their own language, light or dark, and time zone on every device
 - **From idea:** `site-and-user-settings.md`, feature 2 · **Depends on:** `feature-site-settings`, done
-- **Branch:** `feature/user-settings` · **Specs approved:** not yet
+- **Branch:** `feature/user-settings` · **Specs approved:** `efad703`, 2027-01-01: "Approved, write the code"
 - **Started:** 2027-01-01 · **State:** in progress
 
 ## Request
@@ -25,14 +25,14 @@ To the four decisions, the page, the criteria and the scope below:
 
 Agreed by the requester on 2027-01-01.
 
-- [ ] Every signed-in user can use the settings, also one who is not registered as a customer. Nobody reads or changes those of somebody else, administrators included.
-- [ ] What is set on one device is there after signing in, or loading the site, on another.
-- [ ] Whoever used a switch at the top of the page can go back to "Default of the site" or "By device".
-- [ ] Visitors, and users who set nothing, see the site as before.
-- [ ] A signed-in user who loads the site waits at most 1 second for their settings. When the API is slow or cannot be reached, the site opens all the same, and does not change its language or brightness midway.
-- [ ] After a change of the time zone, the times of orders are shown in it.
-- [ ] A change that could not be saved is always reported, also when the user has gone to another page.
-- [ ] The page is in English and Vietnamese, works with the keyboard, and fits a phone of 375 pixels.
+- [x] Every signed-in user can use the settings, also one who is not registered as a customer. Nobody reads or changes those of somebody else, administrators included.
+- [x] What is set on one device is there after signing in, or loading the site, on another.
+- [x] Whoever used a switch at the top of the page can go back to "Default of the site" or "By device".
+- [x] Visitors, and users who set nothing, see the site as before.
+- [x] A signed-in user who loads the site waits at most 1 second for their settings. When the API is slow or cannot be reached, the site opens all the same, and does not change its language or brightness midway.
+- [x] After a change of the time zone, the times of orders are shown in it.
+- [x] A change that could not be saved is always reported, also when the user has gone to another page.
+- [x] The page is in English and Vietnamese, works with the keyboard, and fits a phone of 375 pixels.
 
 **Done along with it:** the open findings 9, 10 and 11 of the review of [the site settings](../../TpdTemplate.Done/feature-site-settings/development/plan.md#findings-of-the-review).
 
@@ -42,16 +42,16 @@ Agreed by the requester on 2027-01-01.
 
 | Part | Owner | State | Evidence |
 |---|---|---|---|
-| [Specs](specs/plan.md) | `manage-specs-agent` | in progress | drafted, waiting for approval |
-| [Development](development/plan.md) | `development-agent` | not started | |
-| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | not started | |
+| [Specs](specs/plan.md) | `manage-specs-agent` | done | approved, 2027-01-01 |
+| [Development](development/plan.md) | `development-agent` | done | builds without warnings, 2027-01-01 |
+| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | 155 + 73 + 464 tests, and the browser tests, 2027-01-01 |
 | Review | `code-review-agent` | not started | |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.
 
 ## You must do
 
-- [ ] Approve the text of the specs, with the proposals in [specs/challenge.md](specs/challenge.md#proposals-to-approve-with-the-text).
+- [x] Approve the text of the specs, with the proposals in [specs/challenge.md](specs/challenge.md#proposals-to-approve-with-the-text).
 - [ ] Read the Vietnamese texts of the page before the feature is done.
 - [ ] After the merge: update the database, which gets a new table.
 
@@ -63,3 +63,4 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 | 2027-01-01 | After signing out the browser keeps the language and the brightness that are on the screen | requester: "Agreed, write the specs" |
 | 2027-01-01 | The two switches change the site at once, and save to the account of a signed-in user | requester: "Agreed, write the specs" |
 | 2027-01-01 | The time zone of a user counts only for the time an order was placed | requester: "Agreed, write the specs" |
+| 2027-01-01 | The specs are approved, the proposals P1 to P6 included | requester: "Approved, write the code" |

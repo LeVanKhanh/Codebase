@@ -32,11 +32,10 @@
 - **Handler:** `GetMySettings.Handler`
 
 ## Code Files (Dev input Context)
-To be created, unless it says otherwise.
 - **Handler:** `src/TpdTemplate.Application/Features/Settings/Queries/GetMySettings.cs`
-- **Controller:** `src/TpdTemplate.Api/Controllers/UsersController.cs` (exists)
-- **Web client, all of them existing:** `src/TpdTemplate.Client/src/app/startVisit.ts` · `src/TpdTemplate.Client/src/app/userChange.ts` · `src/TpdTemplate.Client/src/features/auth/SignInPage.vue` · `src/TpdTemplate.Client/src/shared/language/language.ts` · `src/TpdTemplate.Client/src/shared/appearance.ts` · `src/TpdTemplate.Client/src/shared/format.ts` (BR6)
-- **Tests:** `tests/TpdTemplate.Application.Tests/Features/Settings/GetMySettings.feature` · `tests/TpdTemplate.Application.Tests/Steps/Settings/GetMySettingsSteps.cs` · `tests/TpdTemplate.Api.Tests/AuthenticationTests.cs` (exists) · of the web client `src/app/startVisit.test.ts`, `src/app/site-tests/my-settings.test.ts` and `e2e/my-settings.spec.ts`
+- **Controller:** `src/TpdTemplate.Api/Controllers/UsersController.cs`
+- **Web client:** `src/TpdTemplate.Client/src/features/settings/mySettings.ts` · `src/TpdTemplate.Client/src/app/startVisit.ts` · `src/TpdTemplate.Client/src/app/userChange.ts` · `src/TpdTemplate.Client/src/features/auth/SignInPage.vue` · `src/TpdTemplate.Client/src/shared/language/language.ts` · `src/TpdTemplate.Client/src/shared/appearance.ts` · `src/TpdTemplate.Client/src/shared/timeZone.ts` and `src/TpdTemplate.Client/src/shared/format.ts` (BR6)
+- **Tests:** `tests/TpdTemplate.Application.Tests/Features/Settings/GetMySettings.feature` · `tests/TpdTemplate.Application.Tests/Steps/Settings/GetMySettingsSteps.cs` · `tests/TpdTemplate.Api.Tests/AuthenticationTests.cs` · of the web client `src/app/startVisit.test.ts`, `src/app/site-tests/my-settings.test.ts` and `e2e/my-settings.spec.ts`
 
 ## Domain Dependencies
 ### UserSettings

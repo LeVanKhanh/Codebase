@@ -5,9 +5,62 @@ says how each one is proven.
 
 ## Planned test cases
 
+*Application*: Reqnroll on SQLite. *API*: `AuthenticationTests.cs`, through HTTP. *Web* and *start*: Vitest with the whole client mounted, `src/app/site-tests/my-settings.test.ts` and `src/app/startVisit.test.ts`.
+*Browser*: Playwright, `e2e/my-settings.spec.ts`, with the real API and a new account for each test.
+
 | Scenario id | Title | Validates | Proven by | State |
 |---|---|---|---|---|
-| `<ID>` | | `<PREFIX>:BR1` | automated / API / live / by hand | planned |
+| `MSC_ANY_SET_HP_001` | The first change of a setting | `MYSET:BR1`, `MYSET:BR2` | application | passed |
+| `MSC_ANY_SET_HP_002` | Changing settings on the page | `MYSET:BR2`, `MYSET:BR3`, `MYSET:BR4` | web; browser with the real API | passed |
+| `MSC_ANY_SET_HP_003` | A switch saves too | `MYSET:BR5` | web; browser with the real API | passed |
+| `MSC_ANY_SET_HP_004` | Finding a time zone | `MYSET:BR7` | web; browser | passed |
+| `MSC_ANY_SET_BR_001` | The other settings stay | `MYSET:BR4` | application | passed |
+| `MSC_ANY_SET_BR_002` | Everybody has settings of their own | `MYSET:BR1` | application | passed |
+| `MSC_ANY_SET_BR_003` | Not in the change history | `MYSET:BR10` | application | passed |
+| `MSC_ANY_SET_BR_004` | Back to what the site or the device says | `MYSET:BR2`, `MYSET:BR4` | web | passed |
+| `MSC_ANY_SET_BR_005` | In this browser only | `MYSET:BR3`, `MYSET:BR4` | web | passed |
+| `MSC_ANY_SET_BR_006` | Two devices | `MYSET:BR4` | web | passed |
+| `MSC_ANY_SET_BR_007` | A second click | `MYSET:BR4` | web | passed |
+| `MSC_ANY_SET_BR_008` | "Save" does not work | `MYSET:BR4` | web | passed |
+| `MSC_ANY_SET_BR_009` | A switch that cannot save | `MYSET:BR5`, `MYSET:BR6` | web; browser on a phone | passed |
+| `MSC_ANY_SET_BR_010` | Several choices in a row | `MYSET:BR5` | web | passed |
+| `MSC_ANY_SET_BR_011` | A switch while the page is open | `MYSET:BR5` | web | passed |
+| `MSC_ANY_SET_BR_012` | The page was left before the answer | `MYSET:BR6` | web | passed |
+| `MSC_ANY_SET_BR_013` | A shop with one language | `MYSET:BR3` | web | passed |
+| `MSC_ANY_SET_BR_014` | The settings cannot be loaded | `MYSET:BR8` | web | passed |
+| `MSC_ANY_SET_BR_015` | With the keyboard, and on a phone | `MYSET:BR9` | browser, in light and in dark mode | passed |
+| `MSC_ANY_SET_BR_016` | Two changes at the same moment | `MYSET:VR4` | application for a change of existing settings; live on SQL Server for the first change | passed |
+| `MSC_ANY_SET_PM_001` | A visitor signs in first | `MYSET:BR1`, `SIGNIN:BR2` | web | passed |
+| `MSC_ANY_SET_FV_001` | A language that cannot be one | `MYSET:VR1` | application | passed |
+| `MSC_ANY_SET_FV_002` | A brightness that does not exist | `MYSET:VR2` | application | passed |
+| `MSC_ANY_SET_FV_003` | A time zone that cannot be one | `MYSET:VR3` | application | passed |
+| `MSF_ANY_SET_HP_001` | Reading one's own settings | `FOLLOW:BR2`, `MYSET:BR1` | application | passed |
+| `MSF_ANY_SET_HP_002` | On another device | `FOLLOW:BR1`, `FOLLOW:BR3` | start; browser with the real API | passed |
+| `MSF_ANY_SET_HP_003` | The time of an order | `FOLLOW:BR6` | web | passed |
+| `MSF_ANY_SET_BR_001` | The account before the browser | `FOLLOW:BR1`, `FOLLOW:BR2`, `FOLLOW:BR4` | start | passed |
+| `MSF_ANY_SET_BR_002` | Each setting for itself | `FOLLOW:BR1`, `FOLLOW:BR2` | start | passed |
+| `MSF_ANY_SET_BR_003` | A shared computer | `FOLLOW:BR2`, `FOLLOW:BR4` | start | passed |
+| `MSF_ANY_SET_BR_004` | Chosen on the sign-in page | `FOLLOW:BR1` | start | passed |
+| `MSF_ANY_SET_BR_005` | A page that is open stays as it is | `FOLLOW:BR5` | start | passed |
+| `MSF_ANY_SET_BR_006` | What goes by another clock | `FOLLOW:BR6` | web | passed |
+| `MSF_ANY_SET_BR_007` | The time zone goes with the user | `FOLLOW:BR6` | web | passed |
+| `MSF_ANY_SET_BR_008` | A value that is gone | `FOLLOW:BR7` | web | passed |
+| `MSF_ANY_SET_BR_009` | Without settings | `FOLLOW:BR8` | start | passed |
+| `MSF_ANY_SET_IN_001` | The settings are late or do not come | `FOLLOW:BR3`, `DEFAULTS:BR7` | start | passed |
+| `MSF_ANY_SET_IN_002` | A late answer counts the next time | `FOLLOW:BR3` | start | passed |
+| `MSF_ANY_SET_IN_003` | A late answer comes too late for more | `FOLLOW:BR3`, `MYSET:BR5` | start | passed |
+| `MSF_ANY_SET_IN_004` | Signing in does not wait for long | `FOLLOW:BR3` | start | passed |
+| `MSF_ANY_SET_IN_005` | The time zone comes late | `FOLLOW:BR6` | web | passed |
+| `MYSET:BR1` | A visitor is refused, and the request cannot name another user | `MYSET:BR1` | API | passed |
+| `MYSET:BR1` | A choice that waits for its turn when the user signs out is never saved for the next user | `MYSET:BR1`, `BR5` | web | passed |
+| `MYSET:BR5` | A switch that cannot save leaves its choice on the page, and "Save" tries again | `MYSET:BR5` | web | passed |
+| `MYSET:BR6` | The sign-in has expired when "Save" is used | `MYSET:BR6`, `NAV:BR17` | web | passed |
+| `MYSET:BR7` | Every time zone of the browser, under its name of today | `MYSET:BR7` | `src/shared/timeZone.test.ts` | passed |
+| `MYSET:BR8` | The placeholder is there, and nothing can be saved | `MYSET:BR8` | web | passed |
+| `DEFAULTS:BR7` | Who has set both does not wait for the defaults | `FOLLOW:BR1`, `DEFAULTS:BR7` | start | passed |
+| `SSC_ADM_SET_BR_010` | Site settings: the page was left before the answer | `SETTINGS:BR6` | `src/app/site-tests/settings.test.ts` | passed |
+| `SSC_ADM_SET_BR_011` | Site settings: back on the page before the answer | `SETTINGS:BR6` | `src/app/site-tests/settings.test.ts` | passed |
+| `NAV_ANY_MNU_HP_003` | The menu on the name | `NAV:BR5` | `src/app/AppMenu.test.ts` | passed |
 
 State: `planned`, `written`, `passed` or `failed: <cause>`.
 
@@ -15,14 +68,32 @@ State: `planned`, `written`, `passed` or `failed: <cause>`.
 
 | Rule | Why | Who can close it | Accepted by |
 |---|---|---|---|
+| `MYSET:BR8`, how the placeholder looks | Only a person can judge it: story `Settings/MySettingsPage`, "Loading" | the requester | |
+| `MYSET:BR9`, how it sounds | Tests check the names and the state of every control, not a screen reader | the requester | |
 
 ## Steps
 
-- [ ] Every rule in scope has a case above or a named gap
-- [ ] The Scenario Matrix in the spec is complete
-- [ ] Automated tests written and green
-- [ ] Live or manual checks done
+- [x] Every rule in scope has a case above or a named gap
+- [x] The Scenario Matrix in the spec is complete
+- [x] Automated tests written and green
+- [x] Live or manual checks done
 
 ## Result
 
-[Command and real numbers, environment, date. Defects found.]
+2027-01-01, on top of `efad703`, in Edge, SQLite and SQL Server LocalDB:
+
+| Tests | Result |
+|---|---|
+| Application | 155 of 155 |
+| API | 73 of 73 |
+| Vitest | 464 of 464 |
+| Playwright, all of them | 146 of 148 |
+| Playwright, `menu` and `my-settings` after the correction | all passed |
+
+- The two that failed were `NAV_ANY_MNU_PM_004`, signing out with the keyboard: "My settings" now comes first in that menu (`NAV:BR5`), so the test presses the arrow key once. After that run only this test and the
+  hint of `MYSET:BR3` were changed; the other browser tests were not run again.
+- `MSC_ANY_SET_BR_016` for an account without settings, live: two devices of a new user saved at the same moment, 60 times. 59 times one was saved and the other got 409 `CONCURRENCY_CONFLICT`, once both were
+  saved. Never was anything lost that had been confirmed. SQLite cannot show this, because only the error of SQL Server is turned into the 409.
+- Ten faults were put into a copy of the client, one at a time, such as a late answer that is applied at once, or changes that are not sent one after the other. A test noticed each of them.
+- Changed tests of other features: `NAV_ANY_MNU_HP_003` and `NAV_ANY_MNU_PM_004` (`NAV:BR5`), and `SIN_ANY_USR_PM_002`, which looked at the last request and now looks at the first one, because signing in also
+  asks for the settings (`FOLLOW:BR3`).

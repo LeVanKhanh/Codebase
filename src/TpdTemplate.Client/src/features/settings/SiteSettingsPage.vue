@@ -1,17 +1,18 @@
 <script setup lang="ts">
-import { useToast } from '@nuxt/ui/composables'
-import { computed, ref, shallowRef } from 'vue'
+import { computed, ref } from 'vue'
 import { useCurrentUser } from '@/features/users/queries'
-import { languageName, offeredLanguages, t } from '@/shared/language/language'
+import { LANGUAGE_BY_DEVICE, languageName, offeredLanguages, t } from '@/shared/language/language'
 import ErrorAlert from '@/shared/ui/ErrorAlert.vue'
-import { LANGUAGE_BY_DEVICE, type SiteSettings } from './api'
+import type { SiteSettings } from './api'
+import { choiceUi } from './choices'
 import { useChangeSiteSettings, useSiteSettings } from './queries'
+import { useSave } from './save'
 
-const toast = useToast()
 const { data: currentUser, error: userError, refetch: refetchUser } = useCurrentUser()
 const isAdmin = computed(() => currentUser.value?.isAdmin === true)
 const { data: settings, error: settingsError, refetch: refetchSettings } = useSiteSettings(isAdmin)
 const { mutateAsync } = useChangeSiteSettings()
+const { isSending, failure, save } = useSave({ page: 'page.siteSettings', saved: 'settings.saved', notSaved: 'settings.notSaved' })
 
 const offered = offeredLanguages()
 /** What is saved, as the site uses it: a language that is not offered does nothing. */
@@ -35,30 +36,13 @@ const appearances = computed<{ value: SiteSettings['appearance']; label: string 
   { value: 'Light', label: t('settings.light') },
   { value: 'Dark', label: t('settings.dark') },
 ])
-const radioUi = {
-  legend: 'mb-2 text-base font-semibold',
-  fieldset: 'gap-2',
-  // The whole choice shows that it has the focus: the round button of Nuxt UI does not.
-  item: 'min-h-12 items-center bg-(--shop-card) pr-5 outline-offset-2 outline-primary has-focus-visible:outline-2 has-aria-checked:border-primary',
-}
 
-// Set before the first await, so that a second click finds it.
-const isSending = ref(false)
-const failure = shallowRef<Error>()
-
-async function save(): Promise<void> {
-  if (isSending.value || !isChanged.value) return
-  isSending.value = true
-  failure.value = undefined
-  try {
+async function submit(): Promise<void> {
+  if (!isChanged.value) return
+  await save(async () => {
     await mutateAsync(change.value)
     chosen.value = {}
-    toast.add({ title: t('settings.saved'), color: 'success', icon: 'i-lucide-check' })
-  } catch (error) {
-    failure.value = error as Error
-  } finally {
-    isSending.value = false
-  }
+  })
 }
 </script>
 
@@ -75,7 +59,7 @@ async function save(): Promise<void> {
       <USkeleton v-for="setting in 2" :key="setting" class="h-20 w-full" />
       <USkeleton class="h-11 w-24" />
     </div>
-    <form v-else class="space-y-6" @submit.prevent="save">
+    <form v-else class="space-y-6" @submit.prevent="submit">
       <p class="text-toned">{{ t('settings.help') }}</p>
       <!-- Locked while the change is on its way, so that nothing chosen meanwhile gets lost. -->
       <URadioGroup
@@ -86,7 +70,7 @@ async function save(): Promise<void> {
         :disabled="isSending"
         variant="card"
         orientation="horizontal"
-        :ui="radioUi"
+        :ui="choiceUi"
         @update:model-value="chosen = { ...chosen, language: $event }"
       />
       <URadioGroup
@@ -96,7 +80,7 @@ async function save(): Promise<void> {
         :disabled="isSending"
         variant="card"
         orientation="horizontal"
-        :ui="radioUi"
+        :ui="choiceUi"
         @update:model-value="chosen = { ...chosen, appearance: $event }"
       />
       <ErrorAlert v-if="failure" :error="failure" />

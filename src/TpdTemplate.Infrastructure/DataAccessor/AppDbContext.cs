@@ -16,6 +16,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<SiteSettings> SiteSettings => Set<SiteSettings>();
+    public DbSet<UserSettings> UserSettings => Set<UserSettings>();
     public DbSet<EntityChangeHistory> EntityChangeHistories => Set<EntityChangeHistory>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

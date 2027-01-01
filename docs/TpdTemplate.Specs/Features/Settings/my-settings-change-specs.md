@@ -37,13 +37,12 @@
 - **Page of the web client:** `/my-settings`
 
 ## Code Files (Dev input Context)
-To be created, unless it says otherwise.
 - **Handler + validator:** `src/TpdTemplate.Application/Features/Settings/Commands/MySettingsChange.cs`
-- **Errors:** `src/TpdTemplate.Application/Features/Settings/Common/SettingsErrors.cs` (exists)
-- **Controller:** `src/TpdTemplate.Api/Controllers/UsersController.cs` (exists)
+- **Errors:** `src/TpdTemplate.Application/Features/Settings/Common/SettingsErrors.cs`
+- **Controller:** `src/TpdTemplate.Api/Controllers/UsersController.cs`
 - **Domain:** `src/TpdTemplate.Domain/Settings/UserSettings.cs` · `src/TpdTemplate.Domain/Enums/UserAppearance.cs`
-- **Web client:** `src/TpdTemplate.Client/src/features/settings/MySettingsPage.vue`; the switches, which exist: `src/TpdTemplate.Client/src/shared/ui/LanguageSwitch.vue` · `src/TpdTemplate.Client/src/shared/ui/AppearanceSwitch.vue`
-- **Tests:** `tests/TpdTemplate.Application.Tests/Features/Settings/MySettingsChange.feature` · `tests/TpdTemplate.Application.Tests/Steps/Settings/MySettingsChangeSteps.cs` · `tests/TpdTemplate.Api.Tests/AuthenticationTests.cs` (BR1, exists) · of the web client `src/app/site-tests/my-settings.test.ts`, `e2e/my-settings.spec.ts`, and `src/features/settings/MySettingsPage.stories.ts` for how it looks
+- **Web client:** `src/TpdTemplate.Client/src/features/settings/MySettingsPage.vue`, with `save.ts` and `lastingMessages.ts` beside it (BR4, BR6) · `src/TpdTemplate.Client/src/shared/timeZone.ts` (BR7) · `src/TpdTemplate.Client/src/features/settings/switches.ts` (BR5), for the switches `src/TpdTemplate.Client/src/shared/ui/LanguageSwitch.vue` · `src/TpdTemplate.Client/src/shared/ui/AppearanceSwitch.vue`
+- **Tests:** `tests/TpdTemplate.Application.Tests/Features/Settings/MySettingsChange.feature` · `tests/TpdTemplate.Application.Tests/Steps/Settings/MySettingsChangeSteps.cs` · `tests/TpdTemplate.Api.Tests/AuthenticationTests.cs` (BR1) · of the web client `src/app/site-tests/my-settings.test.ts`, `e2e/my-settings.spec.ts`, and `src/features/settings/MySettingsPage.stories.ts` for how it looks
 
 ## Domain Dependencies
 ### UserSettings

@@ -19,6 +19,7 @@ Paths are under `src/`; `<f>` is `features/<area>`. Imports point one way: `app`
 | an action for administrators only | on the page that shows the thing: `useCurrentUser().isAdmin`, passed down as a prop | `products/ProductsPage.vue` |
 | a page for administrators only | also the group "Admin" in `app/AppMenu.vue`. The page asks `useCurrentUser()` itself, and shows `ErrorAlert` when nobody can tell | `settings/SiteSettingsPage.vue` |
 | a form that edits existing values | keep only what the user changed, apart from what is saved, and send only that | `settings/SiteSettingsPage.vue` |
+| a change whose page may be left before the answer | `useSave` reports a failure on whatever page is open by then, until the message is closed | `settings/save.ts` |
 | a form in a dialog, sent once | `<f>/<Verb><Name>Modal.vue` | `products/AdjustStockModal.vue`, `useAdjustStock` |
 | a list, a card or a part of a page | `<f>/<Name>.vue`: props in, events out, no request | `products/ProductList.vue`, `products/ProductCard.vue` |
 | state that only the browser knows | `<f>/<name>.ts`, a Pinia setup store | `cart/cart.ts` |

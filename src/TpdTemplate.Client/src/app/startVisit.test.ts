@@ -2,10 +2,11 @@ import { fr } from '@nuxt/ui/locale'
 import { flushPromises } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createToken } from '@/features/auth/testing'
+import { language } from '@/shared/language/language'
 import { languages } from '@/shared/language/texts'
 import { shop } from '@/shared/shop/shop'
 import { startVisit } from './startVisit'
-import { chooseLanguage, open, signOut, type Answer } from './testing'
+import { accountsApi, chooseBrightness, chooseLanguage, heldBack, open, READ_MINE, signOut, site, type Answer } from './testing'
 
 // What the site starts with, in the whole client. A device that asks for nothing is in e2e/settings.spec.ts: jsdom has no device.
 
@@ -16,14 +17,6 @@ const VIETNAMESE_AND_DARK = { language: 'vi', appearance: 'Dark' }
 const defaults = (settings: object): Record<string, Answer> => ({ '/site-settings': () => Response.json(settings) })
 const failing: Record<string, Answer> = { '/site-settings': () => Promise.reject(new TypeError('Failed to fetch')) }
 const browserPrefers = (...tags: string[]) => vi.spyOn(navigator, 'languages', 'get').mockReturnValue(tags)
-const site = () => ({
-  language: document.documentElement.lang,
-  brightness: ['light', 'dark'].filter((name) => document.documentElement.classList.contains(name)).join(),
-})
-const chooseBrightness = async (app: Awaited<ReturnType<typeof open>>['app'], name: Device) => {
-  await app.get(`button:is([aria-label="Switch to ${name} mode"], [aria-label="Chuyển sang chế độ ${name === 'dark' ? 'tối' : 'sáng'}"])`).trigger('click')
-  await vi.waitFor(() => expect(site().brightness).toBe(name))
-}
 
 beforeEach(() => {
   browserPrefers('en-US')
@@ -236,5 +229,194 @@ describe('when the defaults are late or do not come', () => {
     localStorage.setItem('tpdtemplate.site-defaults', '{"language":7')
     await open('/', { api: failing })
     expect(site()).toEqual({ language: 'en', brightness: 'light' })
+  })
+})
+
+describe('the settings of a signed-in user', () => {
+  const alice = () => createToken({ name: 'Alice' })
+  const vietnamese = () => Response.json({ language: 'vi', appearance: null, timeZone: null })
+  const remember = (language?: string, brightness?: string) => {
+    if (language) localStorage.setItem('tpdtemplate.language', language)
+    if (brightness) localStorage.setItem('vueuse-color-scheme', brightness)
+  }
+
+  it('MSF_ANY_SET_HP_002: come along to another device, before the page they wanted appears', async () => {
+    const { api } = accountsApi({ Alice: { language: 'vi', appearance: 'Dark' } })
+    const phone = await open('/sign-in?redirect=/cart', { api })
+    expect(site()).toEqual({ language: 'en', brightness: 'light' })
+    const seen: object[] = []
+    phone.router.afterEach(() => void seen.push(site()))
+    await phone.signInWithGoogle('Alice')
+    expect(phone.router.currentRoute.value.path).toBe('/cart')
+    expect(seen).toEqual([{ language: 'vi', brightness: 'dark' }])
+
+    await open('/cart', { token: alice(), api })
+    expect(site()).toEqual({ language: 'vi', brightness: 'dark' })
+  })
+
+  it.each([
+    ['dark', 'Light', 'light'],
+    ['light', 'Dark', 'dark'],
+    ['light', 'BySite', 'dark'],
+    ['dark', 'ByDevice', 'light'],
+    [undefined, 'ByDevice', 'light'],
+    ['light', undefined, 'light'],
+    [undefined, undefined, 'dark'],
+  ] as const)('MSF_ANY_SET_BR_001: a browser with %s and an account with %s give %s, also after signing out', async (browser, appearance, expected) => {
+    remember(undefined, browser)
+    const api = { ...accountsApi({ Alice: appearance ? { appearance } : {} }).api, ...defaults({ language: 'device', appearance: 'Dark' }) }
+    const { app, signInWithGoogle } = await open('/sign-in', { api })
+    await signInWithGoogle('Alice')
+    expect(site().brightness).toBe(expected)
+    await signOut(app, 'Alice')
+    expect(site().brightness).toBe(expected)
+
+    await open('/', { api })
+    expect(site().brightness).toBe(expected)
+  })
+
+  it('MSF_ANY_SET_BR_002: are decided each for itself', async () => {
+    remember('vi', 'dark')
+    const { signInWithGoogle } = await open('/sign-in', { api: accountsApi({ Alice: { language: 'en' } }).api })
+    await signInWithGoogle('Alice')
+    expect(site()).toEqual({ language: 'en', brightness: 'dark' })
+  })
+
+  it('MSF_ANY_SET_BR_003: do not get into the account of the next one on a shared computer', async () => {
+    const { accounts, sent, api } = accountsApi({ Alice: { language: 'vi' } })
+    const first = await open('/sign-in', { api })
+    await first.signInWithGoogle('Alice')
+    await signOut(first.app, 'Alice', 'Đăng xuất')
+    const second = await open('/sign-in', { api })
+    await second.signInWithGoogle('Bob')
+    expect(site().language).toBe('vi')
+    expect(accounts.Bob).toBeUndefined()
+    expect(sent).toEqual([])
+  })
+
+  it('MSF_ANY_SET_BR_004: come before what was just chosen on the sign-in page', async () => {
+    const { signInWithGoogle } = await open('/sign-in', { api: accountsApi({ Alice: { language: 'en' } }).api })
+    await chooseLanguage('Tiếng Việt')
+    await signInWithGoogle('Alice')
+    expect(site().language).toBe('en')
+  })
+
+  it('MSF_ANY_SET_BR_005: do not change a page that is open', async () => {
+    const { accounts, api } = accountsApi({ Alice: { language: 'en' } })
+    const { router, title } = await open('/', { token: alice(), api })
+    accounts.Alice = { language: 'vi' }
+    await router.push('/products')
+    await vi.waitFor(() => expect(title()).toBe('Menu'), { timeout: 5000 })
+    await flushPromises()
+    expect(site().language).toBe('en')
+
+    await open('/', { token: alice(), api })
+    expect(site().language).toBe('vi')
+  })
+
+  it.each([
+    ['a visitor', false, undefined, 'vi'],
+    ['a visitor', false, 'en', 'en'],
+    ['a user without settings', true, undefined, 'vi'],
+    ['a user without settings', true, 'en', 'en'],
+  ])('MSF_ANY_SET_BR_009: %s (signed in: %s) in a browser with %s sees the site in "%s"', async (_, isSignedIn, browser, language) => {
+    remember(browser)
+    const api = { ...accountsApi().api, ...defaults({ language: 'vi', appearance: 'ByDevice' }) }
+    await open('/', { token: isSignedIn ? alice() : undefined, api })
+    expect(site().language).toBe(language)
+  })
+
+  it('FOLLOW:BR1, DEFAULTS:BR7: who has set both does not wait for the defaults of the site', async () => {
+    const start = performance.now()
+    const api = { ...accountsApi({ Alice: { language: 'vi', appearance: 'Dark' } }).api, '/site-settings': () => new Promise<Response>(() => {}) }
+    await open('/', { token: alice(), api })
+    expect(performance.now() - start).toBeLessThan(900)
+    expect(site()).toEqual({ language: 'vi', brightness: 'dark' })
+  })
+
+  it.each<[string, () => Promise<Response>, string, number, number]>([
+    ['come after half a second', () => new Promise((resolve) => setTimeout(() => resolve(vietnamese()), 500)), 'vi', 490, 950],
+    ['cannot be loaded', () => Promise.reject(new TypeError('Failed to fetch')), 'en', 0, 450],
+  ])('MSF_ANY_SET_IN_001: when they %s', async (_, answer, shown, atLeast, lessThan) => {
+    remember('en')
+    vi.stubGlobal('fetch', answer)
+    const start = performance.now()
+    await startVisit(true)
+    const waited = performance.now() - start
+    expect(language.value).toBe(shown)
+    expect(waited).toBeGreaterThanOrEqual(atLeast)
+    expect(waited).toBeLessThan(lessThan)
+  })
+
+  it('MSF_ANY_SET_IN_001: too late leaves the site as it is after 1 second, without a message', async () => {
+    remember('en')
+    const { answer, arrive } = heldBack()
+    const start = performance.now()
+    const { app } = await open('/', { token: alice(), api: { [READ_MINE]: answer } })
+    expect(performance.now() - start).toBeGreaterThanOrEqual(990)
+    arrive(vietnamese())
+    await flushPromises()
+    expect(site().language).toBe('en')
+    expect(app.find('[role="alert"]').exists()).toBe(false)
+  })
+
+  it('MSF_ANY_SET_IN_001: a signed-in user waits exactly 1 second when neither their settings nor the defaults come', async () => {
+    vi.stubGlobal('fetch', () => new Promise(() => {}))
+    vi.useFakeTimers()
+    try {
+      const started = vi.fn()
+      void startVisit(true).then(started)
+      await vi.advanceTimersByTimeAsync(999)
+      expect(started).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(1)
+      expect(started).toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('MSF_ANY_SET_IN_002: count the next time when they came too late', async () => {
+    const { answer, arrive } = heldBack()
+    await open('/', { token: alice(), api: { [READ_MINE]: answer } })
+    arrive(vietnamese())
+    await flushPromises()
+    expect(site().language).toBe('en')
+
+    await open('/', { token: alice(), api: { [READ_MINE]: () => Promise.reject(new TypeError('Failed to fetch')) } })
+    expect(site().language).toBe('vi')
+  })
+
+  it('MSF_ANY_SET_IN_003: do not undo a switch that was used before they came', async () => {
+    const { answer, arrive } = heldBack()
+    const { app } = await open('/', { token: alice(), api: { [READ_MINE]: answer } })
+    await chooseBrightness(app, 'dark')
+    arrive(Response.json({ language: null, appearance: 'Light', timeZone: null }))
+    await flushPromises()
+    expect(site().brightness).toBe('dark')
+
+    await open('/')
+    expect(site().brightness).toBe('dark')
+  })
+
+  it('MSF_ANY_SET_IN_003: change nothing for somebody who has signed out', async () => {
+    remember(undefined, 'dark')
+    const { answer, arrive } = heldBack()
+    const { app } = await open('/', { token: alice(), api: { [READ_MINE]: answer } })
+    await signOut(app, 'Alice')
+    arrive(Response.json({ language: 'vi', appearance: 'Light', timeZone: null }))
+    await flushPromises()
+    expect(site()).toEqual({ language: 'en', brightness: 'dark' })
+
+    await open('/')
+    expect(site()).toEqual({ language: 'en', brightness: 'dark' })
+  })
+
+  it('MSF_ANY_SET_IN_004: let somebody who signs in wait for 1 second only', async () => {
+    const { signInWithGoogle, router } = await open('/sign-in?redirect=/cart', { api: { [READ_MINE]: () => new Promise(() => {}) } })
+    const start = performance.now()
+    await signInWithGoogle('Alice')
+    expect(router.currentRoute.value.path).toBe('/cart')
+    expect(performance.now() - start).toBeGreaterThanOrEqual(990)
+    expect(performance.now() - start).toBeLessThan(2500)
   })
 })

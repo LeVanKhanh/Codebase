@@ -88,6 +88,12 @@ const createRoutes = (): RouteRecordRaw[] => [
     meta: { title: () => t('page.order') },
   },
   {
+    path: '/my-settings',
+    name: 'my-settings',
+    component: () => import('@/features/settings/MySettingsPage.vue'),
+    meta: { title: () => t('page.mySettings') },
+  },
+  {
     path: '/site-settings',
     name: 'site-settings',
     component: () => import('@/features/settings/SiteSettingsPage.vue'),

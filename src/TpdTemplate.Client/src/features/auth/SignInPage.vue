@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { defineAsyncComponent } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { followAccount } from '@/features/settings/mySettings'
 import { shopText, t } from '@/shared/language/language'
 import { shop } from '@/shared/shop/shop'
 import AppearanceSwitch from '@/shared/ui/AppearanceSwitch.vue'
@@ -19,9 +20,11 @@ const route = useRoute()
 const router = useRouter()
 const session = useSessionStore()
 
-function completeSignIn(token: string) {
+async function completeSignIn(token: string): Promise<void> {
   session.signIn(token)
-  return router.push(wantedPage(route))
+  // So that the page they wanted appears in their language and brightness. It takes 1 second at most.
+  await followAccount()
+  await router.push(wantedPage(route))
 }
 </script>
 

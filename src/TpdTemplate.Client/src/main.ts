@@ -23,4 +23,4 @@ configureHttp({ getAccessToken: session.getAccessToken, onUnauthorized: handleEx
 forgetOnUserChange(queryClient)
 
 app.use(router).use(ui)
-void startVisit().then(() => app.mount('#app'))
+void startVisit(session.getAccessToken() !== undefined).then(() => app.mount('#app'))

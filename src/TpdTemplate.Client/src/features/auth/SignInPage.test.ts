@@ -49,7 +49,8 @@ describe('the development form', () => {
     await page.get('form').trigger('submit')
 
     await vi.waitFor(() => expect(session.displayName).toBe('Test User'))
-    const [url, init] = fetch.mock.lastCall!
+    // The first one: signing in asks for the settings of the user after it.
+    const [url, init] = fetch.mock.calls[0]!
     expect(url).toBe('/dev/token')
     expect(JSON.parse(String(init.body))).toEqual({ email: 'user@example.com', name: 'Test User', isAdmin: false })
   })
