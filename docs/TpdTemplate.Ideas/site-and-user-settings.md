@@ -1,6 +1,6 @@
 # Idea: Settings of the site and of each user
 
-- **Status:** split into features; feature 1 is in progress, 2026-12-31
+- **Status:** split into features; feature 1 (`feature-site-settings`) is done, 2027-01-01
 - **Date:** 2026-12-31
 
 ## Idea

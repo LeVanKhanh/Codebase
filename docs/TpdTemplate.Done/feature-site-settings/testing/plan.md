@@ -46,7 +46,7 @@ says how each one is proven.
 | `NAV_ANY_MNU_BR_008` | Icons that can be seen | `NAV:BR13`, `BR14` | browser, `e2e/menu.spec.ts`: existed, with the new item added | passed |
 | `LNG_ANY_SIT_EC_001` | Longer texts on a small phone | `LANG:BR14` | browser, `e2e/languages.spec.ts`: existed, with the page added | passed |
 | `LANG:BR2` | The page has no text left in English | `LANG:BR2` | web, `src/app/site-tests/languages.test.ts`: existed, with the page added | passed |
-| M1 | The Vietnamese texts are right and sound natural | `LANG:BR2` | by hand: the requester reads the texts `settings.…`, `menu.admin` and `page.siteSettings` in `texts/vi.ts` | planned |
+| M1 | The Vietnamese texts are right and sound natural | `LANG:BR2` | by hand: the requester reads the texts `settings.…`, `menu.admin` and `page.siteSettings` in `texts/vi.ts` | passed |
 
 State: `planned`, `written`, `passed` or `failed: <cause>`.
 
@@ -54,14 +54,14 @@ State: `planned`, `written`, `passed` or `failed: <cause>`.
 
 | Rule | Why | Who can close it | Accepted by |
 |---|---|---|---|
-| `SETTINGS:BR8`, how the placeholder looks | no test can judge it | a person, in the story `Loading` of the page | |
+| `SETTINGS:BR8`, how the placeholder looks | no test can judge it | a person, in the story `Loading` of the page | not asked for: seen by the author only |
 
 ## Steps
 
 - [x] Every rule in scope has a case above or a named gap
 - [x] The Scenario Matrix in the spec is complete
 - [x] Automated tests written and green
-- [ ] Live or manual checks done: live yes; M1 is open
+- [x] Live or manual checks done
 
 ## Result
 
@@ -84,3 +84,4 @@ The code and its tests have the same author, so the review by somebody else coun
 
 - Vitest: 387 of 387 passed, in two halves. The two new tests open the page a second time; both failed before the code was fixed.
 - Playwright in Edge, as above: 141 of 141 passed.
+- .NET, measured again before the merge: build with 0 warnings and 0 errors, 125 of 125 and 72 of 72 tests passed.
