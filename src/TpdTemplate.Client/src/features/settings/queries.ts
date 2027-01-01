@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/vue-query'
 import { onUnmounted, type Ref } from 'vue'
-import { changeMySettings, changeSiteSettings, getMySettings, getSiteSettings, type MySettings, type MySettingsChange, type SiteSettings } from './api'
+import { productKeys } from '@/features/products/queries'
+import { changeMySettings, changeSiteSettings, getMySettings, getShopTimeZone, getSiteSettings, type MySettings, type MySettingsChange, type SiteSettings } from './api'
 import { startNow, type Started } from './mySettings'
 
-const settingsKeys = { site: ['settings', 'site'] as const, mine: ['settings', 'mine'] as const }
+const settingsKeys = { site: ['settings', 'site'] as const, mine: ['settings', 'mine'] as const, shopTimeZone: ['settings', 'shopTimeZone'] as const }
 
 // Somebody else, or the user on another device, may change them before the page is opened again: then it must not start with the old ones.
 // For the same reason they are read again when one comes back to the tab.
@@ -34,9 +35,20 @@ export function useChangeSiteSettings() {
   return useMutation({
     ...sentOnce,
     mutationFn: changeSiteSettings,
-    onSuccess: (_, change) => keepSaved<SiteSettings>(queryClient, settingsKeys.site, change),
+    onSuccess: (_, change) => {
+      // It can be another day at the shop now, with other prices.
+      if (change.timeZone !== undefined) void queryClient.invalidateQueries({ queryKey: productKeys.all })
+      return keepSaved<SiteSettings>(queryClient, settingsKeys.site, change)
+    },
   })
 }
+
+/**
+ * For everybody. Forgotten when the page is left: whoever opens one after a change must not see the earlier one.
+ * With a key of its own, as "Site settings" removes its answer when it is left, which can be after the next page has asked.
+ */
+export const useShopTimeZone = () =>
+  useQuery({ queryKey: settingsKeys.shopTimeZone, queryFn: ({ signal }) => getShopTimeZone(signal), staleTime: 0, gcTime: 0 })
 
 /** For the page that changes them. The site itself takes them on with followAccount. */
 export function useMySettings() {

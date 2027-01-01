@@ -1,6 +1,7 @@
 using System.Data;
 using TpdTemplate.Application.Features.Orders.Notifications;
 using TpdTemplate.Application.Features.Orders.Validators;
+using TpdTemplate.Application.Features.Settings.Common;
 using TpdTemplate.Domain.Customers;
 using TpdTemplate.Domain.Orders;
 using TpdTemplate.Domain.Products;
@@ -53,13 +54,17 @@ public static class OrderPlace
                 .GroupBy(l => l.ProductId)
                 .ToDictionary(g => g.Key, g => g.Sum(l => l.Quantity));
 
+            // The price and the number go by one moment: around midnight a second look at the clock could give another day, or year.
+            DateTime now = clock.UtcNow;
+            DateOnly today = (await unitOfWork.GetShopTimeZoneAsync(cancellationToken)).DayOf(now);
+
             // 1. Load what the decision needs.
             Customer customer = await GetCustomerAsync(cancellationToken);
             List<Product> products = await GetProductsAsync(quantities.Keys, cancellationToken);
 
             // 2. Business rules, then external data. Both before the transaction: never hold a lock during an HTTP call.
             await mediator.Send(new ValidateStockAvailability.Command(quantities), cancellationToken);
-            Dictionary<int, Money> unitPrices = await GetUnitPricesAsync(products, currency, cancellationToken);
+            Dictionary<int, Money> unitPrices = await GetUnitPricesAsync(products, today, currency, cancellationToken);
 
             // 3. Explicit transaction because the number needs the generated id: two saves, one commit.
             // A concurrent order on the same product fails on Product.Version (409) instead of overselling.
@@ -72,11 +77,11 @@ public static class OrderPlace
                 customer.Id,
                 currency,
                 products.Select(p => new OrderLineDraft(p.Id, p.Name, quantities[p.Id], unitPrices[p.Id])).ToList(),
-                clock.UtcNow);
+                now);
             await unitOfWork.Order.AddAsync(order, cancellationToken);
             await unitOfWork.SaveChangesAsync(cancellationToken);
 
-            order.AssignNumber();
+            order.AssignNumber(today);
             await unitOfWork.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
 
@@ -106,11 +111,11 @@ public static class OrderPlace
             return products;
         }
 
-        /// <summary>Today's price of each product, in the currency of the order.</summary>
+        /// <summary>The price of each product on that day, in the currency of the order.</summary>
         private async Task<Dictionary<int, Money>> GetUnitPricesAsync(
-            List<Product> products, string currency, CancellationToken cancellationToken)
+            List<Product> products, DateOnly day, string currency, CancellationToken cancellationToken)
         {
-            Dictionary<int, Money> prices = products.ToDictionary(p => p.Id, p => p.PriceAt(clock.Today));
+            Dictionary<int, Money> prices = products.ToDictionary(p => p.Id, p => p.PriceAt(day));
             List<string> foreignCurrencies = prices.Values.Select(p => p.Currency).Where(c => c != currency).Distinct().ToList();
             if (foreignCurrencies.Count == 0) return prices;
 

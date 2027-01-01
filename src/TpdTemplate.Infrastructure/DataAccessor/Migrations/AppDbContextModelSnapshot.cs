@@ -431,6 +431,11 @@ namespace TpdTemplate.Infrastructure.DataAccessor.Migrations
                         .HasMaxLength(8)
                         .HasColumnType("nvarchar(8)");
 
+                    b.Property<string>("TimeZone")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<string>("UpdatedBy")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
@@ -454,6 +459,7 @@ namespace TpdTemplate.Infrastructure.DataAccessor.Migrations
                             CreatedBy = "system",
                             CreatedDate = new DateTime(2026, 12, 31, 0, 0, 0, 0, DateTimeKind.Utc),
                             Language = "device",
+                            TimeZone = "Asia/Ho_Chi_Minh",
                             Version = new Guid("6f0c7f0e-3a54-4a0e-9d53-1b7f0f6f2a01")
                         });
                 });

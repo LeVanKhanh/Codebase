@@ -83,6 +83,37 @@ Feature: OrderPlace
       | KEYB | 2        |
     Then it is refused with "ORDER_STOCK_INSUFFICIENT"
 
+  # Validates: BR4, BR7, SETTINGS:BR9
+  @OPL_CUS_ORD_BR_004
+  Scenario Outline: The day of an order is the day at the shop
+    Given the time zone of the shop is "<Time zone>"
+    And the price of "BOOK" is scheduled to 25.00 "EUR" from "2027-01-01"
+    And Alice is a registered customer
+    And it is "<Moment>" in UTC
+    When the customer orders in "EUR"
+      | Sku  | Quantity |
+      | BOOK | 1        |
+    Then the order number is "<Number>"
+    And the order total is <Total> "EUR"
+
+    Examples:
+      | Time zone        | Moment           | Number          | Total |
+      | Asia/Ho_Chi_Minh | 2026-12-31 16:59 | ORD-2026-000001 | 20.00 |
+      | Asia/Ho_Chi_Minh | 2026-12-31 17:00 | ORD-2027-000001 | 25.00 |
+      | America/New_York | 2027-01-01 04:59 | ORD-2026-000001 | 20.00 |
+      | America/New_York | 2027-01-01 05:00 | ORD-2027-000001 | 25.00 |
+
+  # Validates: BR4, BR7, SETTINGS:BR10
+  @OPL_CUS_ORD_BR_005
+  Scenario: A new time zone leaves an order as it is
+    Given the price of "BOOK" is scheduled to 25.00 "EUR" from "2027-01-01"
+    And Alice is a registered customer
+    And it is "2026-12-31 17:30" in UTC
+    And the customer has ordered 1 "BOOK"
+    When the time zone of the shop is changed to "America/New_York"
+    Then the number of the order is still "ORD-2027-000001"
+    And the total of the order is still 25.00 "EUR"
+
   # Validates: BR1, VR4
   @OPL_ANY_ORD_PM_001
   Scenario: Someone who is not registered cannot order

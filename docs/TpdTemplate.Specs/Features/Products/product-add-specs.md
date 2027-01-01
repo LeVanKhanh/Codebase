@@ -1,12 +1,12 @@
 # Feature: Add a product
 
 ## Spec Links
-- **Source Feature:** `feature-menu-cards`
+- **Source Feature:** `feature-shop-time-zone`
 - **Existing Test Cases:** none (template example)
-- **Depends on:** [`product-maintenance-specs.md`](product-maintenance-specs.md) (must stay consistent: same rules on name, category, description and picture, and a deleted product keeps its SKU)
+- **Depends on:** [`product-maintenance-specs.md`](product-maintenance-specs.md) (must stay consistent: same rules on name, category, description and picture, and a deleted product keeps its SKU) · [`site-settings-change-specs.md`](../Settings/site-settings-change-specs.md) (the day of the shop)
 - **Citation prefix:** `ADD:` · **Scenario-id prefix:** `PAD_ADM_PRD`
-- **Last synced:** 2026-12-30
-- **Provenance:** the rules below are `[inferred-from-code]`: written from the example implementation, not from a PO decision. Exceptions, from `feature-menu-cards`: BR6, BR7, VR11 and VR12.
+- **Last synced:** 2027-01-01
+- **Provenance:** the rules below are `[inferred-from-code]`: written from the example implementation, not from a PO decision. Exceptions, from `feature-menu-cards`: BR6, BR7, VR11 and VR12; from `feature-shop-time-zone`: that the day in BR3 is a day of the shop.
 
 ## User Stories History (PO input)
 
@@ -14,6 +14,7 @@
 |---|---|---|---|---|
 | none (template example) | Add a product | An administrator adds a product with its stock and first price, and it can be ordered at once | Active | 2026-12-26 |
 | `feature-menu-cards` | A menu with pictures | A product can have a description and a picture from the start | Active | 2026-12-30 |
+| `feature-shop-time-zone` | The day of the shop | The first price counts from the day it is at the shop | Active | 2027-01-01 |
 
 ## Persona
 - **Administrator**: maintains the catalogue.
@@ -23,7 +24,7 @@
 ## Business Rules (PO input)
 - **BR1:** Only an administrator can add a product.
 - **BR2:** The SKU identifies a product. It is trimmed and stored in upper case, and it is unique, deleted products included.
-- **BR3:** A product starts with one price, in force from the day it is added (UTC). That price sets the currency of the product.
+- **BR3:** A product starts with one price, in force from the day of the shop on which it is added (`SETTINGS:BR9`). That price sets the currency of the product.
 - **BR4:** A product belongs to an existing category.
 - **BR5:** The initial stock can be zero, never negative.
 - **BR6:** A product can have a description, trimmed when stored. An empty one counts as none.
@@ -159,6 +160,20 @@ Validates: BR2, VR3
 Given the product "BOOK" is deleted
 When a product "BOOK" is added with stock 1 at 1 "EUR"
 Then validation fails on "Sku" with "A product with SKU 'BOOK' already exists."
+```
+
+#### PAD_ADM_PRD_BR_002: The first price starts on the day it is at the shop
+Validates: BR3, SETTINGS:BR9
+```gherkin
+Given the time zone of the shop is "<Time zone>"
+And it is "2026-03-10 18:00" in UTC
+When a product "PEN" is added with stock 5 at 2.50 "EUR"
+Then the first price of "PEN" starts on "<Day>"
+And the product "PEN" costs 2.50 "EUR" today
+Examples:
+  | Time zone        | Day        |
+  | Asia/Ho_Chi_Minh | 2026-03-11 |
+  | America/New_York | 2026-03-10 |
 ```
 
 ### Rules without a scenario

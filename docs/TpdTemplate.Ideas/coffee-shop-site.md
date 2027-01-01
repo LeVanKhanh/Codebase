@@ -269,13 +269,12 @@ Decided on 2027-01-01, with the requester's "Agreed, correct it":
 | showing when an order was placed | the viewer's time zone. Built: `formatDateTime` |
 | quote and music of the day (F1, F4) | the client |
 | worked days (E3) | a date that the owner picks |
-| opening hours, and whether the shop is open now (`VISIT:BR10`) | the shop. Its time zone is in `shop.ts` today and moves to the site settings |
-| when a new price starts (`PRICE:BR2`, `PLACE:BR4`) | the shop. Today it is the UTC day, so in Vietnam a new price starts at 7:00 |
-| export between two dates (`QUERY:BR7`) | the shop. Today these are UTC days |
+| opening hours, and whether the shop is open now (`VISIT:BR10`) | the shop. Built: the time zone is a site setting |
+| when a new price starts (`PRICE:BR2`, `PLACE:BR4`) | the shop. Built |
+| export between two dates (`QUERY:BR7`) | the shop. Built |
 | takings of a day (D3), limit per day (B9) | the shop |
 
-The time zone of the shop, and the rows that say "today", are feature 3 in [site-and-user-settings.md](site-and-user-settings.md). Until it is done the rules stand as they are, *Always true* 9 in
-[product.md](../TpdTemplate.Specs/product.md) included.
+The time zone of the shop, and the rows that say "Built" for a day, came with feature 3 in [site-and-user-settings.md](site-and-user-settings.md), 2027-01-01.
 
 Turned down:
 

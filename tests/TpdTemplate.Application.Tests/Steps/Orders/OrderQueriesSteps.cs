@@ -59,4 +59,14 @@ public sealed class OrderQueriesSteps(ScenarioContextBase context)
         using var workbook = new XLWorkbook(new MemoryStream(_file.Content));
         workbook.Worksheet("Orders").RowsUsed().Count().Should().Be(rows + 1, "there is a header row");
     }
+
+    [Then("the file says that the order was placed on {string}")]
+    public void ThenPlaced(string time)
+    {
+        using var workbook = new XLWorkbook(new MemoryStream(_file!.Content));
+        IXLWorksheet sheet = workbook.Worksheet("Orders");
+        int column = sheet.Row(1).CellsUsed().Single(c => c.GetString() == "Placed").Address.ColumnNumber;
+        sheet.RowsUsed().Skip(1).Should().ContainSingle().Which.Cell(column).GetDateTime()
+            .Should().Be(DateTime.ParseExact(time, "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));
+    }
 }

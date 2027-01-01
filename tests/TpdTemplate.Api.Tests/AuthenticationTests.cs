@@ -101,14 +101,14 @@ public sealed class AuthenticationTests(ApiFactory factory) : IClassFixture<ApiF
             (await factory.CreateClientWith(token).PatchAsJsonAsync("/api/v1/site-settings", new { appearance = "ByDevice" })).StatusCode;
     }
 
-    /// <summary>DEFAULTS:BR5. Not who changed them, nor when.</summary>
+    /// <summary>DEFAULTS:BR5, SETTINGS:BR2. Not who changed them, nor when.</summary>
     [Fact]
     public async Task A_visitor_reads_the_site_settings_and_nothing_else()
     {
         JsonElement settings = await factory.CreateClientWith(null).GetFromJsonAsync<JsonElement>("/api/v1/site-settings");
 
         settings.EnumerateObject().Select(p => (p.Name, p.Value.GetString()))
-            .Should().BeEquivalentTo([("language", "device"), ("appearance", "ByDevice")]);
+            .Should().BeEquivalentTo([("language", "device"), ("appearance", "ByDevice"), ("timeZone", "Asia/Ho_Chi_Minh")]);
     }
 
     /// <summary>MYSET:BR1. A visitor has none, and everybody else has their own, whatever the request says.</summary>

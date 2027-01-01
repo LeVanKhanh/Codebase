@@ -166,7 +166,7 @@ describe('an administrator', () => {
     }))
 
   it('NAV_ANY_MNU_PM_006: has a group of their own, with the site settings', async () => {
-    const api = { '/users/me': admin, '/site-settings': () => Response.json({ language: 'device', appearance: 'ByDevice' }) }
+    const api = { '/users/me': admin, '/site-settings': () => Response.json({ language: 'device', appearance: 'ByDevice', timeZone: 'Asia/Ho_Chi_Minh' }) }
     const { app, title } = await open('/', { token: token(), api })
     await vi.waitFor(() => expect(groups(app)).toHaveLength(3))
     expect(groups(app).map(({ name }) => name)).toEqual(['Shop', 'My account', 'Admin'])

@@ -1,18 +1,19 @@
 # Feature: Read and export orders
 
 ## Spec Links
-- **Source Feature:** none (template example)
+- **Source Feature:** `feature-shop-time-zone`
 - **Existing Test Cases:** none (template example)
-- **Depends on:** [`order-place-specs.md`](order-place-specs.md) (the lines and prices shown are its snapshot) · [`customer-register-specs.md`](../Customers/customer-register-specs.md) (whose orders are "mine")
+- **Depends on:** [`order-place-specs.md`](order-place-specs.md) (the lines and prices shown are its snapshot) · [`customer-register-specs.md`](../Customers/customer-register-specs.md) (whose orders are "mine") · [`site-settings-change-specs.md`](../Settings/site-settings-change-specs.md) (the day of the shop)
 - **Citation prefix:** `QUERY:` · **Scenario-id prefixes:** `OGT_` (`GetOrderById`), `OLS_` (`GetMyOrdersPaged`), `OEX_` (`ExportOrders`)
-- **Last synced:** 2026-12-26
-- **Provenance:** every rule below is `[inferred-from-code]`: written from the example implementation, not from a PO decision.
+- **Last synced:** 2027-01-01
+- **Provenance:** every rule below is `[inferred-from-code]`: written from the example implementation, not from a PO decision. Exception, from `feature-shop-time-zone`: that the export goes by the clock at the shop (BR7, BR8).
 
 ## User Stories History (PO input)
 
 | ID | Title | Summary (Purpose & Expectation) | Status | Date |
 |---|---|---|---|---|
 | none (template example) | Follow and export orders | A customer finds their orders and reads the details; an administrator reads any order and exports a period to a spreadsheet | Active | 2026-12-26 |
+| `feature-shop-time-zone` | The day of the shop | The export of a day has the orders of that day at the shop, with the time it was there | Active | 2027-01-01 |
 
 ## Persona
 - **Customer**: lists and reads their own orders.
@@ -27,8 +28,8 @@
 - **BR4:** "My orders" is always newest first and can be filtered by status. The sorting parameters are ignored.
 - **BR5:** Lists are paged: `Page` starts at 1, `Limit` defaults to 10 and is kept between 1 and 50. Out-of-range values are corrected, not refused. A page past the end is empty.
 - **BR6:** Only an administrator can export.
-- **BR7:** The export contains the orders of every customer, in every status, placed between two dates, both included, in UTC.
-- **BR8:** The file is named `orders_<from>_<to>.xlsx` (dates as `yyyyMMdd`) and has one sheet, `Orders`, with a header row and the columns Number, Placed, Status, Customer, Total, Currency.
+- **BR7:** The export contains the orders of every customer, in every status, placed between two dates, both included. They are days of the shop (`SETTINGS:BR9`), by the time zone it has when somebody exports.
+- **BR8:** The file is named `orders_<from>_<to>.xlsx` (dates as `yyyyMMdd`) and has one sheet, `Orders`, with a header row and the columns Number, Placed, Status, Customer, Total, Currency. Placed is the date and the time it was at the shop.
 
 ## Target (Dev input)
 
@@ -166,6 +167,37 @@ When the orders from "2026-03-11" to "2026-03-12" are exported
 Then the file "orders_20260311_20260312.xlsx" has 0 order rows
 ```
 
+#### OEX_ADM_ORD_BR_001: A day of the export is a day of the shop
+Validates: BR7, SETTINGS:BR9
+```gherkin
+Given the time zone of the shop is "<Time zone>"
+And it is "<Moment>" in UTC
+And the customer has ordered 1 "BOOK"
+When the orders from "2026-03-29" to "2026-03-29" are exported
+Then the file "orders_20260329_20260329.xlsx" has <Rows> order rows
+Examples:
+  | Time zone        | Moment           | Rows |
+  | Asia/Ho_Chi_Minh | 2026-03-28 16:59 | 0    |
+  | Asia/Ho_Chi_Minh | 2026-03-28 17:00 | 1    |
+  | Asia/Ho_Chi_Minh | 2026-03-29 16:59 | 1    |
+  | Asia/Ho_Chi_Minh | 2026-03-29 17:00 | 0    |
+  | Asia/Beirut      | 2026-03-28 21:59 | 0    |
+  | Asia/Beirut      | 2026-03-28 22:00 | 1    |
+  | Asia/Beirut      | 2026-03-29 20:59 | 1    |
+  | Asia/Beirut      | 2026-03-29 21:00 | 0    |
+```
+On 29 March 2026 the clocks in Beirut go from 23:59 to 1:00: that day has no 0:00, and 23 hours.
+
+#### OEX_ADM_ORD_BR_002: The time in the file is the time at the shop
+Validates: BR8
+```gherkin
+Given the time zone of the shop is "Asia/Ho_Chi_Minh"
+And it is "2026-03-28 17:30" in UTC
+And the customer has ordered 1 "BOOK"
+When the orders from "2026-03-29" to "2026-03-29" are exported
+Then the file says that the order was placed on "2026-03-29 00:30"
+```
+
 #### OEX_ADM_ORD_FV_001: The period of an export
 Validates: VR2, VR3
 ```gherkin
@@ -182,8 +214,13 @@ Examples:
 #### OEX_ADM_ORD_EC_001: The last representable day can be exported
 Validates: BR7
 ```gherkin
+Given the time zone of the shop is "<Time zone>"
 When the orders from "9999-12-31" to "9999-12-31" are requested as a file
 Then it succeeds
+Examples:
+  | Time zone        |
+  | Asia/Ho_Chi_Minh |
+  | America/New_York |
 ```
 
 ### Rules without a scenario
@@ -199,8 +236,9 @@ Then it succeeds
 ## Edge Cases
 
 ### Boundary Conditions
-- The API sends `PlacedDate` in UTC. The site shows it in the time zone of the user (`FOLLOW:BR6`); the export keeps UTC (BR7).
-- An export from a date to the same date covers one full UTC day.
+- The API sends `PlacedDate` in UTC. The site shows it in the time zone of the user (`FOLLOW:BR6`); the export has the time at the shop (BR8), so the two can differ for an administrator who is elsewhere.
+- An export from a date to the same date covers one full day of the shop. Where the clocks change on that day, it has 23 or 25 hours.
+- After a change of the time zone of the shop, the same two dates can give other orders than before.
 - An omitted `from` reads as 0001-01-01, which VR3 refuses; an omitted `to` is then before `from`, which VR2 refuses.
 - A page number far beyond the end does not overflow: the page is empty and the totals stay correct.
 - The number of a listed order can only be null while its placement is not committed yet, so callers never see it null.

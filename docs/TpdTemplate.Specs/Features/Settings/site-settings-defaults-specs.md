@@ -43,7 +43,7 @@
 
 ## Domain Dependencies
 ### SiteSettings
-- Description: holds the two settings, "By device" until somebody changes them.
+- Description: holds the two defaults, "By device" until somebody changes them, and the time zone of the shop.
 - Code file: `src/TpdTemplate.Domain/Settings/SiteSettings.cs`
 
 ## External Systems (Dev input)
@@ -57,6 +57,7 @@ None.
 ## Output (Dev input)
 - **Language:** string - `device`, or the short code of a language
 - **Appearance:** `Appearance` - `ByDevice`, `Light` or `Dark`
+- **TimeZone:** string - the IANA name of the time zone of the shop
 
 ## Validation Rules (Dev input)
 None: reading refuses nobody.
@@ -74,6 +75,7 @@ Given nobody has changed the site settings
 And nobody is signed in
 When the site settings are read
 Then the language is "device" and the appearance is "ByDevice"
+And the time zone of the shop is "Asia/Ho_Chi_Minh"
 ```
 
 #### SDF_ANY_SIT_HP_002: Who has not chosen gets the default
@@ -210,9 +212,11 @@ Then the site is in Vietnamese
 
 | Rule | What is missing |
 |---|---|
-| BR5, for a visitor | The policy sits on the endpoint, so a scenario cannot reach it: a test in `tests/TpdTemplate.Api.Tests` has to prove that a visitor gets an answer, with the two settings and nothing else. |
+| BR5, for a visitor | The policy sits on the endpoint, so a scenario cannot reach it: a test in `tests/TpdTemplate.Api.Tests` has to prove that a visitor gets an answer, with the three settings and nothing else. |
 
 ## Edge Cases
+- The time zone of the shop comes with the same answer, but it is no default: it waits for nobody, and nobody's choice takes its place (`SETTINGS:BR9`, `VISIT:BR10`).
+- The defaults that a browser got before there was a time zone of the shop still count as the last ones (BR7).
 - A browser that refuses to store anything has no last defaults; then "By device" applies when the API does not answer.
 - With "By device", the site follows a device that turns dark in the evening, also on a page that is open: that is the device, not a changed default.
 - A shop that offers one language is in that language, whatever the default is.

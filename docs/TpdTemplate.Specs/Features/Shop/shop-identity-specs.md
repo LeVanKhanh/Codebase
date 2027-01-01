@@ -1,10 +1,10 @@
 # Feature: Give the site the identity of the shop
 
 ## Spec Links
-- **Source Feature:** `feature-articles`
+- **Source Feature:** `feature-shop-time-zone`
 - **Depends on:** [`site-language-specs.md`](../Languages/site-language-specs.md) (what a language offered means, and what happens when a text has no translation)
 - **Citation prefix:** `SHOP:` · **Scenario-id prefix:** `SHP_ANY_SIT`
-- **Last synced:** 2026-12-31
+- **Last synced:** 2027-01-01
 
 ## User Stories History (PO input)
 
@@ -17,6 +17,7 @@
 | `feature-home` | What the first page says | An owner gives Home its slogan, its product of today and its message, in the same place | Active | 2026-12-31 |
 | `feature-first-visit` | What the page for a first visit says | An owner gives First visit its pond, its corners and its steps, and says where the shop is and when it is open, in the same place | Active | 2026-12-31 |
 | `feature-articles` | What the shop has to read | An owner chooses the topics, suggests a book, and puts their own articles in place of those of the sample | Active | 2026-12-31 |
+| `feature-shop-time-zone` | The time zone is a setting | The time zone of the shop is no longer set in the source: an administrator sets it on the site | Active | 2027-01-01 |
 
 ## Persona
 - **Visitor**, signed in or not: sees whose shop it is on every page.
@@ -25,8 +26,8 @@
 **Goal:** Make the site look like one shop, and make that shop easy to replace.
 
 ## Business Rules (PO input)
-- **BR1:** The identity of the shop is its name, its welcome text, its picture, its colours, its words for the list of products and for the bag, the languages it offers with the main one among them, the currencies it sells in with the main one among them, the font of its headings, what Home shows, what First visit shows, the topics of its articles, and the articles (`ART:BR2`). Home shows the slogan in two lines with a line above it, the product of today with its title, the message with its author and work, and the suggested book with its title, its author and its article. First visit shows the picture of the pond, the corners, each with a picture and its description, a name and a sentence, the steps, each with a title and a sentence, and the address, the opening and the closing time with the time zone and its name, the phone number and the place on the map. The colours are the primary and the secondary colour, the backgrounds of the pages and of the menu, and the colour of each icon in the menu.
-- **BR2:** Each of them is set in one place. The welcome text, the two words, the slogan with the line above it, the title of the product of today, the message with its author and work, the texts of the corners and of the steps, the address, the name of the time zone, the names of the topics, and the title and the author of the suggested book have a value there for each language the shop offers; the name is the same in every language, and an article has one language only. Changing it there changes it everywhere it appears, and nothing else has to be changed.
+- **BR1:** The identity of the shop is its name, its welcome text, its picture, its colours, its words for the list of products and for the bag, the languages it offers with the main one among them, the currencies it sells in with the main one among them, the font of its headings, what Home shows, what First visit shows, the topics of its articles, and the articles (`ART:BR2`). Home shows the slogan in two lines with a line above it, the product of today with its title, the message with its author and work, and the suggested book with its title, its author and its article. First visit shows the picture of the pond, the corners, each with a picture and its description, a name and a sentence, the steps, each with a title and a sentence, and the address, the opening and the closing time, the phone number and the place on the map. The colours are the primary and the secondary colour, the backgrounds of the pages and of the menu, and the colour of each icon in the menu.
+- **BR2:** Each of them is set in one place. The welcome text, the two words, the slogan with the line above it, the title of the product of today, the message with its author and work, the texts of the corners and of the steps, the address, the names of the topics, and the title and the author of the suggested book have a value there for each language the shop offers; the name is the same in every language, and an article has one language only. Changing it there changes it everywhere it appears, and nothing else has to be changed.
 - **BR3:** The colours apply to the whole site, in light and in dark mode. The primary colour, wood in the sample, marks the main action of a page and the current item of the menu; the secondary colour, coffee-garden green, marks links and small accents. The icons of the menu have colours of their own.
 - **BR4:** Text in a colour of the shop, or on one, is easy to read in light and in dark mode: its contrast is at least 4.5 to 1. The text of a button that cannot be used is exempt.
 - **BR5:** The name of the shop is on the sign-in page, in the header of every other page and in the title of the browser tab.
@@ -99,8 +100,6 @@ All are required, except the product of today with its title (`HOME:BR7`), the s
 
 - **Address:** text per language - "12 Sample Street, Sample Ward"; in Vietnamese "12 Đường Mẫu, Phường Mẫu". Invented
 - **Opening hours:** the opening and the closing time, the same every day, the closing time later than the opening time - 7:00 and 21:00
-- **Time zone:** the IANA name of the time zone of the shop - `Asia/Ho_Chi_Minh`
-- **Name of the time zone:** text per language - "Vietnam time"; in Vietnamese "Giờ Việt Nam"
 - **Phone number:** text, as people write it - "0900 000 000". Invented
 - **Place on the map:** a link to Google Maps - a search for the sample address
 - **Topics of the articles:** a list, in the order of the buttons, each with a name per language - "Coffee", "Books", "Knowledge" and "Essays"; in Vietnamese "Cà phê", "Sách", "Tri thức" and "Tản văn"
@@ -234,9 +233,10 @@ Validates: BR1, BR2
 ```gherkin
 Given the owner replaces the picture of the pond, the address, the phone number and the place on the map, in English and in Vietnamese where they are texts
 And sets two corners and four steps of their own, in English and in Vietnamese
-And sets the hours to 9:00 and 17:00 in the time zone of Paris, with a name for it in English and in Vietnamese
+And sets the hours to 9:00 and 17:00
+And an administrator set the time zone of the shop to Europe / Paris
 When Alice opens First visit in <language>, while it is 16:00 in Paris
-Then she sees the picture, the two corners, the four steps, the address, the hours, the name of the time zone and the number that the shop set for <language>
+Then she sees the picture, the two corners, the four steps, the address, the hours and the number that the shop set for <language>
 And the page says that the shop is open now
 And none of the texts that the sample shop has there
 
@@ -293,6 +293,7 @@ Examples:
 | BR6 | Checked in the review: the source and the licence are noted next to each picture, next to the sample articles and next to the font. |
 
 ## Edge Cases
+- The time zone of the shop is not part of its identity: an administrator sets it on the site (`SETTINGS:BR2`). It starts as that of the sample shop, so whoever takes the site over for a shop elsewhere changes it there before the first order.
 - Colours that carry a meaning stay as they are: refusals, warnings and the status of an order. BR4 does not cover them.
 - Google draws its own button, so the colours of the shop do not reach it.
 - When the shop gives no value for one of its languages, the English one is shown (`LANG:BR7`).

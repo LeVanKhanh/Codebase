@@ -58,11 +58,23 @@ timeline cannot contain a gap or an overlap, and there is no neighbour to update
 
 ---
 
-## 4. `EffectiveFrom` is checked against an injected clock
+## 4. `EffectiveFrom` is checked against the day at the shop
 
-"After today" needs a today: the handler passes `clock.Today` (UTC, from `IDateTimeProvider`) into the
-aggregate. The domain never reads the system clock, and a scenario sets the date it wants. If the
-business day follows a time zone other than UTC, that decision belongs in `IDateTimeProvider`, once.
+"After today" needs a today, and that is a day of the shop (`SETTINGS:BR9`), not a UTC day:
+
+```csharp
+DateOnly today = (await unitOfWork.GetShopTimeZoneAsync(cancellationToken)).DayOf(clock.UtcNow);
+```
+
+`IDateTimeProvider` gives the moment, always in UTC, and has no "today". The time zone is a site setting that
+an administrator can change at any moment: `GetShopTimeZoneAsync` reads it from the database each time, and
+nobody keeps it. [`ShopTimeZone`](../../../../src/TpdTemplate.Domain/Settings/ShopTimeZone.cs) is the only place that
+turns a moment into a day and a day into its first moment; it also knows the days that have no 0:00, or have it twice.
+
+- The handler passes the day into the aggregate. The domain never reads the system clock, and a scenario sets
+  the moment and the time zone it wants.
+- When two results depend on the day, as the price and the number of an order do, read the clock once.
+- Moments are stored in UTC. A stored day, such as `EffectiveFrom`, stays as it is when the time zone changes.
 
 ---
 
@@ -102,8 +114,10 @@ Product product = await unitOfWork.Product.Entities
     .FirstOrDefaultAsync(p => p.Id == request.ProductId, cancellationToken)
     ?? throw ProductErrors.NotFound.NotFoundException(request.ProductId);
 
+DateOnly today = (await unitOfWork.GetShopTimeZoneAsync(cancellationToken)).DayOf(clock.UtcNow);
+
 // The timeline rules are invariants of the aggregate, not of this use case.
-product.SchedulePrice(Money.Of(request.Price, request.Currency), request.EffectiveFrom, clock.Today);
+product.SchedulePrice(Money.Of(request.Price, request.Currency), request.EffectiveFrom, today);
 await unitOfWork.SaveChangesAsync(cancellationToken);
 ```
 
@@ -160,7 +174,7 @@ When a spec needs it, add a dedicated read port.
 |---|---|
 | edit or delete the version in force | append a version (§2) |
 | add an end date to each version | the next version ends it (§3) |
-| `DateTime.UtcNow` in the domain or the handler | pass `clock.Today` (§4) |
+| `DateTime.UtcNow` in the domain or the handler | pass the day at the shop (§4) |
 | check timeline rules in the handler or the validator | a method on the root (§5) |
 | change the timeline without `Include` | load the versions first (§8) |
 | take the last version as the current one | filter on `EffectiveFrom <= date` (§8.1) |

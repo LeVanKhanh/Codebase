@@ -38,12 +38,13 @@ public sealed class Order : AggregateRoot, ITrackingHistoryEntity
     }
 
     /// <summary>Requires the generated id, hence a second save.</summary>
-    public void AssignNumber()
+    /// <param name="day">The day of the shop on which it was placed. <see cref="PlacedDate"/> is in UTC, and can be in another year.</param>
+    public void AssignNumber(DateOnly day)
     {
         if (Id == 0) throw new InvalidOperationException("The order must be saved before it gets a number.");
         if (Number is not null) return;
 
-        Number = $"ORD-{PlacedDate:yyyy}-{Id:D6}";
+        Number = $"ORD-{day:yyyy}-{Id:D6}";
         MarkChanged();
     }
 

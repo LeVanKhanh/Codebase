@@ -1,6 +1,6 @@
 # Idea: Settings of the site and of each user
 
-- **Status:** split into features; feature 1 (`feature-site-settings`) and feature 2 (`feature-user-settings`) are done, 2027-01-01; feature 3 is next; feature 4 waits for answers
+- **Status:** split into features; features 1 to 3 (`feature-site-settings`, `feature-user-settings`, `feature-shop-time-zone`) are done, 2027-01-01; what feature 3 left is under *Left for later*; feature 4 waits for answers
 - **Date:** 2026-12-31
 
 ## Idea
@@ -45,7 +45,7 @@ or something takes effect, goes by the time zone that was set." The answer to th
 
 What a day is and what a moment is: *The day of the shop* in [coffee-shop-site.md](coffee-shop-site.md).
 
-## What exists today
+## What existed before the features
 
 | | There is | What is in the way |
 |---|---|---|
@@ -60,13 +60,27 @@ What a day is and what a moment is: *The day of the shop* in [coffee-shop-site.m
 2. Feature 3: answered, see 9 to 14 under *Decided*. An order keeps the prices and the number it was placed with, and the export counts days of the shop.
 3. Feature 4: is an amount in another currency only shown for information, or can somebody order in it? Where does a rate for VND come from?
 
+## Left for later
+
+From the review of feature 3, 2027-01-01. All are small, and the requester agreed to merge with them open. The first one goes first: it is unlikely, but does the most harm.
+
+1. **A time zone in the wrong case can stop the shop** (`SETTINGS:VR5`). An administrator who sends `asia/ho_chi_minh` to the API by hand, while the shop is on `Asia/Ho_Chi_Minh`, gets it saved. After the
+   next start of the API it is not found, and the list of products and every order fail until a right name is set. The page never sends such a name. Likely fix: `ShopTimeZone.IsKnown` also asks for
+   `zone.Id == name`; tried on Windows, not on Linux.
+2. **First visit can stay without the time zone** (`VISIT:BR10`, `BR14`), when the API refuses the sign-in while the time zone is on its way, until the page is opened again. `useCategories` should have the
+   same fault; that one was read, not tried.
+3. **"This product has no price" is shown in English on a Vietnamese page** (`LANG:BR9`). `PRODUCT_PRICE_MISSING` can reach the bag after a change to a time zone further west (14 under *Decided*), and has no
+   text in the client. The spec of placing an order has no validation rule for this code either.
+4. **Two things are right but have no test:** First visit asks for the time zone again each time it is opened (`SETTINGS:BR10`), and the language can be saved while the API does not know the stored time zone
+   (`SETTINGS:BR3`).
+
 ## Features
 
 | # | Feature | Outcome, in one sentence | Slices, new or changed | Depends on | Started as |
 |---|---|---|---|---|---|
 | 1 | Site settings | An administrator sets which language and which of light and dark somebody gets who has not chosen | read the site settings, change the site settings: **new specs**; language of the site, menu of the site: changed | | `feature-site-settings` |
 | 2 | User settings | A signed-in user has their own language, light or dark, and time zone on every device | read and change one's own settings: **new specs**; `LANG:BR6`, `DEFAULTS:BR1` to `BR3` and `BR7`, `NAV:BR5`, `SETTINGS:BR6` | 1 | `feature-user-settings` |
-| 3 | Time zone of the shop | The day of the shop starts at midnight at the shop | read and change the site settings: changed; `PRICE:BR2`, `ADD:BR3`, `MAINT:BR6`, `PLACE:BR4`, `QUERY:BR7`, `VISIT:BR10`, and *Always true* 9 | 1 | |
+| 3 | Time zone of the shop | The day of the shop starts at midnight at the shop | read and change the site settings: changed; `PRICE:BR2`, `ADD:BR3`, `MAINT:BR6`, `PLACE:BR4`, `QUERY:BR7`, `VISIT:BR10`, and *Always true* 9 | 1 | `feature-shop-time-zone` |
 | 4 | Currency, later | Somebody sees prices, or orders, in another currency | `SHOP:BR7`, `PLACE:BR5` | a source of rates that knows VND | |
 
 - Feature 1 goes first: it brings the page and the storage that 2 and 3 build on.

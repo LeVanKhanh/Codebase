@@ -35,7 +35,8 @@ const withApi = ({ isAdmin = true, settings }: { isAdmin?: boolean; settings?: S
   ],
 })
 
-export const NothingSet: Story = withApi({ settings: { language: 'device', appearance: 'ByDevice' } })
-export const VietnameseAndDark: Story = withApi({ settings: { language: 'vi', appearance: 'Dark' } })
+export const NothingSet: Story = withApi({ settings: { language: 'device', appearance: 'ByDevice', timeZone: 'Asia/Ho_Chi_Minh' } })
+export const VietnameseAndDark: Story = withApi({ settings: { language: 'vi', appearance: 'Dark', timeZone: 'Europe/Paris' } })
+export const TimeZoneUnknownHere: Story = withApi({ settings: { language: 'device', appearance: 'ByDevice', timeZone: 'Mars/Base' } })
 export const Loading: Story = withApi({})
 export const NotAnAdministrator: Story = withApi({ isAdmin: false })

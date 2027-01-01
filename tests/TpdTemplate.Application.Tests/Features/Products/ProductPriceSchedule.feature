@@ -20,6 +20,24 @@ Feature: ProductPriceSchedule
       | 2026-03-31 | 20.00 |
       | 2026-04-01 | 25.00 |
 
+  # Validates: BR5, SETTINGS:BR9, MAINT:BR6
+  # On 29 March 2026 the clocks in Beirut go from 23:59 to 1:00: that day has no 0:00.
+  @PPS_ADM_PRC_HP_002
+  Scenario Outline: A new price starts at midnight at the shop
+    Given the time zone of the shop is "<Time zone>"
+    And the price of "BOOK" is scheduled to 25.00 "EUR" from "<Day>"
+    When it is "<Moment>" in UTC
+    Then the catalogue shows "BOOK" at <Price>
+
+    Examples:
+      | Time zone        | Day        | Moment           | Price |
+      | Asia/Ho_Chi_Minh | 2026-04-01 | 2026-03-31 16:59 | 20.00 |
+      | Asia/Ho_Chi_Minh | 2026-04-01 | 2026-03-31 17:00 | 25.00 |
+      | America/New_York | 2026-04-01 | 2026-04-01 03:59 | 20.00 |
+      | America/New_York | 2026-04-01 | 2026-04-01 04:00 | 25.00 |
+      | Asia/Beirut      | 2026-03-29 | 2026-03-28 21:59 | 20.00 |
+      | Asia/Beirut      | 2026-03-29 | 2026-03-28 22:00 | 25.00 |
+
   # Validates: VR1
   @PPS_ADM_PRC_FV_001
   Scenario: A price that rounds to nothing is refused
@@ -50,3 +68,18 @@ Feature: ProductPriceSchedule
   Scenario: The currency of a product cannot change
     When the price of "BOOK" is scheduled to 25.00 "USD" from "2026-04-01"
     Then it is refused with "PRODUCT_PRICE_CURRENCY_CHANGED"
+
+  # Validates: BR2, VR4, SETTINGS:BR9
+  @PPS_ADM_PRC_BR_004
+  Scenario Outline: Tomorrow is the tomorrow of the shop
+    Given the time zone of the shop is "<Time zone>"
+    And it is "2026-03-10 18:00" in UTC
+    When the price of "BOOK" is scheduled to 25.00 "EUR" from "<EffectiveFrom>"
+    Then the outcome is "<Outcome>"
+
+    Examples:
+      | Time zone        | EffectiveFrom | Outcome                  |
+      | Asia/Ho_Chi_Minh | 2026-03-11    | PRODUCT_PRICE_NOT_FUTURE |
+      | Asia/Ho_Chi_Minh | 2026-03-12    | success                  |
+      | America/New_York | 2026-03-10    | PRODUCT_PRICE_NOT_FUTURE |
+      | America/New_York | 2026-03-11    | success                  |

@@ -7,6 +7,10 @@ const pond = (page: Page) => page.getByRole('main').locator('canvas')
 const heading = (page: Page, name: string) => page.getByRole('main').getByRole('heading', { name, exact: true })
 const block = (page: Page, name: string) => page.getByRole('main').getByRole('region', { name, exact: true })
 
+/** For a test that names the time zone: the one of the real API may be another for a moment, because of e2e/settings.spec.ts. */
+const setTimeZone = (page: Page, timeZone: string) =>
+  page.route('**/api/v1/site-settings', (route) => route.fulfill({ json: { language: 'device', appearance: 'ByDevice', timeZone } }))
+
 async function openFirstVisit(page: Page, title = 'Watch the fish'): Promise<void> {
   await page.goto('/first-visit')
   await expect(heading(page, title)).toBeVisible()
@@ -108,9 +112,10 @@ for (const { place, timezoneId, now, text } of [
     test.use({ timezoneId })
     test('VIS_ANY_PAG_BR_002: the clock at the shop counts', async ({ page }) => {
       await page.clock.setFixedTime(new Date(now))
+      await setTimeZone(page, 'Asia/Ho_Chi_Minh')
       await openFirstVisit(page)
       await expect(block(page, 'Visit us').getByText(text)).toBeVisible()
-      await expect(block(page, 'Visit us').getByText('Vietnam time (GMT+7)')).toBeVisible()
+      await expect(block(page, 'Visit us').getByText('Asia / Ho Chi Minh (GMT+7)')).toBeVisible()
     })
   })
 }
@@ -234,7 +239,10 @@ for (const { language, locale, title } of [
     test.use({ locale, viewport: { width: 375, height: 667 }, hasTouch: true })
 
     test('VIS_ANY_PAG_EC_005: everything can be read, touched and scrolled', async ({ page }) => {
+      await setTimeZone(page, 'America/Argentina/Rio_Gallegos')
       await openFirstVisit(page, title)
+      // One of the longest names.
+      await expect(page.getByText('America / Argentina / Rio Gallegos (GMT-3)')).toBeVisible()
       expect(await unreadableTexts(page.locator('body'))).toEqual([])
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
       const controls = page.locator('main :is(a, button, canvas)')
@@ -257,14 +265,16 @@ for (const { language, locale, title } of [
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`VIS_ANY_PAG_EC_006: every text is easy to read in ${colorScheme} mode`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+    await setTimeZone(page, 'Asia/Ho_Chi_Minh')
     await openFirstVisit(page)
+    await expect(block(page, 'Visit us').getByText('Asia / Ho Chi Minh (GMT+7)')).toBeVisible()
     await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${colorScheme}\\b`))
     const expectReadable = async (...expected: string[]) => {
       const { texts } = await measureColours(page, { everyText: true })
       expect(texts.map(({ text }) => text)).toEqual(expect.arrayContaining(expected))
       expect(texts.filter(({ contrast }) => contrast < 4.5)).toEqual([])
     }
-    await expectReadable('Your first visit', 'Watch the fish', 'Corners', 'Visit us', 'Find a seat', '1', 'Address', 'Vietnam time (GMT+7)', '0900 000 000', 'Open the map')
+    await expectReadable('Your first visit', 'Watch the fish', 'Corners', 'Visit us', 'Find a seat', '1', 'Address', 'Asia / Ho Chi Minh (GMT+7)', '0900 000 000', 'Open the map')
     for (const control of [page.getByRole('button', { name: 'Corners' }), page.getByRole('button', { name: 'Visit us' }), page.getByRole('link', { name: 'Open the map' })]) {
       await control.hover()
       await control.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)))

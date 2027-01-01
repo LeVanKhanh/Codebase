@@ -24,4 +24,7 @@ public sealed class GetSiteSettingsSteps(ScenarioContextBase context)
         _settings!.Language.Should().Be(language);
         _settings.Appearance.ToString().Should().Be(appearance);
     }
+
+    [Then("the time zone of the shop is {string}")]
+    public void ThenTimeZone(string timeZone) => _settings!.TimeZone.Should().Be(timeZone);
 }

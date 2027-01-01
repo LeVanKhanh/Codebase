@@ -1,10 +1,10 @@
 # Feature: Learn how a visit to the shop works
 
 ## Spec Links
-- **Source Feature:** `feature-first-visit`
-- **Depends on:** [`home-page-specs.md`](../Home/home-page-specs.md) (the button that leads here) · [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (pictures, corners, steps, address, hours, phone, map, colours) · [`app-navigation-specs.md`](../Navigation/app-navigation-specs.md) (the menu and the top of the page) · [`site-language-specs.md`](../Languages/site-language-specs.md) (texts and times)
+- **Source Feature:** `feature-shop-time-zone`
+- **Depends on:** [`home-page-specs.md`](../Home/home-page-specs.md) (the button that leads here) · [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (pictures, corners, steps, address, hours, phone, map, colours) · [`site-settings-change-specs.md`](../Settings/site-settings-change-specs.md) (the time zone of the shop) · [`app-navigation-specs.md`](../Navigation/app-navigation-specs.md) (the menu and the top of the page) · [`site-language-specs.md`](../Languages/site-language-specs.md) (texts and times)
 - **Citation prefix:** `VISIT:` · **Scenario-id prefix:** `VIS_ANY_PAG`
-- **Last synced:** 2026-12-31
+- **Last synced:** 2027-01-01
 
 The texts quoted here are the English ones (`LANG:BR2`). "Visit us" with a capital is the name of a block and of the button that leads to it.
 
@@ -13,6 +13,7 @@ The texts quoted here are the English ones (`LANG:BR2`). "Visit us" with a capit
 | ID | Title | Summary (Purpose & Expectation) | Status | Date |
 |---|---|---|---|---|
 | `feature-first-visit` | A page for a first visit | Somebody who does not know the shop yet gets a feeling for it, learns how a visit works, and finds the way there | Active | 2026-12-31 |
+| `feature-shop-time-zone` | The time zone that was set | The opening hours go by the time zone that an administrator set, and name it | Active | 2027-01-01 |
 
 ## Persona
 - **Visitor**, not signed in: wonders what the shop is like, and whether to come.
@@ -30,13 +31,14 @@ The texts quoted here are the English ones (`LANG:BR2`). "Visit us" with a capit
 - **BR7:** "Choose a corner" shows the corners that the shop sets, in its order, each with a picture, a name and a sentence. A screen reader gets the description of the picture that the shop sets. When a picture cannot be loaded, the name and the sentence stay, and no broken picture is shown.
 - **BR8:** "First time at the shop?" shows the steps that the shop sets, numbered from 1 in its order, each with a title and a sentence.
 - **BR9:** "Visit us" has the address, the opening hours, the phone number and a button "Open the map". On a device that can make calls, touching the number calls it. The button opens the place that the shop sets, on the map site, in a new tab.
-- **BR10:** Under the opening hours the page says whether the shop is open now. It goes by the clock at the shop, not by that of the visitor: from the opening time until just before the closing time "Open now", otherwise "Closed now, opens at" with the opening time. While the page stays open, this is never more than a minute late. Next to the hours the page names the time zone they are in: the name that the shop gives it, and its present distance from Greenwich, such as "Vietnam time (GMT+7)". Everybody sees it, wherever they are.
+- **BR10:** Under the opening hours the page says whether the shop is open now. It goes by the clock in the time zone of the shop (`SETTINGS:BR2`), not by that of the visitor: from the opening time until just before the closing time "Open now", otherwise "Closed now, opens at" with the opening time. While the page stays open, this is never more than a minute late. Next to the hours the page names that time zone with its region, its city and its present distance from Greenwich, as `MYSET:BR7` does: "Asia / Ho Chi Minh (GMT+7)". Everybody sees it, wherever they are.
 - **BR11:** Until somebody uses the button "Open the map", the page asks no other site for anything.
 - **BR12:** Every text is easy to read in light and in dark mode: its contrast is at least 4.5 to 1. No text lies on a picture.
 - **BR13:** Everything on the page can be reached and used with the keyboard, and every button can be touched on an area of at least 44 × 44 pixels. On a screen that is 375 pixels wide or more, every text is shown whole and the page does not move sideways.
+- **BR14:** Until the page has the time zone of the shop, it shows the opening hours, but neither a time zone nor whether the shop is open. So it does when the time zone cannot be loaded, and when this browser does not know it. It gives no message about it, and the rest of the page never waits for it.
 
 ## Target (Dev input)
-- **API:** none
+- **API:** none of its own; the time zone of the shop comes from `GET /api/v1/site-settings` (`DEFAULTS:`)
 - **Handler:** none. Page `/first-visit` of the web client, open to everybody
 
 ## Code Files (Dev input Context)
@@ -49,14 +51,16 @@ The texts quoted here are the English ones (`LANG:BR2`). "Visit us" with a capit
 - **Tests:** `src/TpdTemplate.Client/src/app/FirstVisitPage.test.ts`, `src/TpdTemplate.Client/src/app/FishPond.test.ts`, `src/TpdTemplate.Client/e2e/first-visit.spec.ts`
 
 ## Domain Dependencies
-None.
+### SiteSettings
+- Description: holds the time zone of the shop.
+- Code file: `src/TpdTemplate.Domain/Settings/SiteSettings.cs`
 
 ## External Systems (Dev input)
 ### Google Maps
 - Description: opened in a new tab by the button "Open the map". The page works without it: the address is there as text.
 
 ## Inputs (Dev input)
-Nothing is typed. What the shop sets is in `SHOP:`, *Inputs*.
+Nothing is typed. What the shop sets is in `SHOP:`, *Inputs*; the time zone is in `SETTINGS:`, *Inputs*.
 
 ## Output (Dev input)
 None.
@@ -66,7 +70,7 @@ None: the page sends nothing that could be refused.
 
 ## Scenario Matrix (Tester input)
 
-Every scenario starts from the sample shop, with English as the language of the site. The shop is open from 7:00 to 21:00 in the time zone of Vietnam, seven hours ahead of UTC. Alice is a customer and Root an administrator.
+Every scenario starts from the sample shop, with English as the language of the site. The shop is open from 7:00 to 21:00, and its time zone is that of Ho Chi Minh City, seven hours ahead of UTC, unless a scenario says otherwise. Alice is a customer and Root an administrator.
 
 ### Happy Path Scenarios
 
@@ -116,7 +120,7 @@ And "First time at the shop?" has 1 "Choose what you like", 2 "Pay at the counte
 Validates: BR9, BR10
 ```gherkin
 Given Alice opens First visit
-Then "Visit us" has "12 Sample Street, Sample Ward", "7:00 AM to 9:00 PM, every day", "Vietnam time (GMT+7)" and "0900 000 000"
+Then "Visit us" has "12 Sample Street, Sample Ward", "7:00 AM to 9:00 PM, every day", "Asia / Ho Chi Minh (GMT+7)" and "0900 000 000"
 And touching the number calls 0900000000
 When she uses "Open the map"
 Then the map that the shop set opens in a new tab, and First visit is still open in the first one
@@ -142,7 +146,7 @@ Validates: BR10
 ```gherkin
 Given Alice is in <place>, where it is <her time>, and at the shop it is <shop time>
 When she opens First visit
-Then under the opening hours she sees "Vietnam time (GMT+7)" and "<text>"
+Then under the opening hours she sees "Asia / Ho Chi Minh (GMT+7)" and "<text>"
 
 Examples:
   | place  | her time | shop time | text                           |
@@ -166,7 +170,7 @@ Validates: BR9, BR10
 ```gherkin
 Given Alice reads the site in Vietnamese, and at the shop it is 22:00
 When she opens First visit
-Then she sees "7:00 đến 21:00, mỗi ngày", "Giờ Việt Nam (GMT+7)" and "Quán đang đóng cửa, mở lại lúc 7:00"
+Then she sees "7:00 đến 21:00, mỗi ngày", "Asia / Ho Chi Minh (GMT+7)" and "Quán đang đóng cửa, mở lại lúc 7:00"
 ```
 
 #### VIS_ANY_PAG_BR_005: Nothing from elsewhere
@@ -175,6 +179,49 @@ Validates: BR11
 Given Alice, who is not signed in, opens First visit
 When she feeds the fish and looks at every block
 Then no other site was asked for anything
+```
+
+#### VIS_ANY_PAG_BR_006: The time zone that an administrator set
+Validates: BR10
+```gherkin
+Given an administrator set the time zone of the shop to Europe / Paris
+And it is <UTC> in UTC, on <day>
+When Alice opens First visit
+Then next to the opening hours she sees "<time zone>"
+And under them "<text>"
+
+Examples:
+  | day             | UTC  | time zone              | text                         |
+  | 15 January 2026 | 5:59 | Europe / Paris (GMT+1) | Closed now, opens at 7:00 AM |
+  | 15 January 2026 | 6:00 | Europe / Paris (GMT+1) | Open now                     |
+  | 15 July 2026    | 4:59 | Europe / Paris (GMT+2) | Closed now, opens at 7:00 AM |
+  | 15 July 2026    | 5:00 | Europe / Paris (GMT+2) | Open now                     |
+```
+
+### Integration Scenarios
+
+#### VIS_ANY_PAG_IN_001: Without the time zone of the shop
+Validates: BR14
+```gherkin
+Given the time zone of the shop <problem>
+When Alice opens First visit
+Then she sees the address, "7:00 AM to 9:00 PM, every day" and the phone number at once
+And neither a time zone nor whether the shop is open
+And there is no message about it
+
+Examples:
+  | problem                        |
+  | cannot be loaded               |
+  | is one her browser does not know |
+```
+
+#### VIS_ANY_PAG_IN_002: The time zone comes late
+Validates: BR14
+```gherkin
+Given at the shop it is 10:00, and the time zone of the shop comes after 3 seconds
+When Alice opens First visit
+Then she sees "7:00 AM to 9:00 PM, every day" at once
+And after 3 seconds also "Asia / Ho Chi Minh (GMT+7)" and "Open now"
 ```
 
 ### Boundary Scenarios
@@ -276,6 +323,8 @@ And the other two corners have their pictures
 | BR4 | What a screen reader really says: checked by hand. The tests see the name and the description of the pond. |
 
 ## Edge Cases
+- The region and the city have their English names in every language, as in the list of time zones (`MYSET:BR7`).
+- A new time zone is seen by whoever opens First visit after the change. A page that is already open may go on with the earlier one.
 - Where the clocks change in summer, the distance from Greenwich changes with them: a shop in Paris has GMT+1 in winter and GMT+2 in summer. Its hours stay the same on its own clock.
 - The opening hours are the same every day. A public holiday such as Tết is not known to the page: the shop changes its hours in the source, or lives with "Open now" on that day.
 - The closing time is later on the same day than the opening time. A shop that closes after midnight cannot be described yet.

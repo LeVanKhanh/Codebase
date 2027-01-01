@@ -1,3 +1,4 @@
+using TpdTemplate.Application.Features.Settings.Common;
 using TpdTemplate.Domain.Products;
 using static TpdTemplate.Application.Common.Errors.ErrorMessageTypes;
 
@@ -28,8 +29,10 @@ public static class ProductPriceSchedule
                 .FirstOrDefaultAsync(p => p.Id == request.ProductId, cancellationToken)
                 ?? throw ProductErrors.NotFound.NotFoundException(request.ProductId);
 
+            DateOnly today = (await unitOfWork.GetShopTimeZoneAsync(cancellationToken)).DayOf(clock.UtcNow);
+
             // The timeline rules are invariants of the aggregate, not of this use case.
-            product.SchedulePrice(Money.Of(request.Price, request.Currency), request.EffectiveFrom, clock.Today);
+            product.SchedulePrice(Money.Of(request.Price, request.Currency), request.EffectiveFrom, today);
             await unitOfWork.SaveChangesAsync(cancellationToken);
         }
     }

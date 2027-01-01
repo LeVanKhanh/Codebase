@@ -21,6 +21,7 @@ Everything that says whose shop this is. Change it here, and it changes everywhe
 | the suggested book on Home | `suggestedBook` in `shop.ts`: title and author once for each language, and the article about it | `article` is the name of its file without `.md`. If you suggest none, delete `suggestedBook` |
 | the address, the phone number and the map | `address`, `phone` and `map` in `shop.ts` | with `+` and the country in the phone number, people can call from abroad. Write only the digits to dial, so no "(0)" and no extension: `+49 30 123456`. `map` is the link that Google Maps gives under "Share". The sample has an invented address and number: **change them before you open** |
 | the opening hours | `openingHours` in `shop.ts` | see *The opening hours* |
+| the time zone | not here: "Site settings", on the site | see *The opening hours* |
 | the colours | the values at the top of `colors.css` | the primary and the secondary colour and the background of the pages have one value for light and one for dark mode |
 | the colours of the menu | `--shop-menu-background` and `--shop-icon-…` in `colors.css` | one value for both modes. Keep the background dark: the texts on it are light, and the current page has the primary colour of dark mode |
 | the pictures of the products | put the file into `products/`, and give the product its name, such as `latte.webp` | see *A picture for a product* |
@@ -89,8 +90,9 @@ When Home shows only the message, no product has this SKU: look for a typing err
 
 They are the same every day, and the shop closes later on the same day than it opens. Write the times with 24 hours and a colon, such as `'7:00'` and `'21:30'`, and midnight as closing time `'24:00'`: the page shows them the way each language does.
 
-`timeZone` is the name of your time zone, such as `Europe/Paris`, from the column "TZ identifier" of <https://en.wikipedia.org/wiki/List_of_tz_database_time_zones>. With it the page knows what time it is
-at the shop, in summer too, and says "Open now" rightly to somebody far away. `timeZoneName` is what you call it, such as "Paris time"; the page adds "(GMT+1)" itself.
+The time zone of the shop is not in this folder: an administrator sets it on the page "Site settings". With it the site knows what time it is at the shop, in summer too, and says "Open now" rightly to
+somebody far away. It also decides when a day starts, for prices, for the export of orders and for the year in the number of an order. It starts as Asia / Ho Chi Minh: **if your shop is elsewhere, change it
+before the first order**.
 
 ## Another currency
 

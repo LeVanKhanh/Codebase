@@ -7,7 +7,7 @@ namespace TpdTemplate.Application.Features.Settings.Commands;
 public static class SiteSettingsChange
 {
     /// <summary>A setting that is null is not changed.</summary>
-    public sealed record Command(string? Language, Appearance? Appearance) : IRequest;
+    public sealed record Command(string? Language, Appearance? Appearance, string? TimeZone) : IRequest;
 
     public sealed class Validator : AbstractValidator<Command>
     {
@@ -19,8 +19,11 @@ public static class SiteSettingsChange
             RuleFor(c => c.Appearance)
                 .Must(appearance => Enum.IsDefined(appearance!.Value)).WithMessage(SettingsErrors.AppearanceInvalid.Message)
                 .When(c => c.Appearance is not null);
+            RuleFor(c => c.TimeZone)
+                .Must(ShopTimeZone.IsKnown).WithMessage(SettingsErrors.TimeZoneInvalid.Message)
+                .When(c => c.TimeZone is not null);
             RuleFor(c => c)
-                .Must(c => c is not { Language: null, Appearance: null }).WithMessage(SettingsErrors.NothingNamed.Message)
+                .Must(c => c is not { Language: null, Appearance: null, TimeZone: null }).WithMessage(SettingsErrors.NothingNamed.Message)
                 .OverridePropertyName("Settings");
         }
     }
@@ -31,7 +34,7 @@ public static class SiteSettingsChange
         {
             SiteSettings settings = await unitOfWork.SiteSettings.Entities.SingleAsync(cancellationToken);
 
-            settings.Change(request.Language, request.Appearance);
+            settings.Change(request.Language, request.Appearance, request.TimeZone);
             await unitOfWork.SaveChangesAsync(cancellationToken);
         }
     }

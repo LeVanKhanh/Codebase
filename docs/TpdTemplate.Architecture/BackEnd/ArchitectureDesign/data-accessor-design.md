@@ -52,7 +52,8 @@ Product product = await unitOfWork.Product.Entities
     ?? throw ProductErrors.NotFound.NotFoundException(request.ProductId);
 
 // The timeline rules are invariants of the aggregate, not of this use case.
-product.SchedulePrice(Money.Of(request.Price, request.Currency), request.EffectiveFrom, clock.Today);
+DateOnly today = (await unitOfWork.GetShopTimeZoneAsync(cancellationToken)).DayOf(clock.UtcNow);
+product.SchedulePrice(Money.Of(request.Price, request.Currency), request.EffectiveFrom, today);
 await unitOfWork.SaveChangesAsync(cancellationToken);
 ```
 

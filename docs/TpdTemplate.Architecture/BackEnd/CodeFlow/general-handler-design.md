@@ -186,7 +186,7 @@ nothing. Details: [external-services-design](../ArchitectureDesign/external-serv
 | Port | For |
 |---|---|
 | `ICurrentUser` | who is asking: `Id`, `Email`, `Name`, `IsAuthenticated`, `IsAdmin` |
-| `IDateTimeProvider` | `UtcNow`, `Today` — never `DateTime.UtcNow`, so a scenario can set the clock |
+| `IDateTimeProvider` | `UtcNow` — never `DateTime.UtcNow`, so a scenario can set the clock. The day at the shop: [historical-data-design §4](historical-data-design.md) |
 | `INotificationService` | `PublishAsync` a post-commit side effect ([notifications-design](../ArchitectureDesign/notifications-design.md)) |
 | `IMediator` | send a sub-request such as `ValidateStockAvailability` |
 | `ISpreadsheetWriter`, `IEmailSender`, `ILogger<T>` | files, mail, logs |

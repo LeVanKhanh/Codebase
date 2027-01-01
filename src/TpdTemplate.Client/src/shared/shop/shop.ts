@@ -34,13 +34,10 @@ export interface SuggestedBook {
 /** Such as "7:00" or "17:30". */
 type TimeOfDay = `${number}:${number}`
 
-/** The same every day, on the clock at the shop. The closing time is the later one; midnight is "24:00". */
+/** The same every day, on the clock at the shop: an administrator sets its time zone in "Site settings". The closing time is the later one; midnight is "24:00". */
 export interface OpeningHours {
   opens: TimeOfDay
   closes: TimeOfDay
-  /** The IANA name, such as "Europe/Paris": with it the site knows what time it is at the shop. */
-  timeZone: string
-  timeZoneName: ShopText
 }
 
 /** What identifies the shop. To make the site yours, follow README.md in this folder. */
@@ -138,12 +135,7 @@ export const shop: Shop = {
   ],
   /** The address and the phone number of the sample are invented. */
   address: { en: '12 Sample Street, Sample Ward', vi: '12 Đường Mẫu, Phường Mẫu' },
-  openingHours: {
-    opens: '7:00',
-    closes: '21:00',
-    timeZone: 'Asia/Ho_Chi_Minh',
-    timeZoneName: { en: 'Vietnam time', vi: 'Giờ Việt Nam' },
-  },
+  openingHours: { opens: '7:00', closes: '21:00' },
   phone: '0900 000 000',
   /** The link that Google Maps gives for the shop, under "Share". */
   map: 'https://www.google.com/maps/search/?api=1&query=12%20%C4%90%C6%B0%E1%BB%9Dng%20M%E1%BA%ABu%2C%20Ph%C6%B0%E1%BB%9Dng%20M%E1%BA%ABu',

@@ -34,7 +34,7 @@ const shopWithData: Record<string, Answer> = {
   '/products': page(cappuccino),
   '/customers/me': () => Response.json({ customerId: 1, email: 'alice@example.com', fullName: 'Alice' }),
   '/users/me': () => Response.json({ isAdmin: true }),
-  '/site-settings': () => Response.json({ language: 'device', appearance: 'ByDevice' }),
+  '/site-settings': () => Response.json({ language: 'device', appearance: 'ByDevice', timeZone: 'Asia/Ho_Chi_Minh' }),
 }
 const notRegistered = refusal({ detail: 'Please register as a customer first.', errorCode: 'CUSTOMER_NOT_REGISTERED' }, 404)
 
@@ -127,8 +127,9 @@ describe('changing the language', () => {
 })
 
 describe('the translation', () => {
-  // The same in both languages: what people entered, the name of the shop, what it says in one way only, the names of the languages, and codes.
-  const notTranslated = ['Coffee & Books', 'Nguyễn Bỉnh Khiêm', 'Nhàn', 'Cappuccino', 'CAPPU', 'Cappuccino (CAPPU)', 'Coffee', 'Coffee Shop', 'Alice', 'A', 'English', 'Tiếng Việt', 'EUR']
+  const timeZone = 'Asia / Ho Chi Minh (GMT+7)'
+  // The same in both languages: what people entered, the name of the shop, what it says in one way only, the names of the languages and of the time zones, and codes.
+  const notTranslated = ['Coffee & Books', 'Nguyễn Bỉnh Khiêm', 'Nhàn', 'Cappuccino', 'CAPPU', 'Cappuccino (CAPPU)', 'Coffee', 'Coffee Shop', 'Alice', 'A', 'English', 'Tiếng Việt', 'EUR', timeZone]
   // An article stays in the language it was written in, and so does the cover of a book.
   const ofArticles = [
     ...articles.flatMap(({ title, opening, image }) => [title, `${title} · Coffee Shop`, opening, ...Object.values(image)]),
@@ -146,6 +147,11 @@ describe('the translation', () => {
   }
   /** With a coffee of today, which has to be the one that the shop names. */
   const readHome = (url: string, language: string) => readPage(url, language, { ...shopWithData, '/products': page({ ...cappuccino, sku: 'CF-SALT' }) })
+  /** With what the page says when it has the time zone of the shop. */
+  const readFirstVisit = async (url: string, language: string) => {
+    await readPage(url, language)
+    await vi.waitFor(() => expect(allTexts()).toContain(timeZone))
+  }
   const readBag = async (_: string, language: string) => void (await openBag(1, { language }))
   const readRegistration = async (_: string, language: string) => void (await openBag(1, { language, api: { '/customers/me': notRegistered } }))
   const readStockDialog = async (url: string, language: string) => {
@@ -161,7 +167,7 @@ describe('the translation', () => {
 
   it.each([
     ['LNG_ANY_SIT_HP_002', 'Home', '/', readHome, ['Cappuccino']],
-    ['LANG:BR2', 'First visit', '/first-visit', readPage, []],
+    ['LANG:BR2', 'First visit', '/first-visit', readFirstVisit, [timeZone]],
     ['LANG:BR2', 'Articles', '/articles', readPage, ['Bàn nhỏ bên cửa sổ']],
     ['LANG:BR2', 'an article', '/articles/ban-nho-ben-cua-so', readPage, ['Bàn nhỏ bên cửa sổ', 'Bánh sừng bò']],
     ['LNG_ANY_SIT_HP_002', 'the list of products', '/products', readPage, ['Cappuccino']],
@@ -174,7 +180,7 @@ describe('the translation', () => {
     ['LANG:BR2', 'the form to register', '/cart', readRegistration, ['Cappuccino']],
     ['LANG:BR2', 'the dialog to adjust the stock', '/products', readStockDialog, ['Cappuccino']],
     ['LANG:BR2', 'the menu of a small screen', '/', readPhoneMenu, []],
-    ['LANG:BR2', 'the site settings', '/site-settings', readPage, []],
+    ['LANG:BR2', 'the site settings', '/site-settings', readPage, [timeZone]],
   ])('%s: %s has no text left in English', async (_, __, url, read, entered) => {
     await read(url, 'en')
     const english = allTexts().filter(isTranslatable)

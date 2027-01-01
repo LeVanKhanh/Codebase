@@ -35,7 +35,7 @@ public sealed class ErrorMappingTests(ApiFactory factory) : IClassFixture<ApiFac
     /// <summary>SETTINGS:VR4, MYSET:VR5. The body can be read, so it is no 400.</summary>
     [Theory]
     [InlineData("/api/v1/site-settings", "{}")]
-    [InlineData("/api/v1/site-settings", "{\"language\":null,\"appearance\":null}")]
+    [InlineData("/api/v1/site-settings", "{\"language\":null,\"appearance\":null,\"timeZone\":null}")]
     [InlineData("/api/v1/users/me/settings", "{}")]
     [InlineData("/api/v1/users/me/settings", "{\"language\":null,\"appearance\":null,\"timeZone\":null}")]
     public async Task A_change_that_names_no_setting_is_422(string url, string body)

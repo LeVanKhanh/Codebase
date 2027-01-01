@@ -1,18 +1,19 @@
 # Feature: Place an order
 
 ## Spec Links
-- **Source Feature:** none (template example)
+- **Source Feature:** `feature-shop-time-zone`
 - **Existing Test Cases:** none (template example)
-- **Depends on:** [`product-price-schedule-specs.md`](../Products/product-price-schedule-specs.md) (the price in force) · [`product-add-specs.md`](../Products/product-add-specs.md) (stock and first price) · [`customer-register-specs.md`](../Customers/customer-register-specs.md) (who may order) · currency reference data and live exchange rates (Frankfurter)
+- **Depends on:** [`product-price-schedule-specs.md`](../Products/product-price-schedule-specs.md) (the price in force) · [`product-add-specs.md`](../Products/product-add-specs.md) (stock and first price) · [`customer-register-specs.md`](../Customers/customer-register-specs.md) (who may order) · [`site-settings-change-specs.md`](../Settings/site-settings-change-specs.md) (the day of the shop) · currency reference data and live exchange rates (Frankfurter)
 - **Citation prefix:** `PLACE:` · **Scenario-id prefixes:** `OPL_CUS_ORD`, `OPL_ANY_ORD`
-- **Last synced:** 2026-12-26
-- **Provenance:** every rule below is `[inferred-from-code]`: written from the example implementation, not from a PO decision.
+- **Last synced:** 2027-01-01
+- **Provenance:** every rule below is `[inferred-from-code]`: written from the example implementation, not from a PO decision. Exception, from `feature-shop-time-zone`: that the day and the year of an order are those at the shop (BR4, BR7).
 
 ## User Stories History (PO input)
 
 | ID | Title | Summary (Purpose & Expectation) | Status | Date |
 |---|---|---|---|---|
 | none (template example) | Place an order | A customer orders products in stock, in the currency they choose, and gets an order number and a confirmation | Active | 2026-12-26 |
+| `feature-shop-time-zone` | The day of the shop | An order gets the price and the year of the day it is at the shop | Active | 2027-01-01 |
 
 ## Persona
 - **Customer**: a signed-in user who registered as a customer. Places orders for themselves only.
@@ -24,10 +25,10 @@
 - **BR1:** Only a registered customer can place an order, and only for themselves. The customer is found from the signed-in identity, never from the request.
 - **BR2:** The quantity requested for a product is the sum of all lines on that product, and it cannot exceed the stock. Ordering exactly the remaining stock is allowed.
 - **BR3:** Placing an order takes the ordered quantities out of stock in the same transaction. A refused order saves nothing and publishes nothing.
-- **BR4:** Each line is a snapshot: the product name and the price in force on the day of the order (UTC). Later product or price changes do not alter it.
+- **BR4:** Each line is a snapshot: the product name and the price in force on the day of the order, a day of the shop (`SETTINGS:BR9`). Later changes of the product, of a price or of the time zone of the shop do not alter it.
 - **BR5:** An order has one currency, chosen by the customer. A price in another currency is converted with the latest rate and rounded to 2 decimals (half away from zero) per unit, before it is multiplied by the quantity.
 - **BR6:** When every product is already priced in the order currency, neither the currency list nor the exchange rate provider is consulted.
-- **BR7:** A new order is `Pending` and gets the number `ORD-<year>-<order id on 6 digits>`.
+- **BR7:** A new order is `Pending` and gets the number `ORD-<year>-<order id on 6 digits>`. The year is that of the day of the order, as in BR4, and the number never changes.
 - **BR8:** Once the order is saved, the customer receives a confirmation e-mail, sent in the background. A failure to send it never undoes the order.
 - **BR9:** Two concurrent orders cannot oversell a product: the second one to save is refused.
 
@@ -199,6 +200,38 @@ When the customer orders in "EUR"
 Then it is refused with "ORDER_STOCK_INSUFFICIENT"
 ```
 
+#### OPL_CUS_ORD_BR_004: The day of an order is the day at the shop
+Validates: BR4, BR7, SETTINGS:BR9
+```gherkin
+Given the time zone of the shop is "<Time zone>"
+And the price of "BOOK" is scheduled to 25.00 "EUR" from "2027-01-01"
+And Alice is a registered customer
+And it is "<Moment>" in UTC
+When the customer orders in "EUR"
+  | Sku  | Quantity |
+  | BOOK | 1        |
+Then the order number is "<Number>"
+And the order total is <Total> "EUR"
+Examples:
+  | Time zone        | Moment           | Number          | Total |
+  | Asia/Ho_Chi_Minh | 2026-12-31 16:59 | ORD-2026-000001 | 20.00 |
+  | Asia/Ho_Chi_Minh | 2026-12-31 17:00 | ORD-2027-000001 | 25.00 |
+  | America/New_York | 2027-01-01 04:59 | ORD-2026-000001 | 20.00 |
+  | America/New_York | 2027-01-01 05:00 | ORD-2027-000001 | 25.00 |
+```
+
+#### OPL_CUS_ORD_BR_005: A new time zone leaves an order as it is
+Validates: BR4, BR7, SETTINGS:BR10
+```gherkin
+Given the price of "BOOK" is scheduled to 25.00 "EUR" from "2027-01-01"
+And Alice is a registered customer
+And it is "2026-12-31 17:30" in UTC
+And the customer has ordered 1 "BOOK"
+When the time zone of the shop is changed to "America/New_York"
+Then the number of the order is still "ORD-2027-000001"
+And the total of the order is still 25.00 "EUR"
+```
+
 ### Permission Scenarios
 
 #### OPL_ANY_ORD_PM_001: Someone who is not registered cannot order
@@ -275,7 +308,7 @@ And no notification is published
 
 ### Boundary Conditions
 - The 10000 limit applies per line, not per product: two lines of 6000 on one product pass VR3 and are then judged against the stock.
-- The day of the order is the UTC day, for the price in force as well as for the year in the number.
+- The price in force and the year in the number go by the same moment, that of `PlacedDate`: an order that is placed around midnight never has the price of one day and the year of another.
 - A request without `Lines` or `Currency` is refused earlier, with a framework 400 and no `errorCode`.
 
 ### System Integration Points

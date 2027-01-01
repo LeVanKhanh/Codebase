@@ -30,7 +30,7 @@ them, so **read the full description before classifying**, then fill this table.
 | **Expected vs. observed** + the **exact error text** | The message maps straight to a `VR` and often to an error code (§5) | "What did you expect and what did you get? The full error details help more than the sentence" |
 | **Environment** (DEV / STAGING / PROD) | Each has its own data | "Which address were you using?" |
 
-**The date is decisive.** An order keeps the price in force on the day it was placed (UTC). A total that
+**The date is decisive.** An order keeps the price in force on the day it was placed, by the clock at the shop. A total that
 looks wrong against *today's* price can be perfectly correct.
 
 ---
@@ -154,7 +154,7 @@ serialized by `ExpectedExceptionHandler`. **A new diagnostic code needs its row 
 | `PRODUCT_NOT_FOUND` | 404 | The product does not exist **or was deleted** | `MAINT:VR4`, `PLACE:VR5`, `PRICE:VR3`, `STOCK:VR2` |
 | `PRODUCT_HAS_PENDING_ORDERS` | 422 | A pending order blocks the deletion | `MAINT:VR5` |
 | `PRODUCT_STOCK_TOO_HIGH` | 422 | The adjustment would bring the stock above 1000000000 | `STOCK:VR4` |
-| `PRODUCT_PRICE_NOT_FUTURE` | 422 | The new price would start today or in the past (UTC) | `PRICE:VR4` |
+| `PRODUCT_PRICE_NOT_FUTURE` | 422 | The new price would start today or in the past, by the day at the shop | `PRICE:VR4` |
 | `PRODUCT_PRICE_DUPLICATE` | 422 | A price already starts on that day | `PRICE:VR5` |
 | `PRODUCT_PRICE_CURRENCY_CHANGED` | 422 | The new price is not in the currency of the product | `PRICE:VR6` |
 | `CONCURRENCY_CONFLICT` | 409 | Someone else saved first, or created the same SKU, category or customer | Pattern F |
@@ -201,6 +201,7 @@ Match the message to the `VR` of the spec.
 | (no code) | "'To' must not be before 'From', and the period cannot exceed 366 days." | `To` of the export |
 | `SETTINGS_LANGUAGE_INVALID` | "Language must be 'device', or a language code of two or three lower-case letters." | `Language` of the site settings |
 | `SETTINGS_APPEARANCE_INVALID` | "Appearance must be ByDevice, Light or Dark." | `Appearance` of the site settings |
+| `SETTINGS_TIME_ZONE_INVALID` | "TimeZone must be the name of a time zone, such as 'Asia/Ho_Chi_Minh'." | `TimeZone` of the site settings |
 | `SETTINGS_NOTHING_NAMED` | "Name at least one setting to change." | `Settings`, for a change of the site settings that names none |
 | `USER_SETTINGS_LANGUAGE_INVALID` | "Language must be 'site', 'device', or a language code of two or three lower-case letters." | `Language` of one's own settings |
 | `USER_SETTINGS_APPEARANCE_INVALID` | "Appearance must be BySite, ByDevice, Light or Dark." | `Appearance` of one's own settings |
@@ -219,7 +220,7 @@ prefixes of the [Spec Map](../Features/README.md).
 | **A** | "It says there is not enough stock, but there is" | 1. the diagnostic (§5.1): requested against available; 2. several lines on one product? 3. time of the refusal against the stock now; 4. pending orders, which already hold stock | Working as designed: stock is reserved when an order is **placed**, not when it is confirmed (`PLACE:BR3`) |
 | **B** | "My order is refused" for another reason | 1. `errorCode` (§5.2) or the field (§5.3); 2. is the account registered? 3. was the product deleted? 4. order currency against product currency; 5. 502: is the rate provider down? | The rule the code names. A 502 is an outage: orders in the products' own currency still work (`PLACE:BR6`) |
 | **C** | "I can't confirm / cancel this order" | 1. current `status`; 2. allowed transition (`STATUS:BR1`); 3. role: only an administrator confirms; 4. a batch? find the one ineligible order; 5. whose order is it? | `Cancelled` is final, or one order refused the whole batch (`STATUS:BR2`) |
-| **D** | "The price / total is wrong" | 1. `placedDate`; 2. the price version in force on that UTC day; 3. order currency: converted per unit and rounded, then multiplied (`PLACE:BR5`); 4. compare with the order's `unitPrice` | A later price change does not alter an order (`PLACE:BR4`); or a new price has not started yet (`PRICE:BR5`) |
+| **D** | "The price / total is wrong" | 1. `placedDate`; 2. the price version in force on that day at the shop (`SETTINGS:BR9`), and whether the time zone of the shop was changed since: the change history of the site settings says so; 3. order currency: converted per unit and rounded, then multiplied (`PLACE:BR5`); 4. compare with the order's `unitPrice` | A later price change does not alter an order (`PLACE:BR4`); or a new price has not started yet (`PRICE:BR5`) |
 | **E** | "The product is missing / can't be added / can't be deleted" | 1. `GET /products/{id}`: 404 = deleted; 2. search, category filter and page used; 3. the message (§5.3); 4. pending orders on it | Soft delete: hidden, SKU still reserved (`MAINT:BR3`, `ADD:BR2`), or a pending order blocks the deletion (`MAINT:BR4`) |
 | **F** | "The data was changed by someone else" (409) | 1. reload and retry: does it pass? 2. did somebody really touch the entity? an order on the product counts | Working as designed (`MAINT:BR11`). A **repeatable** 409 with nobody else involved is a defect |
 | **G** | "I can't see or do this" | 1. **401**: token missing, expired or from an unknown provider; 2. **403**: signed in, not an administrator; 3. **404** on an order: someone else's; 4. empty list of orders: not registered, or registered through another provider (`CUST:BR3`) | Access or a second identity, rarely a defect |
@@ -265,8 +266,9 @@ environment, other account) — report it; don't quietly pick the side that fits
 - **Batch status changes are all or nothing.** "The others were fine" is not evidence of a problem: one order
   refuses them all (`STATUS:BR2`).
 - **A deleted product keeps its SKU.** "Already exists" for a product nobody can see is correct (`ADD:BR2`).
-- **A price scheduled for today is refused.** Tomorrow (UTC) is the earliest (`PRICE:BR2`).
-- **Days are UTC days.** Around midnight, "today" for the user and for the application can differ.
+- **A price scheduled for today is refused.** Tomorrow, by the day at the shop, is the earliest (`PRICE:BR2`).
+- **Days are days of the shop** (`SETTINGS:BR9`). For a user in another time zone, "today" can be another day than for the application.
+- **"No price yet" on every new product, all of a sudden.** Somebody changed the time zone of the shop to one further west: today moved back by a day (`SETTINGS:BR10`).
 - **An outage of the rate provider may go unnoticed.** Rates are cached, and the last known one is served for up to
   12 hours, so some currencies can work while others fail.
 - **An administrator's "my orders" is not everybody's orders** (`QUERY:BR3`).
