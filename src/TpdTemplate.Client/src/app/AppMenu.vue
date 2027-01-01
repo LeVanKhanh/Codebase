@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { hasArticles } from '@/features/articles/articles'
 import { useSessionStore } from '@/features/auth/session'
 import { useCartStore } from '@/features/cart/cart'
+import { useCurrentUser } from '@/features/users/queries'
 import { formatNumber } from '@/shared/format'
 import { shopText, t } from '@/shared/language/language'
 import { shop } from '@/shared/shop/shop'
@@ -31,6 +32,7 @@ const id = useId()
 const route = useRoute()
 const session = useSessionStore()
 const cart = useCartStore()
+const { data: currentUser } = useCurrentUser(() => session.token !== '')
 
 const groups = computed<{ label: string; items: MenuItem[] }[]>(() => [
   {
@@ -50,6 +52,17 @@ const groups = computed<{ label: string; items: MenuItem[] }[]>(() => [
           label: t('menu.account'),
           items: [
             { label: t('page.orders'), icon: 'i-lucide-receipt-text', color: 'var(--shop-icon-orders)', routes: ['orders', 'order'] },
+          ] satisfies MenuItem[],
+        },
+      ]
+    : []),
+  // Not before the API said so: somebody else would see it come and go.
+  ...(session.token && currentUser.value?.isAdmin
+    ? [
+        {
+          label: t('menu.admin'),
+          items: [
+            { label: t('page.siteSettings'), icon: 'i-lucide-settings', color: 'var(--shop-icon-settings)', routes: ['site-settings'] },
           ] satisfies MenuItem[],
         },
       ]

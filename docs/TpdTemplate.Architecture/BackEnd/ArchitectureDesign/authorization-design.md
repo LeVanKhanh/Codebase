@@ -85,9 +85,9 @@ services.AddAuthorizationBuilder()
 
 | Level | How | Today |
 |---|---|---|
-| public | `[AllowAnonymous]` / `.AllowAnonymous()` | the list of products and of categories; `/health`; `/dev/token` in development |
+| public | `[AllowAnonymous]` / `.AllowAnonymous()` | the list of products and of categories; reading `site-settings`; `/health`; `/dev/token` in development |
 | signed in | nothing | the detail of a product, `customers/me`, orders |
-| administrator | `[Authorize(Policy = Policies.Admin)]` | changing the catalogue, `orders/export` |
+| administrator | `[Authorize(Policy = Policies.Admin)]` | changing the catalogue, changing `site-settings`, `orders/export` |
 
 ### 3.3 Adding a policy
 

@@ -27,6 +27,8 @@ export default defineConfig({
     ui({
       // Components are registered on use; functions are imported explicitly, so a reader sees where they come from.
       autoImport: false,
+      // src/shared/appearance.ts does it: theirs cannot tell a default of the site from a choice.
+      colorMode: false,
       // Icons used in the source go into the bundle instead of being fetched from a public service at runtime.
       icon: { clientBundle: { scan: true } },
       ui: {

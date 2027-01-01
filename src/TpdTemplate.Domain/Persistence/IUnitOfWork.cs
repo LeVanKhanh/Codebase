@@ -3,6 +3,7 @@ using TpdTemplate.Domain.Categories;
 using TpdTemplate.Domain.Customers;
 using TpdTemplate.Domain.Orders;
 using TpdTemplate.Domain.Products;
+using TpdTemplate.Domain.Settings;
 
 namespace TpdTemplate.Domain.Persistence;
 
@@ -13,6 +14,7 @@ public interface IUnitOfWork
     IRepository<Product> Product { get; }
     IRepository<Customer> Customer { get; }
     IRepository<Order> Order { get; }
+    IRepository<SiteSettings> SiteSettings { get; }
 
     /// <summary>Dispatches pending domain events, then writes everything atomically.</summary>
     Task SaveChangesAsync(CancellationToken cancellationToken);

@@ -3,6 +3,7 @@ using TpdTemplate.Domain.Customers;
 using TpdTemplate.Domain.History;
 using TpdTemplate.Domain.Orders;
 using TpdTemplate.Domain.Products;
+using TpdTemplate.Domain.Settings;
 
 namespace TpdTemplate.Infrastructure.DataAccessor;
 
@@ -14,6 +15,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<Product> Products => Set<Product>();
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<Order> Orders => Set<Order>();
+    public DbSet<SiteSettings> SiteSettings => Set<SiteSettings>();
     public DbSet<EntityChangeHistory> EntityChangeHistories => Set<EntityChangeHistory>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

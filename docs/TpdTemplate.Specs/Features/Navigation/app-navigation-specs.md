@@ -1,8 +1,8 @@
 # Feature: Find the way around the site
 
 ## Spec Links
-- **Source Feature:** `feature-articles`
-- **Depends on:** [`sign-in-specs.md`](../Auth/sign-in-specs.md) (which pages need a sign-in, and where it leads) · [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (name, words and colours) · [`user-current-specs.md`](../Users/user-current-specs.md) (who is an administrator) · [`site-language-specs.md`](../Languages/site-language-specs.md) (changing the language) · [`home-page-specs.md`](../Home/home-page-specs.md) (what Home shows) · [`article-read-specs.md`](../Articles/article-read-specs.md) (whether there is anything to read)
+- **Source Feature:** `feature-site-settings`
+- **Depends on:** [`sign-in-specs.md`](../Auth/sign-in-specs.md) (which pages need a sign-in, and where it leads) · [`shop-identity-specs.md`](../Shop/shop-identity-specs.md) (name, words and colours) · [`user-current-specs.md`](../Users/user-current-specs.md) (who is an administrator) · [`site-language-specs.md`](../Languages/site-language-specs.md) (changing the language) · [`home-page-specs.md`](../Home/home-page-specs.md) (what Home shows) · [`article-read-specs.md`](../Articles/article-read-specs.md) (whether there is anything to read) · [`site-settings-change-specs.md`](../Settings/site-settings-change-specs.md) (must stay consistent: the page for administrators)
 - **Citation prefix:** `NAV:` · **Scenario-id prefix:** `NAV_ANY_MNU`
 - **Last synced:** 2026-12-31
 
@@ -16,11 +16,12 @@
 | `feature-home` | Home has its content | The site still starts on Home, which now shows the shop. The menu stays as it is | Active | 2026-12-31 |
 | `feature-first-visit` | Pages start at their top | Whoever goes to another page sees its beginning, also after a long page such as First visit, and finds their place again on the way back | Active | 2026-12-31 |
 | `feature-articles` | A way to the articles | Everybody finds what there is to read from every page | Active | 2026-12-31 |
+| `feature-site-settings` | A group for administrators | An administrator finds the site settings in the menu, and nobody else sees them there | Active | 2026-12-31 |
 
 ## Persona
 - **Visitor**, not signed in: looks around, and signs in from the menu.
 - **Signed-in user**: also reaches what is their own.
-- **Administrator**: a signed-in user, shown as an administrator.
+- **Administrator**: a signed-in user, shown as an administrator, who also reaches the pages for administrators.
 
 **Goal:** Let everybody see where they are and reach any page with one or two clicks.
 
@@ -30,7 +31,7 @@ The texts quoted here are the English ones (`LANG:BR2`).
 ## Business Rules (PO input)
 - **BR1:** The site starts on Home. Everybody may open it, signed in or not. What it shows is in `HOME:`.
 - **BR2:** Every page except the sign-in page has the menu, for visitors and for signed-in users.
-- **BR3:** The menu has the group "Shop" for everybody: Home, "Menu", "My bag" and, when the shop has an article (`ART:BR14`), Articles. A signed-in user also has the group "My account": My orders.
+- **BR3:** The menu has the group "Shop" for everybody: Home, "Menu", "My bag" and, when the shop has an article (`ART:BR14`), Articles. A signed-in user also has the group "My account": My orders. An administrator also has, below it, the group "Admin": Site settings. As long as the site does not know whether somebody is an administrator, this group is not there.
 - **BR4:** For a visitor, the top of the menu has "Welcome!" and a button "Sign in".
 - **BR5:** For a signed-in user, the top of the menu has their initials and their name. An administrator also sees "Administrator" there; as long as the site does not know whether somebody is one, it does not say so. A menu on the name has their e-mail address, when the sign-in gives one and it is not already there in place of the name, and "Sign out".
 - **BR6:** The top of the page, not the menu, has the name of the shop, the switch for the language when the shop offers more than one, and the switch between light and dark, for everybody.
@@ -366,6 +367,27 @@ Examples:
   | her orders                 | the sign-in page                            |
 ```
 
+#### NAV_ANY_MNU_PM_006: The group for administrators
+Validates: BR3, BR7
+```gherkin
+Given Test User is signed in as an administrator
+When they open Home
+Then the menu has the groups "Shop", "My account" and "Admin", in this order
+And the group "Admin" has the item Site settings, and no others
+When they choose Site settings
+Then they see the site settings
+And only the item Site settings stands out
+```
+
+#### NAV_ANY_MNU_PM_007: No group without knowing
+Validates: BR3
+```gherkin
+Given Test User is signed in as an administrator
+And the site cannot find out whether they are one
+When they open Home
+Then the menu has the groups "Shop" and "My account", and no others
+```
+
 ### Boundary Scenarios
 
 #### NAV_ANY_MNU_EC_001: A quantity that is empty
@@ -385,7 +407,7 @@ Examples:
 None.
 
 ## Edge Cases
-- **No group for administrators yet.** It comes with the first page that is only for them. Until then an administrator has the same items as everybody who is signed in.
+- Hiding the group "Admin" is only a help. The page itself (`SETTINGS:BR7`) and the API (`SETTINGS:BR1`) keep everybody else out.
 - "Menu" and "My bag" are shown to visitors. "Menu" is open to them (`MENU:BR1`); the page of the bag still needs a sign-in.
 - A long name is cut off in the menu. It never makes the menu wider.
 - Signing out also empties the bag (`MENU:BR11`).

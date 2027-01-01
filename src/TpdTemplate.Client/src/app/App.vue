@@ -2,14 +2,14 @@
 import { useLocalStorage, useMediaQuery } from '@vueuse/core'
 import { computed, ref, watch, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
-import { language, startLanguage, t, uiLocale } from '@/shared/language/language'
+import { language, t, uiLocale } from '@/shared/language/language'
 import { shop } from '@/shared/shop/shop'
+import AppearanceSwitch from '@/shared/ui/AppearanceSwitch.vue'
 import LanguageSwitch from '@/shared/ui/LanguageSwitch.vue'
 import AppMenu from './AppMenu.vue'
 
 const route = useRoute()
 
-startLanguage()
 // For the browser and for screen readers. The title of the tab follows the page and the language.
 watchEffect(() => (document.documentElement.lang = language.value))
 watchEffect(() => {
@@ -84,7 +84,7 @@ const prefersLessMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
           <RouterLink to="/" class="min-w-0 truncate font-heading text-xl font-bold text-primary">{{ shop.name }}</RouterLink>
           <div class="ml-auto flex shrink-0">
             <LanguageSwitch />
-            <UColorModeButton class="size-11 justify-center" />
+            <AppearanceSwitch />
           </div>
         </header>
         <UMain>

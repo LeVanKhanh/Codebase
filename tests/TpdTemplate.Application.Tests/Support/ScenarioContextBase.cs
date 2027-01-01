@@ -10,6 +10,7 @@ using TpdTemplate.Application.Abstractions.Notifications;
 using TpdTemplate.Application.Abstractions.Storage;
 using TpdTemplate.Application.Abstractions.Time;
 using TpdTemplate.Domain.Categories;
+using TpdTemplate.Domain.Enums;
 using TpdTemplate.Domain.Persistence;
 using TpdTemplate.Domain.Products;
 using TpdTemplate.Infrastructure;
@@ -128,15 +129,12 @@ public class ScenarioContextBase : IDisposable
     });
 
     /// <summary>Someone loads the product, <paramref name="meanwhile"/> saves its own change of it, then the first one saves.</summary>
-    public Task ChangeStockWhile(string sku, Func<Task> meanwhile) => Catch(async () =>
-    {
-        await using AsyncServiceScope scope = _serviceProvider.CreateAsyncScope();
-        IUnitOfWork unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-        Product product = await unitOfWork.Product.Entities.SingleAsync(p => p.Sku == sku);
-        await meanwhile();
-        product.Restock(1);
-        await unitOfWork.SaveChangesAsync(CancellationToken.None);
-    });
+    public Task ChangeStockWhile(string sku, Func<Task> meanwhile) =>
+        ChangeWhile(unitOfWork => unitOfWork.Product.Entities.Where(p => p.Sku == sku), product => product.Restock(1), meanwhile);
+
+    /// <summary>The same for the site settings: the first one saves dark.</summary>
+    public Task ChangeSiteSettingsWhile(Func<Task> meanwhile) =>
+        ChangeWhile(unitOfWork => unitOfWork.SiteSettings.Entities, settings => settings.Change(null, Appearance.Dark), meanwhile);
 
     public void Dispose()
     {
@@ -144,6 +142,16 @@ public class ScenarioContextBase : IDisposable
         _connection.Dispose();
         GC.SuppressFinalize(this);
     }
+
+    private Task ChangeWhile<TEntity>(Func<IUnitOfWork, IQueryable<TEntity>> load, Action<TEntity> change, Func<Task> meanwhile) => Catch(async () =>
+    {
+        await using AsyncServiceScope scope = _serviceProvider.CreateAsyncScope();
+        IUnitOfWork unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+        TEntity entity = await load(unitOfWork).SingleAsync();
+        await meanwhile();
+        change(entity);
+        await unitOfWork.SaveChangesAsync(CancellationToken.None);
+    });
 
     private async Task Catch(Func<Task> action)
     {

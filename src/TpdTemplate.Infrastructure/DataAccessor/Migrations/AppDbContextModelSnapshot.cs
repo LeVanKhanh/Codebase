@@ -407,6 +407,57 @@ namespace TpdTemplate.Infrastructure.DataAccessor.Migrations
                     b.ToTable("ProductPrice", "app");
                 });
 
+            modelBuilder.Entity("TpdTemplate.Domain.Settings.SiteSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Appearance")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SiteSettings", "app");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Appearance = 1,
+                            CreatedBy = "system",
+                            CreatedDate = new DateTime(2026, 12, 31, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Language = "device",
+                            Version = new Guid("6f0c7f0e-3a54-4a0e-9d53-1b7f0f6f2a01")
+                        });
+                });
+
             modelBuilder.Entity("TpdTemplate.Domain.Orders.Order", b =>
                 {
                     b.HasOne("TpdTemplate.Domain.Customers.Customer", null)
