@@ -98,5 +98,5 @@ answer had no time zone, so "Site settings" showed an error. They have one now, 
   the keyboard, in the browser with an API of the test.
 - `SETTINGS:BR10` and the refusal of `SETTINGS:VR5` on the page have a test each in `settings.test.ts`, without a scenario in the matrix.
 
-**Not proven by these tests:** the migration, and the query of the export on SQL Server around midnight, as the scenarios run on SQLite; the time zone data on a computer that is not
+**Not proven by these tests, but tried by the review:** the migration, and the query of the export on SQL Server around midnight, as the scenarios run on SQLite. **Not proven:** the time zone data on a computer that is not
 Windows.

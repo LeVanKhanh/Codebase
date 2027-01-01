@@ -42,7 +42,7 @@ of the time zone.
 | [Specs](specs/plan.md) | `manage-specs-agent` | done | approved, 2027-01-01, `8a37170` |
 | [Development](development/plan.md) | `development-agent` | done | `30702cf` and `d7f21bb`; builds without warnings, 2027-01-01 |
 | [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | `7daba7d`, 2027-01-01: 271 .NET, 503 Vitest and 152 Playwright passed; the requester tried it |
-| Review | `code-review-agent` | in progress | |
+| Review | `code-review-agent` | done | **Approve** of `72ba2ca`, 2027-01-01, the first review; nothing to fix before the merge. [Findings](development/plan.md#findings-of-the-review) 1 to 4 are open, for later; 5 is corrected |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.
 

@@ -42,9 +42,10 @@ The texts quoted here are the English ones (`LANG:BR2`).
 ## Code Files (Dev input Context)
 - **Handler + validator:** `src/TpdTemplate.Application/Features/Settings/Commands/SiteSettingsChange.cs`
 - **Errors:** `src/TpdTemplate.Application/Features/Settings/Common/SettingsErrors.cs`
+- **The time zone for other handlers:** `src/TpdTemplate.Application/Features/Settings/Common/ShopTimeZoneReader.cs` (BR9, BR10)
 - **Controller:** `src/TpdTemplate.Api/Controllers/SiteSettingsController.cs`
-- **Domain:** `src/TpdTemplate.Domain/Settings/SiteSettings.cs` · `src/TpdTemplate.Domain/Enums/Appearance.cs`
-- **Web client:** `src/TpdTemplate.Client/src/features/settings/SiteSettingsPage.vue` · `queries.ts` and `api.ts` next to it
+- **Domain:** `src/TpdTemplate.Domain/Settings/SiteSettings.cs` · `src/TpdTemplate.Domain/Settings/ShopTimeZone.cs` (BR9, VR5) · `src/TpdTemplate.Domain/Enums/Appearance.cs`
+- **Web client:** `src/TpdTemplate.Client/src/features/settings/SiteSettingsPage.vue` · `TimeZoneSelect.vue`, `queries.ts` and `api.ts` next to it
 - **Tests:** `tests/TpdTemplate.Application.Tests/Features/Settings/SiteSettingsChange.feature` · `tests/TpdTemplate.Application.Tests/Steps/Settings/SiteSettingsChangeSteps.cs` · `tests/TpdTemplate.Api.Tests/AuthenticationTests.cs` (BR1) · of the web client `src/app/site-tests/settings.test.ts`, `e2e/settings.spec.ts`, and `src/features/settings/SiteSettingsPage.stories.ts` for how it looks
 
 ## Domain Dependencies

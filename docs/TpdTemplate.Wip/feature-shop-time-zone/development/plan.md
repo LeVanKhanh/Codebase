@@ -125,7 +125,20 @@ project are in `src/TpdTemplate.Client/src/`.
 
 **Open points**
 
-- `data-accessor-design.md` (a snippet with `clock.Today`) and `general-handler-design.md` (the table that names `Today`) are out of date. The requester agreed to changes of two other documents only.
 - The API knows fewer time zones than some browsers: of those that Chromium lists, .NET on this computer does not know America/Ciudad_Juarez, America/Coyhaique, Antarctica/Troll and Asia/Urumqi. Choosing
   one is refused with the message of `SETTINGS:VR5`, which the page shows in English in both languages: it has no code from which the site could translate it.
 - The story of the page is type-checked, but was not opened in Storybook.
+
+## Findings of the review
+
+By an agent that did not write the code, 2027-01-01, of `72ba2ca`: **Approve**. Fix before merge: none. All of these are for later.
+
+| # | Severity | Finding | Rule | State |
+|---|---|---|---|---|
+| 1 | minor | A name in the wrong case, such as `asia/ho_chi_minh`, is accepted while .NET has that time zone in memory, and not found after a restart: then the list of products and every order fail until a right name is set. The page never sends such a name; it takes a request written by hand. Fix: `IsKnown` also asks for `zone.Id == name`, tried on Windows | `SETTINGS:VR5` | open |
+| 2 | minor | First visit stays without the time zone when the API refuses the sign-in while the time zone is on its way, until the page is opened again. `useCategories` should have the same fault, which is older | `VISIT:BR10`, `BR14` | open |
+| 3 | minor | `PRODUCT_PRICE_MISSING` can now reach the bag, after a change further west, and is shown in English on a Vietnamese page. `PLACE:` has no validation rule for this code either | `LANG:BR9` | open |
+| 4 | minor | Two things are right but have no test: First visit asks again each time it is opened, and the language can be saved while the API does not know the stored time zone | `SETTINGS:BR10`, `BR3` | open |
+| 5 | nit | The spec did not name `ShopTimeZone.cs`, `ShopTimeZoneReader.cs` and `TimeZoneSelect.vue` | | corrected |
+
+The review also tried on SQL Server what the tests could not show: the migration, and the export at the first and the last moment of a day. Both are right.
