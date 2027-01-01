@@ -72,7 +72,7 @@ Owner: `development-agent`. Starts when the specs are approved.
 
 ## Findings of the review
 
-By an agent that did not write the code, 2027-01-01: 1 to 5 of `8e3b85e`, 6 to 8 of `3f66a5e`.
+By an agent that did not write the code, 2027-01-01: 1 to 5 of `8e3b85e`, 6 to 8 of `3f66a5e`, 9 to 11 of `66d1120`, which it approved.
 
 | # | Finding | Rule | Fixed in |
 |---|---|---|---|
@@ -84,3 +84,11 @@ By an agent that did not write the code, 2027-01-01: 1 to 5 of `8e3b85e`, 6 to 8
 | 6 | Opened again within five minutes, the page started with the settings of the last time, and when they could not be loaded it did not say so. Caused in part by the fix of 2 | `SETTINGS:BR5`, `BR8` | `useSiteSettings` in `features/settings/queries.ts`, which forgets them when the page is left |
 | 7 | The approval of the new sentence in `DEFAULTS:BR7` was not recorded | | [README.md](../README.md) |
 | 8 | An old date and a missing test file in two specs | | `site-settings-defaults-specs.md`, `site-language-specs.md` |
+
+**Open, all minor.** The proposal is to solve them with the settings of a user (feature 2 of the idea), which touches the same files.
+
+| # | Finding | Rule | What to do |
+|---|---|---|---|
+| 9 | An administrator saves, leaves the page and returns before the answer. When the old settings arrive after the answer to the save, the page says "saved" and shows the old value until it reads them again. What is saved is right. Caused by the fix of 6 | `SETTINGS:BR6` | in `useChangeSiteSettings`, `cancelQueries` before `invalidateQueries`; the reviewer tried it. With a test |
+| 10 | A change that fails after the page was left is not reported anywhere, while one that succeeds is | `SETTINGS:BR6` | the requester decides: a message on whatever page is open, or a rule that it counts only while the page is open |
+| 11 | A comment in `src/app/site-tests/settings.test.ts` says that the placeholder is busy "for a screen reader", but it is hidden from one | | correct the comment |

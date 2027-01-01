@@ -41,7 +41,7 @@ which languages the site offers, or the name, texts and colours of the shop; sho
 | [Specs](specs/plan.md) | `manage-specs-agent` | done | approved, 2026-12-31 |
 | [Development](development/plan.md) | `development-agent` | done | built and tried on SQL Server, 2026-12-31 |
 | [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | in progress | see its result of 2027-01-01; M1 is open |
-| Review | `code-review-agent` | in progress | twice on 2027-01-01, `8e3b85e` and `3f66a5e`: request changes both times. All eight [findings](development/plan.md#findings-of-the-review) are fixed; the last three were not reviewed again |
+| Review | `code-review-agent` | done | **Approve** of `66d1120`, 2027-01-01, the third review. [Findings](development/plan.md#findings-of-the-review) 1 to 8 are fixed; 9 to 11 are minor and open |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.
 
@@ -61,3 +61,4 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 | 2026-12-31 | The page opens the group "Admin" of the menu; visitors go on using the two switches | requester: "Agreed, start" |
 | 2026-12-31 | The specs are approved, the proposals P1 to P4 included | requester: "Approved, write the code" |
 | 2027-01-01 | The five findings of the review are fixed. `DEFAULTS:BR7` says that with one language, whoever has chosen light or dark does not wait | requester: "Fix all five" |
+| 2027-01-01 | The minor findings 9 to 11 stay open and do not hold the merge | requester: "Write it in the documents and commit" |
