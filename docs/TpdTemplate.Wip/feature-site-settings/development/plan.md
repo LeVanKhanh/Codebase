@@ -27,7 +27,7 @@ Owner: `development-agent`. Starts when the specs are approved.
 | `DEFAULTS:BR2`, `BR3` | `shared/appearance.ts`, `shared/ui/AppearanceSwitch.vue`; the last defaults have a place of their own in `features/settings/defaults.ts` | | done |
 | `DEFAULTS:BR4` | `useColorMode` of VueUse, in `shared/appearance.ts` | | done |
 | `DEFAULTS:BR5` | `GetSiteSettings`, `SiteSettingsController` (`AllowAnonymous`) | | done |
-| `DEFAULTS:BR6`, `BR7` | `app/startVisit.ts`, `loadDefaults` in `features/settings/defaults.ts`, `main.ts` | | done |
+| `DEFAULTS:BR6`, `BR7`, `LANG:BR6` | `app/startVisit.ts`, `hasChosenLanguage` in `shared/language/language.ts`, `loadDefaults` in `features/settings/defaults.ts`, `main.ts` | | done |
 | `LANG:BR5` | `firstLanguage` in `shared/language/language.ts` | | done |
 | `NAV:BR3` | `app/AppMenu.vue`, `--shop-icon-settings` in `shared/shop/colors.css` | | done |
 
@@ -66,6 +66,18 @@ Owner: `development-agent`. Starts when the specs are approved.
 
 **Open points**
 
-- **The migration was written by hand**, after the example of the other ones. `dotnet ef` refused to run: Windows marks `dotnet-tools.json` as a file from another computer. Its `Up` ran on SQL Server through
-  `MigrateAsync`. Its `Down` was not run. Whoever unblocks the tool can check it with `dotnet ef migrations has-pending-model-changes`.
+- **The migration was written by hand**, after the example of the other ones. `dotnet ef` refused to run: Windows marks `dotnet-tools.json` as a file from another computer. The reviewer ran `Up`, `Down` and `Up`
+  on SQL Server LocalDB through `IMigrator`, and found no difference from the model or from the SQL that EF makes itself.
 - A signed-in user asks the API whether they are an administrator on every page. That was so before, for the name in the menu; the group "Admin" uses the same answer.
+
+## Findings of the review
+
+Of `8e3b85e`, by an agent that did not write the code, 2027-01-01.
+
+| # | Finding | Rule | Fixed in |
+|---|---|---|---|
+| 1 | A remembered language that the shop dropped still counted as a choice, so somebody who had also chosen light or dark never got the default | `LANG:BR6`, `DEFAULTS:BR1` | `hasChosenLanguage` in `shared/language/language.ts` |
+| 2 | When the settings could not be read again, also right after saving, an error took the place of the form | `SETTINGS:BR6` | `features/settings/SiteSettingsPage.vue` |
+| 3 | In a shop with one language everybody waited for the defaults, whatever they had chosen | `DEFAULTS:BR7`, with a new sentence | `hasChosenLanguage` |
+| 4 | The test of "at most 1 second" accepted 2.5 seconds | `DEFAULTS:BR7` | `app/startVisit.test.ts`, with a clock of its own |
+| 5 | The list of endpoints by policy did not have the two new ones | | `BackEnd/ArchitectureDesign/authorization-design.md` §3.2 |

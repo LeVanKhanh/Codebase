@@ -23,6 +23,8 @@ Owner: `manage-specs-agent`. Lists what changes in the [specs](../../../TpdTempl
 | `STOCK:BR5`, `BR8` | keep | the models for the history and for sending once |
 | `MAINT:BR11` | keep | the same idea; here only the changed setting is sent |
 
+After the review, 2027-01-01: `DEFAULTS:BR7` got a sentence about a shop with one language, and `SDF_ANY_SIT_IN_002` an example for it.
+
 No conflict is left. Nothing under *Always true* in `product.md` is broken.
 
 Conflict: the old and the new cannot both hold, so it is a question in [challenge.md](challenge.md). Keep: looks affected, and is not.

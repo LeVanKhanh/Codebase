@@ -26,6 +26,7 @@ says how each one is proven.
 | `SSC_ADM_SET_FV_001` | A language that cannot be one | `SETTINGS:VR1` | application | passed |
 | `SSC_ADM_SET_FV_002` | Neither light nor dark | `SETTINGS:VR2` | application | passed |
 | `SETTINGS:BR1` | Who may change them | `SETTINGS:BR1` | API | passed |
+| `SETTINGS:BR6` | Saved or chosen, and then the settings cannot be read again | `SETTINGS:BR6` | web | passed |
 | `SDF_ANY_SIT_HP_001` | Reading the settings | `DEFAULTS:BR5`, `SETTINGS:BR2` | application | passed |
 | `SDF_ANY_SIT_HP_002` | Who has not chosen gets the default | `DEFAULTS:BR1`, `BR4` | web; browser for a device that asks for nothing | passed |
 | `SDF_ANY_SIT_BR_001` | A choice comes first | `DEFAULTS:BR1`, `BR2` | web | passed |
@@ -37,6 +38,7 @@ says how each one is proven.
 | `SDF_ANY_SIT_IN_001` | The defaults are late or do not come | `DEFAULTS:BR7` | web; browser for what is seen first | passed |
 | `SDF_ANY_SIT_IN_002` | Nobody waits for nothing | `DEFAULTS:BR7` | web | passed |
 | `SDF_ANY_SIT_IN_003` | A late answer counts the next time | `DEFAULTS:BR6`, `BR7` | web | passed |
+| `LANG:BR6` | A choice of a language that is gone, with and without a choice of light or dark | `LANG:BR6`, `DEFAULTS:BR1` | web, `src/app/startVisit.test.ts` | passed |
 | `DEFAULTS:BR5` | What a visitor gets | `DEFAULTS:BR5` | API | passed |
 | `NAV_ANY_MNU_PM_006` | The group for administrators | `NAV:BR3`, `BR7` | web, `src/app/AppMenu.test.ts` | passed |
 | `NAV_ANY_MNU_PM_007` | No group without knowing | `NAV:BR3` | web, `src/app/AppMenu.test.ts` | passed |
@@ -70,3 +72,9 @@ State: `planned`, `written`, `passed` or `failed: <cause>`.
 - **The new tests notice a fault:** 15 faults were put into copies of the code, such as a default that is stored as a choice, a wait of 3 seconds, or an open `PATCH`. Each one made at least one test fail.
 
 The code and its tests have the same author, so the review by somebody else counts more than usual.
+
+2027-01-01, after the five findings of the review, on top of `8e3b85e`:
+
+- Vitest: 385 of 385 passed, in two halves. Six tests are new. Four of them failed before the code was fixed; the one for the limit of 1 second fails when the site waits 1.9 seconds.
+- Playwright in Edge, as above: 141 of 141 passed, in two runs (32 and 109).
+- The back end did not change, so its 197 tests were not run again by the author. The reviewer ran them on `8e3b85e`: all passed.

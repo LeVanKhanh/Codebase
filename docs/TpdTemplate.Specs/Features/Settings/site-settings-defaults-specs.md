@@ -26,7 +26,7 @@
 - **BR4:** "By device" means for the language what `LANG:BR5` says about the browser. For light or dark it means what the device asks for, and light when it asks for nothing.
 - **BR5:** The defaults are the same for everybody, signed in or not, and hold on every page, the sign-in page included. Everybody can read them; nobody learns from them who changed them or when.
 - **BR6:** A changed default counts from the next time somebody loads the site. It does not change a page that is already open.
-- **BR7:** Somebody who has not chosen both waits for the defaults before the first page appears, at most 1 second. When they are not there by then, or cannot be loaded, the site uses the ones that this browser got last, and without those "By device". It gives no message, and an answer that comes later does not change what is on the screen. So the site never starts in one language or brightness and then changes to another by itself.
+- **BR7:** Somebody who has not chosen both waits for the defaults before the first page appears, at most 1 second. Where the shop offers one language there is none to choose, so whoever has chosen light or dark does not wait. When the defaults are not there by then, or cannot be loaded, the site uses the ones that this browser got last, and without those "By device". It gives no message, and an answer that comes later does not change what is on the screen. So the site never starts in one language or brightness and then changes to another by itself.
 - **BR8:** A default language that the shop does not offer counts as "By device".
 
 ## Target (Dev input)
@@ -186,9 +186,15 @@ Examples:
 #### SDF_ANY_SIT_IN_002: Nobody waits for nothing
 Validates: BR7
 ```gherkin
-Given Alice has chosen a language, and light or dark
+Given the shop offers <languages>
+And Alice has chosen <choice>
 When she opens Home, and the defaults come after 3 seconds
 Then Home appears at once, as she chose
+
+Examples:
+  | languages              | choice                       |
+  | English and Vietnamese | a language, and light or dark |
+  | English only           | light or dark                |
 ```
 
 #### SDF_ANY_SIT_IN_003: A late answer counts the next time

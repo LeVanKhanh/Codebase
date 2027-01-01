@@ -52,6 +52,18 @@ async function openSettings({ sent, api }: Pick<ReturnType<typeof settingsApi>, 
   }
 }
 
+/** From now on reading the settings is refused. Returns how often that happened. */
+function cannotReadAgain({ fetch }: Pick<Awaited<ReturnType<typeof openSettings>>, 'fetch'>) {
+  const answer = fetch.getMockImplementation()!
+  let refused = 0
+  fetch.mockImplementation((request, init) => {
+    if ((init?.method ?? 'GET') !== 'GET' || !request.includes('/site-settings')) return answer(request, init)
+    refused++
+    return Promise.resolve(new Response(null, { status: 404 }))
+  })
+  return () => refused
+}
+
 const isLocked = (button: { attributes: (name: string) => string | undefined } | undefined) => button!.attributes('disabled') !== undefined
 
 describe('the page', () => {
@@ -81,6 +93,34 @@ describe('the page', () => {
     await page.choose(APPEARANCE, 'Dark')
     await page.choose(APPEARANCE, 'By device')
     expect(isLocked(page.save())).toBe(true)
+  })
+
+  it('SETTINGS:BR6: shows what is saved, also when it cannot be read again', async () => {
+    const page = await openSettings(settingsApi())
+    await page.isLoaded()
+    const reads = cannotReadAgain(page)
+    await page.choose(APPEARANCE, 'Dark')
+    await page.submit()
+
+    await vi.waitFor(() => expect(document.body.textContent).toContain('The site settings are saved'))
+    await vi.waitFor(() => expect(reads()).toBe(1))
+    await flushPromises()
+    expect(page.chosen(APPEARANCE)).toEqual(['Dark'])
+    expect(isLocked(page.save())).toBe(true)
+    expect(page.main().find('[role="alert"]').exists()).toBe(false)
+  })
+
+  it('SETTINGS:BR6: keeps the choice when the administrator comes back to the tab and the settings cannot be read again', async () => {
+    const page = await openSettings(settingsApi())
+    await page.isLoaded()
+    await page.choose(APPEARANCE, 'Dark')
+    const reads = cannotReadAgain(page)
+    window.dispatchEvent(new Event('visibilitychange'))
+
+    await vi.waitFor(() => expect(reads()).toBe(1))
+    await flushPromises()
+    expect(page.chosen(APPEARANCE)).toEqual(['Dark'])
+    expect(isLocked(page.save())).toBe(false)
   })
 
   it('SSC_ADM_SET_BR_003: sends only what was chosen, and then shows what another administrator changed', async () => {

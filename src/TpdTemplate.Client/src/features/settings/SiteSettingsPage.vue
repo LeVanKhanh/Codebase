@@ -68,7 +68,8 @@ async function save(): Promise<void> {
 
     <p v-if="currentUser && !isAdmin">{{ t('settings.adminsOnly') }}</p>
     <ErrorAlert v-else-if="userError && !currentUser" :error="userError" @retry="refetchUser()" />
-    <ErrorAlert v-else-if="settingsError" :error="settingsError" @retry="refetchSettings()" />
+    <!-- Only when there is nothing to show: reading them again may fail, also right after they were saved. -->
+    <ErrorAlert v-else-if="settingsError && !settings" :error="settingsError" @retry="refetchSettings()" />
     <div v-else-if="!shown" class="space-y-6" aria-hidden="true">
       <USkeleton class="h-10 w-full" />
       <USkeleton v-for="setting in 2" :key="setting" class="h-20 w-full" />

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createToken } from '@/features/auth/testing'
 import { languages } from '@/shared/language/texts'
 import { shop } from '@/shared/shop/shop'
+import { startVisit } from './startVisit'
 import { chooseLanguage, open, signOut, type Answer } from './testing'
 
 // What the site starts with, in the whole client. A device that asks for nothing is in e2e/settings.spec.ts: jsdom has no device.
@@ -93,6 +94,30 @@ describe('the defaults of the site', () => {
   })
 })
 
+describe('a choice of a language that is gone', () => {
+  it.each<[string, Device | undefined]>([
+    ['who has chosen light too', 'light'],
+    ['who has not chosen light or dark', undefined],
+  ])('LANG:BR6, DEFAULTS:BR1: is no choice, so the default counts for %s', async (_, brightness) => {
+    languages.fr = { name: 'Français', texts: {}, refusals: {}, ui: fr }
+    shop.languages = ['en', 'vi', 'fr']
+    try {
+      const { app } = await open('/', { api: defaults(BY_DEVICE) })
+      if (brightness) {
+        // The switch of a site that is light offers dark only.
+        await chooseBrightness(app, 'dark')
+        await chooseBrightness(app, brightness)
+      }
+      await chooseLanguage('Français')
+    } finally {
+      delete languages.fr
+    }
+    shop.languages = ['en', 'vi']
+    await open('/', { api: defaults(VIETNAMESE_AND_DARK) })
+    expect(site()).toEqual({ language: 'vi', brightness: brightness ?? 'dark' })
+  })
+})
+
 describe('light or dark', () => {
   it('SDF_ANY_SIT_BR_003: is remembered after signing out, and for the next user', async () => {
     const api = defaults(BY_DEVICE)
@@ -144,14 +169,27 @@ describe('when the defaults are late or do not come', () => {
     const { api, arrive } = late()
     const { app, waited } = await openTimed(api)
     expect(waited).toBeGreaterThanOrEqual(990)
-    // Generous: the page has to be drawn too.
-    expect(waited).toBeLessThan(2500)
     expect(site().language).toBe(language)
 
     arrive()
     await flushPromises()
     expect(site().language).toBe(language)
     expect(app.find('[role="alert"]').exists()).toBe(false)
+  })
+
+  it('SDF_ANY_SIT_IN_001: the site waits exactly 1 second for an answer that does not come', async () => {
+    vi.stubGlobal('fetch', () => new Promise(() => {}))
+    vi.useFakeTimers()
+    try {
+      const started = vi.fn()
+      void startVisit().then(started)
+      await vi.advanceTimersByTimeAsync(999)
+      expect(started).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(1)
+      expect(started).toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it.each([
@@ -169,6 +207,15 @@ describe('when the defaults are late or do not come', () => {
     const { app } = await open('/', { api: defaults(vietnamese) })
     await chooseBrightness(app, 'dark')
     await chooseLanguage('English')
+    const { waited } = await openTimed(late().api)
+    expect(waited).toBeLessThan(900)
+    expect(site()).toEqual({ language: 'en', brightness: 'dark' })
+  })
+
+  it('SDF_ANY_SIT_IN_002: in a shop with one language, who has chosen light or dark does not wait', async () => {
+    shop.languages = ['en']
+    const { app } = await open('/', { api: defaults(BY_DEVICE) })
+    await chooseBrightness(app, 'dark')
     const { waited } = await openTimed(late().api)
     expect(waited).toBeLessThan(900)
     expect(site()).toEqual({ language: 'en', brightness: 'dark' })

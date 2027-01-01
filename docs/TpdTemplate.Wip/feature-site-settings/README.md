@@ -40,8 +40,8 @@ which languages the site offers, or the name, texts and colours of the shop; sho
 |---|---|---|---|
 | [Specs](specs/plan.md) | `manage-specs-agent` | done | approved, 2026-12-31 |
 | [Development](development/plan.md) | `development-agent` | done | built and tried on SQL Server, 2026-12-31 |
-| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | in progress | 717 of 717 automated tests passed, 2026-12-31; M1 is open |
-| Review | `code-review-agent` | not started | |
+| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | in progress | see its result of 2027-01-01; M1 is open |
+| Review | `code-review-agent` | in progress | of `8e3b85e`, 2027-01-01: request changes, 1 to fix and 4 minor. All five are fixed, see [Development](development/plan.md#findings-of-the-review); the fixes were not reviewed again |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.
 
@@ -60,3 +60,4 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 | 2026-12-31 | The defaults are in the database; the languages offered stay in the source | requester: "Agreed, start" |
 | 2026-12-31 | The page opens the group "Admin" of the menu; visitors go on using the two switches | requester: "Agreed, start" |
 | 2026-12-31 | The specs are approved, the proposals P1 to P4 included | requester: "Approved, write the code" |
+| 2027-01-01 | The five findings of the review are fixed. `DEFAULTS:BR7` says that with one language, whoever has chosen light or dark does not wait | requester: "Fix all five" |

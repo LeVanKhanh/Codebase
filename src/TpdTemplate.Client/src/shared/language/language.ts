@@ -31,7 +31,11 @@ export function chooseLanguage(code: string): void {
   }
 }
 
-export const hasChosenLanguage = (): boolean => remembered() !== undefined
+/** A choice of a language that is no longer offered counts as none. With one language there is nothing to choose, so nothing is open. */
+export function hasChosenLanguage(): boolean {
+  const offered = offeredLanguages()
+  return offered.length === 1 || offered.includes(remembered() ?? '')
+}
 
 /**
  * A visit starts: the remembered language, else the default of the site, else the first one of the browser, else the main one.
