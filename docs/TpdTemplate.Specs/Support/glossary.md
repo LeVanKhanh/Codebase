@@ -32,6 +32,7 @@ Vocabulary bridge between what users write and what the specs say. Users ask in 
 | Article | post, blog, story, something to read | A text of the shop about one of its topics, open to everybody (`ART:BR2`). Never a product here, although users may call one so | spec (other wordings: user wording) |
 | Main language | fallback language | The language of the site when the default is "By device" and the shop offers none that the user's browser prefers (`LANG:BR5`). English in the sample; set in the source | spec (fallback language: user wording) |
 | Default of the site | site settings, default language, default theme | The language, or light or dark, for somebody who has not chosen (`DEFAULTS:BR1`). An administrator sets it (`SETTINGS:BR2`) | spec (other wordings: user wording) |
+| Day of the shop | today, business day, midnight | The day it is in the time zone that an administrator set for the shop (`SETTINGS:BR9`). Prices, the export and the year in the number of an order go by it. Not the time zone of a user, which is only for the time of their orders (`FOLLOW:BR6`) | spec (other wordings: user wording) |
 | My settings | preferences, profile, personal settings, user settings | The language, light or dark, and time zone that a signed-in user set for themselves (`MYSET:BR2`). They follow the user to every device (`FOLLOW:BR1`) | spec (other wordings: user wording) |
 | By device | automatic, system | A default, or a choice of one's own, that leaves the language to the browser, and light or dark (`DEFAULTS:BR4`) and the time zone (`FOLLOW:BR6`) to the device | spec (automatic, system: user wording) |
 | Visitor | guest, anonymous | Somebody who is not signed in | spec (guest, anonymous: user wording) |
@@ -39,7 +40,7 @@ Vocabulary bridge between what users write and what the specs say. Users ask in 
 | Stock | `StockQuantity`, availability, out of stock, units left | Units that can still be ordered; reserved when the order is placed | spec (other wordings: user wording) |
 | Stock adjustment | stock correction, stock in, stock out | Units an administrator adds to the stock or takes away | spec (other wordings: user wording) |
 | Price version | `ProductPrice`, scheduled price, future price | One price of a product with the date it starts | spec |
-| Effective date | `EffectiveFrom`, start date of the price | First day (UTC) on which a price version applies | spec |
+| Effective date | `EffectiveFrom`, start date of the price | First day of the shop on which a price version applies | spec |
 | Price in force | current price, today's price | The latest price version already started on a given date | spec |
 | Soft delete | `Disabled`, removed product, deleted product | A deleted product is hidden but kept, and its SKU stays reserved | spec |
 | Category | `Category`, product family | Group a product belongs to | spec (product family: user wording) |

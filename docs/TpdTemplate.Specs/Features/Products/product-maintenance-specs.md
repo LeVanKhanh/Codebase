@@ -1,12 +1,12 @@
 # Feature: Maintain and browse the catalogue
 
 ## Spec Links
-- **Source Feature:** `feature-menu-cards`
+- **Source Feature:** `feature-shop-time-zone`
 - **Existing Test Cases:** none (template example)
-- **Depends on:** [`product-add-specs.md`](product-add-specs.md) (must stay consistent: same rules on name, category, description and picture, and a deleted product keeps its SKU) · [`product-price-schedule-specs.md`](product-price-schedule-specs.md) (the price in force) · [`order-place-specs.md`](../Orders/order-place-specs.md) (a pending order blocks a deletion)
+- **Depends on:** [`product-add-specs.md`](product-add-specs.md) (must stay consistent: same rules on name, category, description and picture, and a deleted product keeps its SKU) · [`product-price-schedule-specs.md`](product-price-schedule-specs.md) (the price in force) · [`order-place-specs.md`](../Orders/order-place-specs.md) (a pending order blocks a deletion) · [`site-settings-change-specs.md`](../Settings/site-settings-change-specs.md) (the day of the shop)
 - **Citation prefix:** `MAINT:` · **Scenario-id prefixes:** `PUP_` (`ProductUpdate`), `PDL_` (`ProductDelete`), `PLS_` (`GetProductsPaged`), `CAD_` (`CategoryAdd`), `PRD_` (any change of a product)
-- **Last synced:** 2026-12-31
-- **Provenance:** the rules below are `[inferred-from-code]`: written from the example implementation, not from a PO decision. Exceptions, from `feature-menu-cards`: BR13 to BR16, VR12 to VR14, and what BR1, BR2, BR6 and BR12 say about visitors, descriptions and pictures.
+- **Last synced:** 2027-01-01
+- **Provenance:** the rules below are `[inferred-from-code]`: written from the example implementation, not from a PO decision. Exceptions, from `feature-menu-cards`: BR13 to BR16, VR12 to VR14, and what BR1, BR2, BR6 and BR12 say about visitors, descriptions and pictures; from `feature-shop-time-zone`: that today is the day at the shop (BR6, BR14).
 
 > This spec groups six small handlers because they share one `.feature`. For a real product, split it
 > into one slice per write (see the layout note in the [Spec Map](../README.md#known-gaps)).
@@ -17,6 +17,7 @@
 |---|---|---|---|---|
 | none (template example) | Maintain the catalogue | An administrator renames, reclassifies and removes products and adds categories; everyone signed in browses the result | Active | 2026-12-26 |
 | `feature-menu-cards` | A menu with pictures | Visitors read the catalogue too; a product has a description and a picture; the search forgives missing accents | Active | 2026-12-30 |
+| `feature-shop-time-zone` | The day of the shop | The catalogue shows the price of the day it is at the shop | Active | 2027-01-01 |
 
 ## Persona
 - **Administrator**: updates and deletes products, adds categories.
@@ -31,7 +32,7 @@
 - **BR3:** Deleting a product hides it from every read and from new orders. Its SKU stays reserved, and existing orders keep their lines.
 - **BR4:** A product in a `Pending` order cannot be deleted. `Confirmed` and `Cancelled` orders do not block it.
 - **BR5:** The product detail shows the category name, the stock and every price version by effective date, future ones included.
-- **BR6:** The catalogue shows the price in force today (UTC). It can be searched by a part of the name, of the description or of the SKU and filtered by category.
+- **BR6:** The catalogue shows the price in force today, the day it is at the shop (`SETTINGS:BR9`). It can be searched by a part of the name, of the description or of the SKU and filtered by category.
 - **BR7:** The catalogue is sorted by name unless `Sku` or `StockQuantity` is asked for, ascending unless `Descending` is set.
 - **BR8:** Lists are paged: `Page` starts at 1, `Limit` defaults to 10 and is kept between 1 and 50. Out-of-range values are corrected, not refused. A page past the end is empty.
 - **BR9:** A category name is trimmed and unique.

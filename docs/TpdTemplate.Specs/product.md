@@ -23,7 +23,7 @@ What the business wants to reach with it, and how that is measured: `[undetermin
 | **Visitor**, not signed in | opens Home, learns how a visit to the shop works, sees what it sells, reads articles and fills the bag (`HOME:BR1`, `VISIT:BR1`, `MENU:BR1`, `ART:BR1`) | sees an order, or places one, before signing in |
 | **Signed-in user** | reads the detail of a product, sets their own language, light or dark, and time zone (`MYSET:BR2`), registers as a customer | orders before registering |
 | **Customer** | places, follows and cancels their own orders | sees or touches another customer's order |
-| **Administrator** | keeps products, prices, stock and categories; confirms, cancels and exports orders; sets the default language and the default for light or dark (`SETTINGS:BR2`) | orders for someone else |
+| **Administrator** | keeps products, prices, stock and categories; confirms, cancels and exports orders; sets the default language, the default for light or dark, and the time zone of the shop (`SETTINGS:BR2`) | orders for someone else |
 
 Everybody reads the site in English or Vietnamese, or in the languages the shop offers instead (`LANG:BR1`). What somebody chose comes first, then the default of the site, then their device
 (`DEFAULTS:BR1`). The choice of a signed-in user follows them to every device (`FOLLOW:BR1`).
@@ -52,7 +52,7 @@ A request that breaks one of these is challenged first, whatever else it brings.
 6. **Nobody overwrites someone else's change unseen.** `MAINT:BR11`, `PLACE:VR9`, `STATUS:VR6`, `PRICE:VR7`, `STOCK:BR2`
 7. **Someone else's order does not exist for you**: "not found", not "forbidden". `QUERY:BR1`, `STATUS:BR4`
 8. **A SKU means one product for ever**, deleted ones included. `ADD:BR2`, `MAINT:BR3`
-9. **A day is a UTC day.** `PLACE:BR4`, `PRICE:BR2`, `QUERY:BR7`
+9. **A day is a day of the shop.** It starts at midnight in the time zone that an administrator set. `SETTINGS:BR9`, `PLACE:BR4`, `PRICE:BR2`, `QUERY:BR7`
 
 ## What it does not do
 

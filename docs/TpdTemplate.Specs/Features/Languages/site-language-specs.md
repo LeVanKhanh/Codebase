@@ -381,4 +381,4 @@ Examples:
 - A browser that refuses to store anything forgets the choice when the page is loaded again; then BR5 applies.
 - A second tab that is already open shows the new language at the latest when it is loaded again.
 - The language does not decide the time zone: the time an order was placed is shown as `FOLLOW:BR6` says.
-- The regions and cities in the list of time zones have their English names in every language (Edge Cases of `MYSET:`).
+- The regions and cities in the list of time zones, and of the time zone on First visit, have their English names in every language (Edge Cases of `MYSET:` and `VISIT:`).

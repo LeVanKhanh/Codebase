@@ -1,18 +1,19 @@
 # Feature: Schedule a product price
 
 ## Spec Links
-- **Source Feature:** none (template example)
+- **Source Feature:** `feature-shop-time-zone`
 - **Existing Test Cases:** none (template example)
-- **Depends on:** [`product-add-specs.md`](product-add-specs.md) (the first price and the currency of the product)
+- **Depends on:** [`product-add-specs.md`](product-add-specs.md) (the first price and the currency of the product) · [`site-settings-change-specs.md`](../Settings/site-settings-change-specs.md) (the day of the shop)
 - **Citation prefix:** `PRICE:` · **Scenario-id prefix:** `PPS_ADM_PRC`
-- **Last synced:** 2026-12-26
-- **Provenance:** every rule below is `[inferred-from-code]`: written from the example implementation, not from a PO decision.
+- **Last synced:** 2027-01-01
+- **Provenance:** every rule below is `[inferred-from-code]`: written from the example implementation, not from a PO decision. Exception, from `feature-shop-time-zone`: that a day is a day of the shop.
 
 ## User Stories History (PO input)
 
 | ID | Title | Summary (Purpose & Expectation) | Status | Date |
 |---|---|---|---|---|
 | none (template example) | Schedule a price | An administrator prepares a price change in advance; it applies by itself on its date and past prices stay what they were | Active | 2026-12-26 |
+| `feature-shop-time-zone` | The day of the shop | A new price starts at midnight at the shop, not at midnight in Greenwich | Active | 2027-01-01 |
 
 ## Persona
 - **Administrator**: plans price changes.
@@ -22,7 +23,7 @@
 
 ## Business Rules (PO input)
 - **BR1:** Only an administrator can schedule a price.
-- **BR2:** The past and today are read-only: a new price takes effect tomorrow at the earliest (UTC). A price in force is never edited.
+- **BR2:** The past and today are read-only: a new price takes effect tomorrow at the earliest. Today and tomorrow are days of the shop (`SETTINGS:BR9`). A price in force is never edited.
 - **BR3:** At most one price of a product starts on a given day.
 - **BR4:** All prices of a product use the same currency.
 - **BR5:** The price in force on a date is the version with the latest effective date that is not after that date. It applies from the start of its effective day until the next version starts.
@@ -99,6 +100,24 @@ Examples:
   | 2026-04-01 | 25.00 |
 ```
 
+#### PPS_ADM_PRC_HP_002: A new price starts at midnight at the shop
+Validates: BR5, SETTINGS:BR9, MAINT:BR6
+```gherkin
+Given the time zone of the shop is "<Time zone>"
+And the price of "BOOK" is scheduled to 25.00 "EUR" from "<Day>"
+When it is "<Moment>" in UTC
+Then the catalogue shows "BOOK" at <Price>
+Examples:
+  | Time zone        | Day        | Moment           | Price |
+  | Asia/Ho_Chi_Minh | 2026-04-01 | 2026-03-31 16:59 | 20.00 |
+  | Asia/Ho_Chi_Minh | 2026-04-01 | 2026-03-31 17:00 | 25.00 |
+  | America/New_York | 2026-04-01 | 2026-04-01 03:59 | 20.00 |
+  | America/New_York | 2026-04-01 | 2026-04-01 04:00 | 25.00 |
+  | Asia/Beirut      | 2026-03-29 | 2026-03-28 21:59 | 20.00 |
+  | Asia/Beirut      | 2026-03-29 | 2026-03-28 22:00 | 25.00 |
+```
+On 29 March 2026 the clocks in Beirut go from 23:59 to 1:00: that day has no 0:00.
+
 ### Business Rule Scenarios
 
 #### PPS_ADM_PRC_FV_001: A price that rounds to nothing is refused
@@ -135,6 +154,21 @@ When the price of "BOOK" is scheduled to 25.00 "USD" from "2026-04-01"
 Then it is refused with "PRODUCT_PRICE_CURRENCY_CHANGED"
 ```
 
+#### PPS_ADM_PRC_BR_004: Tomorrow is the tomorrow of the shop
+Validates: BR2, VR4, SETTINGS:BR9
+```gherkin
+Given the time zone of the shop is "<Time zone>"
+And it is "2026-03-10 18:00" in UTC
+When the price of "BOOK" is scheduled to 25.00 "EUR" from "<EffectiveFrom>"
+Then the outcome is "<Outcome>"
+Examples:
+  | Time zone        | EffectiveFrom | Outcome                  |
+  | Asia/Ho_Chi_Minh | 2026-03-11    | PRODUCT_PRICE_NOT_FUTURE |
+  | Asia/Ho_Chi_Minh | 2026-03-12    | success                  |
+  | America/New_York | 2026-03-10    | PRODUCT_PRICE_NOT_FUTURE |
+  | America/New_York | 2026-03-11    | success                  |
+```
+
 ### Rules without a scenario
 
 | Rule | What is missing |
@@ -147,7 +181,8 @@ Then it is refused with "PRODUCT_PRICE_CURRENCY_CHANGED"
 ## Edge Cases
 
 ### Boundary Conditions
-- "Today" is the UTC day: around midnight it can differ from the user's.
+- "Today" is the day at the shop. For an administrator in another time zone it can be another day than their own.
+- When an administrator changes the time zone of the shop, a price can start earlier or later than planned (`SETTINGS:BR10`).
 - A price is rounded to 2 decimals before it is compared with 0, so 0.001 is refused.
 - A scheduled price cannot be changed or withdrawn: there is no endpoint for it, and VR5 blocks a second price on the same day. Schedule another one from the next day.
 

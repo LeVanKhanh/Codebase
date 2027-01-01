@@ -336,7 +336,7 @@ Then she reaches "Menu", "Read articles" and "First visit", the button of "Coffe
 | BR9 | That the author and the work are the right ones for the text: checked in the review, for the sample message. |
 
 ## Edge Cases
-- Prices change at the start of a UTC day (`PRICE:BR5`), so "today" on Home is the "today" of "Menu", also when the visitor's own day has changed already.
+- Prices change at the start of a day of the shop (`PRICE:BR5`, `SETTINGS:BR9`), so "today" on Home is the "today" of "Menu", also when the visitor's own day has changed already.
 - The name and the description of the product are in the language in which the shop entered them (`LANG:BR2`).
 - The message is not chosen by the time of the day: "of the morning" is its title, and it is there in the evening too.
 - What is sold out while Home is open may be seen only when the page is opened again. "Menu" and the order check it anyway (`PLACE:VR6`).

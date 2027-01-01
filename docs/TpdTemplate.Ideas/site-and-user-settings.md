@@ -1,6 +1,6 @@
 # Idea: Settings of the site and of each user
 
-- **Status:** split into features; feature 1 (`feature-site-settings`) and feature 2 (`feature-user-settings`) are done, 2027-01-01; feature 3 is next; feature 4 waits for answers
+- **Status:** split into features; feature 1 (`feature-site-settings`) and feature 2 (`feature-user-settings`) are done, 2027-01-01; feature 3 (`feature-shop-time-zone`) is in progress; feature 4 waits for answers
 - **Date:** 2026-12-31
 
 ## Idea
@@ -66,7 +66,7 @@ What a day is and what a moment is: *The day of the shop* in [coffee-shop-site.m
 |---|---|---|---|---|---|
 | 1 | Site settings | An administrator sets which language and which of light and dark somebody gets who has not chosen | read the site settings, change the site settings: **new specs**; language of the site, menu of the site: changed | | `feature-site-settings` |
 | 2 | User settings | A signed-in user has their own language, light or dark, and time zone on every device | read and change one's own settings: **new specs**; `LANG:BR6`, `DEFAULTS:BR1` to `BR3` and `BR7`, `NAV:BR5`, `SETTINGS:BR6` | 1 | `feature-user-settings` |
-| 3 | Time zone of the shop | The day of the shop starts at midnight at the shop | read and change the site settings: changed; `PRICE:BR2`, `ADD:BR3`, `MAINT:BR6`, `PLACE:BR4`, `QUERY:BR7`, `VISIT:BR10`, and *Always true* 9 | 1 | |
+| 3 | Time zone of the shop | The day of the shop starts at midnight at the shop | read and change the site settings: changed; `PRICE:BR2`, `ADD:BR3`, `MAINT:BR6`, `PLACE:BR4`, `QUERY:BR7`, `VISIT:BR10`, and *Always true* 9 | 1 | `feature-shop-time-zone` |
 | 4 | Currency, later | Somebody sees prices, or orders, in another currency | `SHOP:BR7`, `PLACE:BR5` | a source of rates that knows VND | |
 
 - Feature 1 goes first: it brings the page and the storage that 2 and 3 build on.
