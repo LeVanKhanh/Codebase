@@ -40,16 +40,16 @@ of the time zone.
 | Part | Owner | State | Evidence |
 |---|---|---|---|
 | [Specs](specs/plan.md) | `manage-specs-agent` | done | approved, 2027-01-01, `8a37170` |
-| [Development](development/plan.md) | `development-agent` | done | builds without warnings, 2027-01-01; tests of the earlier rules fail until they are updated |
-| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | in progress | automated tests green, 2027-01-01: 271 .NET, 503 Vitest, 152 Playwright; the checks by hand are open |
-| Review | `code-review-agent` | not started | |
+| [Development](development/plan.md) | `development-agent` | done | `30702cf` and `d7f21bb`; builds without warnings, 2027-01-01 |
+| [Testing](testing/plan.md) | `testing-agent`, `unit-test-agent` | done | `7daba7d`, 2027-01-01: 271 .NET, 503 Vitest and 152 Playwright passed; the requester tried it |
+| Review | `code-review-agent` | in progress | |
 
 State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a commit, a real test result, a verdict.
 
 ## You must do
 
 - [x] Approve the text of the specs, with the proposals in [specs/challenge.md](specs/challenge.md#proposals-to-approve-with-the-text).
-- [ ] Try it out, and read the Vietnamese texts of the page.
+- [x] Try it out, and read the Vietnamese texts of the page.
 - [ ] After the merge: update the database, whose site settings get a new column.
 
 ## Decisions
@@ -59,3 +59,7 @@ State: `not started`, `in progress`, `blocked: <why>` or `done`. Evidence: a com
 | 2027-01-01 | Points 9 to 14 of the idea: one feature; it starts as `Asia/Ho_Chi_Minh`; "Visit us" names it as "My settings" does; hours without a time zone when it cannot be loaded; the year of an order number too; a warning and nothing more for a change further west | requester: "Agreed, correct it" |
 | 2027-01-01 | The specs are approved, with the proposals P1 to P4 and the acceptance criteria | requester: "Agreed, run it" |
 | 2027-01-01 | The go covers: committing on `feature/shop-time-zone`; starting `development-agent`, `unit-test-agent` and `code-review-agent`; fixing what the review lists under "Fix before merge"; correcting what `historical-data-design.md` and `import-export-design.md` say about UTC. It does not cover a merge or a push | requester: "Agreed, run it" |
+| 2027-01-01 | The try-out is fine, and so are the Vietnamese texts | requester: "Fine, all three agreed" |
+| 2027-01-01 | `data-accessor-design.md` and `general-handler-design.md`, which still named `clock.Today`, are corrected too | requester: "Fine, all three agreed" |
+| 2027-01-01 | The time zones that browsers list and .NET here does not know (America/Ciudad_Juarez, America/Coyhaique, Antarctica/Troll, Asia/Urumqi) stay refused, with a message in English | requester: "Fine, all three agreed" |
+| 2027-01-01 | A day on which it is 0:00 twice starts the first time. The rule does not say so and no test proves it: an accepted gap | requester: "Fine, all three agreed" |

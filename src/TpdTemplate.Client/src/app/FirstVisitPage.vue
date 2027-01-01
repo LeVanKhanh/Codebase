@@ -115,7 +115,7 @@ function goTo(title: HTMLElement | null): void {
             </div>
             <div>
               <dt class="text-sm text-shop-secondary-200">{{ t('firstVisit.hours') }}</dt>
-              <!-- Room for the two lines on their way: the page must be as high as it was when somebody goes back to a place in it (NAV:BR11). -->
+              <!-- Room for the two lines on their way: the page must be as high as it was when somebody goes back to a place in it (NAV:BR18). -->
               <dd :class="{ 'mb-[calc(1.5rem+1lh)]': isPending }">{{ t('firstVisit.everyDay', { opens, closes: formatTime(shop.openingHours.closes) }) }}</dd>
               <template v-if="timeZone">
                 <dd class="text-sm text-shop-secondary-200">{{ timeZone.label }}</dd>

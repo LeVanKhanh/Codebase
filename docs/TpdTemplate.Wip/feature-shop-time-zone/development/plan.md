@@ -16,7 +16,7 @@ project are in `src/TpdTemplate.Client/src/`.
   remembers from before still counts.
 - First visit asks for the time zone under a key of its own and forgets it when it is left. "Site settings" removes its answer when it is left, and that can be after the next page has asked.
 - While the time zone is on its way, First visit keeps room for its two lines. Without that the page is lower for a moment, and somebody who goes back does not return to the place where they were
-  (`NAV:BR11`). When there will be no time zone, the room goes too.
+  (`NAV:BR18`). When there will be no time zone, the room goes too.
 - The list of time zones of "My settings" is now a component, `TimeZoneSelect.vue`, and both pages use it.
 
 ## Rule to code
@@ -121,7 +121,7 @@ project are in `src/TpdTemplate.Client/src/`.
 
 **Found on the way and solved**
 
-- Somebody who went back to First visit did not return to the place where they were, as the page was lower until the time zone came (`NAV:BR11`). The browser test found it.
+- Somebody who went back to First visit did not return to the place where they were, as the page was lower until the time zone came (`NAV:BR18`). The browser test found it.
 
 **Open points**
 

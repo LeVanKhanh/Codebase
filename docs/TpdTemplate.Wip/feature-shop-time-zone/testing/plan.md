@@ -46,14 +46,14 @@ The other scenarios of the changed specs keep their tests, which have to stay gr
 |---|---|---|---|
 | `PLACE:BR4` and `BR7`, one moment for both | a test cannot stop between two looks at the clock | the review reads the code | |
 | `SETTINGS:BR10`, "at once" with several instances of the API | the tests run one | the review reads the code: nothing keeps the time zone longer than a request | |
-| `SETTINGS:BR9`, a day on which it is 0:00 twice (Havana, the Azores) | the rule does not say which 0:00 counts, and no scenario names such a day; the code takes the first | `testing-agent`, with a scenario; `manage-specs-agent`, if the rule has to say it | |
+| `SETTINGS:BR9`, a day on which it is 0:00 twice (Havana, the Azores) | the rule does not say which 0:00 counts, and no scenario names such a day; the code takes the first | `testing-agent`, with a scenario; nobody: the gap stays | the requester, 2027-01-01: "Fine, all three agreed" |
 
 ## Steps
 
 - [x] Every rule in scope has a case above or a named gap
 - [x] The Scenario Matrix in the spec is complete
 - [x] Automated tests written and green
-- [ ] Live or manual checks done
+- [x] Live or manual checks done: the requester tried both pages and read the Vietnamese texts, 2027-01-01
 
 ## Result
 
@@ -98,5 +98,5 @@ answer had no time zone, so "Site settings" showed an error. They have one now, 
   the keyboard, in the browser with an API of the test.
 - `SETTINGS:BR10` and the refusal of `SETTINGS:VR5` on the page have a test each in `settings.test.ts`, without a scenario in the matrix.
 
-**Not proven by these tests:** the migration, and the query of the export on SQL Server around midnight, as the scenarios run on SQLite; how the Vietnamese texts read; the time zone data on a computer that is not
+**Not proven by these tests:** the migration, and the query of the export on SQL Server around midnight, as the scenarios run on SQLite; the time zone data on a computer that is not
 Windows.
